@@ -44,7 +44,7 @@
 - **after**：tick180 后每一里程碑 bld、pop、jobs 均高于 tick180（`after_growth_continues_10h=true`）；tick180→2160：**198→256→382 栋（+93%）**、**45,732→65,677 人（+44%）**、**11,301→16,289 岗（+44%）**、财政 **+6.54→+33.96**；终点 382 栋/65,677 人/16,289 岗/财政 +33.96（对比 v228 终点 198/62,759/15,553/+29.94）。
 - 波次：`waveInterval=157`、`waveMax=16`、10h 实际 **13 波**、追加候选 **2,770**、最终候选 2,983；`target=14,360`（baseFull 7,978×1.8）；`placeable=0` 时是在「等下一波」，每 ~1 小时一波新楼。
 - 全程 checks ok / 0 违规 / 0 overlap；`__bcityJournal.verify` ok；0 pageerror / 0 console error；最终存档 1,197,946 bytes。
-- 性能 @tick1800：pan p95 **9.3ms**、zone hover p95 **9.3ms**、elevPan p95 **9.2ms**、longtask **0**；内存峰值约 214MB；补种不会造成 >33ms 帧或长任务（perf 采样窗口内 0 长任务）。
+- 性能 @tick1800：pan p95 **8.8ms**、zone hover p95 **9.0ms**、elevPan p95 **8.8ms**（manifest 终跑；前一次 9.3/9.3/9.2）、longtask **0**；内存峰值约 214MB；补种不会造成 >33ms 帧或长任务（perf 采样窗口内 0 长任务）。
 - **重载**：
   - 终点重载：382 栋/65,677 人/16,289 岗、`wave=13`、`target=14,360`、checks/journal/0 overlap 全部一致（`final_reload_ok=true`）。
   - 中途重载（tick720 存档，328 栋）：载入后 bld=328、target=14,360、wave=4 保留；快进 400 tick → tick1120 **347 栋**、pop 58,097→60,278、wave=6、+422 候选；重载后继续补种长楼（`mid_reload_ok=true`）。

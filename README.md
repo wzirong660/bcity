@@ -32,7 +32,7 @@ Bcity 是一个 **2D 城市设计沙盒**，不是经营闯关，也不是自动
 - **修复**：候选补种/加密波次（`placeable≤2` 时每 157 tick ≈0.87 设计小时换 wave seed 补一批候选；最多 16 波；10h 实际 **13 波**、+2,770 候选；既有 active/候选保留、id 重映射、缓存/序号还原）；新街区城目标容量 = 基础候选容量 × **1.8**（加密预留；`growthBuiltRatio` 用稳定目标容量，避免补种稀释 built → 人口/就业崩）；01 与旧存档 target=base 口径不变、不写新键；`growthSnapshot` 新街区城写 `targetCapacity/targetFactor/wave`，重载恢复并保留波次。
 - **10h 结果**：tick180 **256 栋/45,732 人/11,301 岗/财政 +6.54** → tick2160 **382 栋/65,677 人/16,289 岗/财政 +33.96**；tick180 后每个里程碑 bld/pop/jobs 均继续增长（**+93% 楼 / +44% 人 / +44% 岗**）；对比 v228 终点 198/62,759/15,553/+29.94。
 - **重载**：终点重载保留 382/65,677/16,289/wave13/target14,360；中途 tick720（328 栋、wave4、target14,360）重载后 +400 tick → 347 栋、pop 58,097→60,278、wave6，继续补种。
-- **性能**：@tick1800 pan p95 9.3ms / zone hover 9.3ms / elev 9.2ms、longtask 0；0 pageerror/console error；存档 1,197,946 bytes。
+- **性能**：@tick1800 pan p95 8.8ms / zone hover 9.0ms / elev 8.8ms、longtask 0；0 pageerror/console error；存档 1,197,946 bytes。
 - **验证**：`accept 37/37`、`restart 9/9`（01 rawNorm `f305f103cf512785` 不变）、`audit 29/29`（+Q229）、`f19` ok、`campus/01-v2/q8/e16` 按 v229 重生成、`ci 16/16`；门禁 **8/8** 新鲜 @`81473f11`；01 不变（414/43/155/22/sim 56,174/14,959）。证据：[`evidence/v229/`](evidence/v229/)。
 - **边界**：builtRatio→1（tick~1800）后人口贴合用地容量×入住率（≈65.7k/16.3k）；10h 后继续大涨人口需密度升级/用地扩容（F-19b 未做）；新街区城早期人口因 1.8× 预留低于 v228（tick180 45.7k vs 62.8k），10h 终点 65.7k>62.8k。**下一项：ESLint 182 errors/226 warnings → Q1 硬门禁**；F-24+c14、F-25、F-27；Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39；江湾小学/江汇一中仍在公园。
 
