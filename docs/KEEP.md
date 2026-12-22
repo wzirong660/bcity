@@ -92,6 +92,8 @@
 
 > **v220（2026-12-21）小区 / 校园 / 商业业态**：新档 gen4：大住宅区里用「小区」模式画小小区（自动名字/边界/风格，低=洋房/中=小高层/高=高层）；学校/医院变校园（2 栋楼+操场/广场，总容量不变）；商业区混合商场/综合体/写字楼/商铺（占地 3–7 倍差、高度差明显）。01/gen2/gen3 不重排。详见 `docs/SCALE_LAYERS_V220.md`。
 
+> **v228 行为（2026-12-22，校园独立用地 + 01 v2）**：学校/医院必须占独立 240×240m（2×2 格）校园地块，不允许在 res/com/park 用地上直接叠院区；放置自动选空地、不压楼/路、切出 school/hospital 区；街区标签含学校/医院；撤销恢复；01 v2 固定为 43 路/155 栋/22 标签/414 地/rawNorm f305f103cf512785；旧 01 备份保留仅作迁移；F-19/F-24 仍 open；详见 `docs/V228_CAMPUS_01V2.md`。
+>
 > **v227 行为（2026-12-22，建筑重叠加固）**：所有建筑重叠判定（checks/生长/协调/placeable）走 `fpBounds` + `placedGridAdd`/`footprintOverlapGrid`（250m 网格 + SAT gap1.5），不得再用 `f.w/f.h` 或 3×3 邻格近似；`__bcityBuildings.overlapScan(gap)` 只读全量 SAT；1000 栋压力测试须 0 重叠；F-19/F-24 仍 open；详见 `docs/V227_OVERLAP_FIX.md`。
 >
 > **v226 行为（2026-12-22，Q8/离线 DEM）**：旧档路（无 `curve` 的 raw 控制点）命中/吸附/重叠/拆除按平滑线；接驳插入映射回 raw 段索引，旧 raw 控制点保留、不写 `curve`、不迁移；`__bcityRoadDebug.hit/smooth/raw` 只读；Electron 仅 `/dem/` 带 `ACAO:*`（离线 DEM 近景 z15 需要），API 无 ACAO；F-19/F-24 仍 open；详见 `docs/V226_Q8_SMOOTH_HIT.md`。

@@ -5,6 +5,8 @@
 - 性质：**唯一开发者需求事实源**
 - 其他文档与本文冲突时，以本文为准。
 
+> **v228 增量（2026-12-22，校园独立用地 + 01 清理）**：学校/医院放置必须在附近自动选 2×2 格（240×240m）空地，从原用地切出 school/hospital 区（不压楼不压路）；街区标签「·含学校/·含医院」；gen4 长 2 校园楼+场地；院区收进 240m；撤销还原；不删原有建筑。01 展示档 v2：云台小学/江汇医院独立校园（0 楼移除），道路 47→43 去重（贴行 0），155 栋/22 标签/checks/0 重叠保持；sim/rawNorm/seed 更新（owner 反馈覆盖旧 01 raw 不变红线）。F-19/F-24 仍 open。详见 `docs/V228_CAMPUS_01V2.md`。
+>
 > **v227 增量（2026-12-22，建筑重叠加固）**：`buildingChecks` 重叠检查、`reconcileGrowthActive`、`growthPlacementInfo`、`growthTick` 的生长重叠门禁统一改用 `fpBounds`（旋转/异形真实包围盒）+ 250m 网格 + SAT（生成器同款）；修复 v224 用 `f.w/f.h` 键漏检旋转长条楼、以及 3×3 邻格漏跨格大楼；新增只读 `__bcityBuildings.overlapScan`；1000 栋压力测试改为 0 重叠洁净克隆；无玩法/规则/存档变化；F-19/F-24 仍 open。详见 `docs/V227_OVERLAP_FIX.md`。
 >
 > **v226 增量（2026-12-22，Q8/离线 DEM）**：旧档弯道命中/吸附/重叠/拆除统一按 `roadSmoothPts`（命中点映射回 raw 段索引插节点；旧档 raw 控制点不迁移、不重写；`findRoadHit` 对旧路按平滑线判交叠）；`__bcityRoadDebug` 只读 `hit/smooth/raw`；Electron `/dem/` 响应带 `ACAO:*`（仅离线 DEM；API 无 ACAO）修复近景 z15 `crossOrigin` 加载；F-19/F-24 仍 open。详见 `docs/V226_Q8_SMOOTH_HIT.md`。

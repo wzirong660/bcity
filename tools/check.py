@@ -61,12 +61,12 @@ EVIDENCE_FILES = [
 # 历史 17 份 fixture 为 370d185c 产出、v221/v222 仅对齐版本戳（见 evidence-stamp.json）；v223 起标记
 # producedHead + stamped，不再计入“当前新鲜证据”；只有下面这一组新鲜才算门禁通过。
 CURRENT_EVIDENCE_FILES = [
-    "00_总揽/验收/建筑重叠加固-v227/accept/accept-v227.json",
-    "00_总揽/验收/建筑重叠加固-v227/restart/restart-v227-after.json",
-    "00_总揽/验收/建筑重叠加固-v227/audit/audit-v227.json",
-    "00_总揽/验收/建筑重叠加固-v227/overlap/manifest.json",
-    "00_总揽/验收/建筑重叠加固-v227/bigcity/perf.json",
-    "00_总揽/验收/建筑重叠加固-v227/q8/manifest.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/accept/accept-v228.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/restart/restart-v228-after.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/audit/audit-v228.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/campus/manifest.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/01-v2/manifest.json",
+    "00_总揽/验收/校园独立用地与01清理-v228/q8/manifest.json",
     "E_界面与输入/art/e16-prep-current/manifest.json",
 ]
 

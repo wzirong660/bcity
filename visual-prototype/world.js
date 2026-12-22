@@ -2260,21 +2260,67 @@ function zonePrepBlock(c,type,density){
 }
 function maybeOpenPrepBubble(c,cx,cy){if(c&&!prepBlockHasContents(c))openPrepBubble(c,cx,cy);}
 // ===== v213：普通玩家层（二）——设施落点预览/自动吸附、覆盖圈、点设施看覆盖容量 =====
+// v228（用户反馈：学校/医院和住宅/商业用地重合）：设施必须占独立校园地块——2×2 格（240×240m，对齐 120m 格），
+// 从原用地（住宅/商业/公园/未设区）整块切出为学校区/医院区；不压楼、不压路（贴路/街区内可进）；地块内原有建筑须为空。
+function campusPlotFor(type,wx,wy,opts){
+  if(!type||!FACILITY_DEF[type])return null;
+  const maxR=(opts&&opts.maxR)||90;
+  const fi=Math.floor(wx/LAND_CELL),fj=Math.floor(wy/LAND_CELL);
+  const clickBlk=blockModeOn()?blockAtPoint(wx,wy):null;
+  const blds=getBuildings();
+  const bbs=[];for(const b of blds){const bb=fpBounds(b.footprint);bbs.push(bb);}
+  const ugb=new Set();try{for(const p of ugb){for(const k of (p.cells||[]))ugb.add(k);}}catch(e){}
+  let best=null;
+  for(let di=-2;di<=2;di++)for(let dj=-2;dj<=2;dj++){
+    const i=fi+di,j=fj+dj,x0=i*LAND_CELL,y0=j*LAND_CELL,x1=x0+2*LAND_CELL,y1=y0+2*LAND_CELL;
+    const cx=x0+LAND_CELL,cy=y0+LAND_CELL;
+    const dist=Math.hypot(cx-wx,cy-wy);if(dist>maxR)continue;
+    // 含点击点或足够近：点击可落在 plot 内或 1 格内
+    if(!(wx>=x0-140&&wx<=x1+140&&wy>=y0-140&&wy<=y1+140))continue;
+    let ok=true,zs=[],prepAll=true,blkSame=true,insideUgb=true;
+    for(let u=0;u<2&&ok;u++)for(let v=0;v<2;v++){
+      const k=(i+u)+","+(j+v),px=(i+u+.5)*LAND_CELL,py=(j+v+.5)*LAND_CELL;
+      const old=land.get(k);
+      if(old){const zt=old.zoneType||old.use||old.type;if(zt==="school"||zt==="hospital"){ok=false;break;}zs.push(zt);}
+      if(!isPrepared(px,py))prepAll=false;
+      const t=terrainAt(px,py);
+      if((t.elev===null&&!NODEM)||(t.elev!==null&&!t.buildable)||waterAt(px,py)){ok=false;break;}
+      if(clickBlk){const b=blockAtPoint(px,py);if(!b||b.id!==clickBlk.id)blkSame=false;}
+      if(ugb.size&&!ugb.has(cellKey(px,py)))insideUgb=false;
+    }
+    if(!ok||!prepAll||!insideUgb)continue;
+    if(clickBlk&&!blkSame)continue;
+    // 地块内不能有建筑（含外沿 2m）；也避开已有设施（同/异类）与既有学校/医院
+    if(bbs.some(b=>b.x0<x1+2&&b.x1>x0-2&&b.y0<y1+2&&b.y1>y0-2))continue;
+    if(amenities.some(a=>a&&a.x>=x0-40&&a.x<=x1+40&&a.y>=y0-40&&a.y<=y1+40))continue;
+    // 入口：街区内可进（blockAccess）或地块边缘/角点/中心任一采样点距连通路 ≤60m（校园入口）
+    let roadOk=false;
+    try{
+      if(clickBlk&&blockAccessAt(cx,cy))roadOk=true;
+      if(!roadOk){
+        const pts=[[cx,cy],[x0+25,y0+25],[x1-25,y0+25],[x0+25,y1-25],[x1-25,y1-25],[cx,y0+20],[cx,y1-20],[x0+20,cy],[x1-20,cy]];
+        for(const q of pts){if(connectedRoadDist(q[0],q[1])<=60){roadOk=true;break;}}
+      }
+    }catch(e){}
+    if(!roadOk)continue;
+    const score=dist+(clickBlk?0:120)+(prepAll?0:60)+zs.length*8;
+    if(!best||score<best.score)best={score,dist,cells:[],x0,y0,x1,y1,cx,cy,block:clickBlk};
+  }
+  if(!best)return null;
+  for(let u=0;u<2;u++)for(let v=0;v<2;v++)best.cells.push((Math.floor(best.x0/LAND_CELL)+u)+","+(Math.floor(best.y0/LAND_CELL)+v));
+  return best;
+}
 function facilityPreviewAt(type,wx,wy){
   if(!type||!FACILITY_DEF[type])return{ok:false,type,why:"未知设施类型"};
-  let chk=canPlaceFacility(type,wx,wy),snap=null;
-  if(!chk.ok&&facilityEntranceFail(chk)){
-    let s=null;try{s=findFacilitySnap(type,wx,wy,180);}catch(e){}
-    if(s){const c2=canPlaceFacility(type,s.x,s.y);if(c2.ok){snap={x:s.x,y:s.y,off:Math.round(Math.hypot(s.x-wx,s.y-wy))};chk=c2;}}
+  // 先找近处（≤90m）校园地块；再放宽到 360m（自动吸附提示）
+  let plot=campusPlotFor(type,wx,wy,{maxR:90}),snap=null;
+  if(!plot){plot=campusPlotFor(type,wx,wy,{maxR:360});if(plot)snap={x:plot.cx,y:plot.cy,off:Math.round(Math.hypot(plot.cx-wx,plot.cy-wy))};}
+  if(!plot){
+    return{ok:false,type,x:wx,y:wy,why:"学校/医院需要一块独立的 240×240m 空地（2×2 格，不压楼、不压路、贴路或街区内）；先留空地/拆掉占位楼"};
   }
-  if(!chk.ok){
-    const why=facilityEntranceFail(chk)?"附近没有可用的临路整地：先整地、再修一条接上的路":(chk.why||"不能放");
-    return{ok:false,type,x:wx,y:wy,why,chk};
-  }
-  const x=snap?snap.x:wx,y=snap?snap.y:wy;
-  let uc={ok:true};try{uc=ugbValidateOp([cellKey(x,y)],{x,y},"amenity");}catch(e){}
-  if(!uc.ok)return{ok:false,type,x:wx,y:wy,why:uc.why||"超出可建范围",chk};
-  return{ok:true,type,x,y,rawX:wx,rawY:wy,snap:!!snap,off:snap?snap.off:0,chk};
+  let uc={ok:true};try{uc=ugbValidateOp(plot.cells.map(k=>cellKey((Math.floor(+k.split(",")[0])+.5)*LAND_CELL,(Math.floor(+k.split(",")[1])+.5)*LAND_CELL)),{x:plot.cx,y:plot.cy},"amenity");}catch(e){}
+  if(!uc.ok)return{ok:false,type,x:wx,y:wy,why:uc.why||"超出可建范围"};
+  return{ok:true,type,x:plot.cx,y:plot.cy,rawX:wx,rawY:wy,snap:!!snap,off:snap?snap.off:0,plot,chk:{ok:true}};
 }
 function amenityAtScreen(cx,cy){
   let best=null;
@@ -2957,22 +3003,31 @@ function findFacilitySnap(type,x0,y0,maxD=180){
   return {x:pick.x,y:pick.y,d:pick.d};
 }
 function addFacility(type,x,y,opts){
-  let chk=canPlaceFacility(type,x,y);
-  let snapped=null;
-  if(!chk.ok&&facilityEntranceFail(chk)){
-    let s=null;try{s=findFacilitySnap(type,x,y,180);}catch(e){s=null;}
-    if(s){snapped={fromX:x,fromY:y,x:s.x,y:s.y,dist:Math.round(s.d)};x=s.x;y=s.y;chk=canPlaceFacility(type,x,y);}
-  }
-  if(!chk.ok){toast(chk.why);return {ok:false,why:chk.why};}
+  if(!type||!FACILITY_DEF[type])return {ok:false,why:"未知设施类型"};
+  // v228：设施占独立校园地块（2×2=240m）；不再叠在住宅/商业用地上
+  let plot=(opts&&opts.plot)||campusPlotFor(type,x,y,{maxR:(opts&&opts.maxR)||180});
+  if(!plot){const why="学校/医院需要一块独立的 240×240m 空地（2×2 格，不压楼、不压路、贴路或街区内）；先留空地或拆掉占位楼";toast(why);return {ok:false,why};}
   const hadSnap=!!ugbOpSnapshot;if(!hadSnap)ugbBeginOp();
-  const uc=ugbValidateOp([cellKey(x,y)],{x,y},"amenity");
+  const uc=ugbValidateOp(plot.cells.map(k=>cellKey((Math.floor(+k.split(",")[0])+.5)*LAND_CELL,(Math.floor(+k.split(",")[1])+.5)*LAND_CELL)),{x:plot.cx,y:plot.cy},"amenity");
   if(!uc.ok){toast(uc.why);if(!hadSnap)ugbEndOp();return {ok:false,why:uc.why};}
+  const zid="z"+(++zoneSeq);
+  for(const k of plot.cells){
+    const [ci,cj]=k.split(",").map(Number),cx=(ci+.5)*LAND_CELL,cy=(cj+.5)*LAND_CELL;
+    const old=land.get(k),before=cloneLand(old);
+    const cell=zoneCellFor(cx,cy,type,1,zid,1);
+    if((old&&old.blk)||plot.block)cell.blk=1;
+    if(old&&old.mix)cell.mix=1;
+    land.set(k,cell);recLand(k,before,cloneLand(cell));
+  }
   const d=facilityDef(type);
-  const a={type,x,y,radius:(opts&&opts.radius)||d.radius,capacity:(opts&&opts.capacity)||d.capacity,cost:d.cost,accessOk:true};
-  amenities.push(a);recAmenAdd(a);ugbAbsorb([cellKey(x,y)],{x,y});commitEdit("设施");
+  const a={type,x:plot.cx,y:plot.cy,radius:(opts&&opts.radius)||d.radius,capacity:(opts&&opts.capacity)||d.capacity,cost:d.cost,accessOk:true,plot:{x0:plot.x0,y0:plot.y0,x1:plot.x1,y1:plot.y1}};
+  amenities.push(a);recAmenAdd(a);
+  ugbAbsorb(plot.cells.map(k=>cellKey((Math.floor(+k.split(",")[0])+.5)*LAND_CELL,(Math.floor(+k.split(",")[1])+.5)*LAND_CELL)),{x:plot.cx,y:plot.cy});
+  commitEdit("设施");
+  invalidateZones();buildingCacheKey="";buildingStatsCache=null;
+  if(growthState){growthState.stale=true;try{refreshGrowthCandidates(growthStateKey());growthState.stale=false;}catch(e){}}
   recomputeService();if(!hadSnap)ugbEndOp();saveWorld();requestRender();
-  if(snapped)toast("已自动贴到最近临路位置（偏移约 "+snapped.dist+"m）");
-  return {ok:true,facility:a,snapped};
+  return {ok:true,facility:a,plot};
 }
 // C9b：多片 UGB（持久）+ H3 邻域快照/120m 扩展
 const UGB_CELL=120;
@@ -5382,7 +5437,7 @@ function drawFacilityGrounds(){
     const p=w2s(a.x,a.y);
     if(p.x<-180||p.x>W+180||p.y<-160||p.y>H+160)continue;
     const ang=nearestRoadAngle(a.x,a.y)??0;
-    const baseW=a.type==="school"?270:290,baseH=a.type==="school"?180:200;
+    const baseW=a.type==="school"?220:228,baseH=a.type==="school"?150:158; // v228：收进 240×240 校园地块内
     let k=0;
     for(const kk of [1,.82,.64]){
       const w=baseW*kk,h=baseH*kk,c=Math.cos(ang),s=Math.sin(ang);
@@ -8120,11 +8175,12 @@ function drawPreview(){
     if(tool==="amenity"&&amenityHover&&mx>=0&&my>=0){
       const pv=amenityHover,def=facilityDef(amenityType);
       if(pv.ok){
+        if(pv.plot){const x0=pv.plot.x0,y0=pv.plot.y0,x1=pv.plot.x1,y1=pv.plot.y1;const q0=w2s(x0,y0),q1=w2s(x1,y1);c.save();c.fillStyle=amenityType==="school"?"rgba(214,168,75,.16)":"rgba(201,77,77,.14)";c.strokeStyle=amenityType==="school"?"rgba(160,120,40,.8)":"rgba(170,60,60,.8)";c.lineWidth=1.6;c.setLineDash([7,5]);c.beginPath();c.roundRect(q0.x,q0.y,q1.x-q0.x,q1.y-q0.y,6);c.fill();c.stroke();c.setLineDash([]);c.restore();}
         const g=drawRing(pv.x,pv.y,def.radius||800,amenityType,{dash:[6,5],fill:.055,alpha:.66});
         if(pv.snap){c.save();c.strokeStyle="rgba(47,93,58,.62)";c.lineWidth=1.2;c.setLineDash([4,4]);c.beginPath();c.moveTo(mx,my);c.lineTo(g.p.x,g.p.y);c.stroke();c.setLineDash([]);c.restore();}
         c.save();c.beginPath();c.arc(g.p.x,g.p.y,7,0,Math.PI*2);c.fillStyle="rgba(255,253,247,.96)";c.fill();c.strokeStyle=g.col;c.lineWidth=2;c.stroke();c.beginPath();c.arc(g.p.x,g.p.y,2,0,Math.PI*2);c.fillStyle=g.col;c.fill();c.restore();
         let ly=g.p.y-g.r-13;if(ly<60)ly=g.p.y+g.r+17;
-        drawTag(pv.snap?("会自动放到这里 · 偏移约 "+pv.off+"m"):("点一下放置 · 覆盖 "+Math.round(def.radius||800)+"m"),g.p.x,ly);
+        drawTag((pv.snap?("会自动放到这里 · 偏移约 "+pv.off+"m · "):"点一下放置 · ")+"独立校园 240×240m · 覆盖 "+Math.round(def.radius||800)+"m",g.p.x,ly);
       }
     }
     if(amenityBubble&&amenityBubble.a){
@@ -8973,6 +9029,8 @@ function blockComposition(b){
     else if(o.com>=o.park&&o.com>0)o.label="商业区";
     else if(o.park>0)o.label="公园区";
     else o.label="街区";
+    if(o.school>0)o.label+="·含学校";
+    if(o.hospital>0)o.label+="·含医院";
   }else o.label="未设区";
   o.density=0;
   if(o.designated){let sum=0,n=0;for(const k of b.cells){const v=land.get(k);if(v&&v.density){sum+=v.density;n++;}}if(n)o.density=Math.round(sum/n);}
@@ -9741,11 +9799,11 @@ function down(e){
     // v213：先按悬停同一套“预览/吸附”落点，再放；成功给一句人话 + 覆盖圈轻脉冲
     const pv=facilityPreviewAt(amenityType,w.x,w.y);
     if(!pv.ok){toast(pv.why);showReason("设施",pv.why);requestPreview();drawing=false;return;}
-    ugbBeginOp();const res=addFacility(amenityType,pv.x,pv.y);ugbEndOp();drawing=false;
+    ugbBeginOp();const res=addFacility(amenityType,pv.x,pv.y,{plot:pv.plot});ugbEndOp();drawing=false;
     if(res&&res.ok){
       const d=facilityDef(amenityType);
-      const prefix=pv.snap?("已自动贴到临路位置（偏移约 "+pv.off+"m）· "):"";
-      const msg=prefix+"已放好 "+FAC_CN[amenityType]+" · 覆盖 "+d.radius+"m · 容量 "+d.capacity.toLocaleString("en-US")+" 人（Ctrl+Z 撤销）";
+      const prefix=pv.snap?("已自动选到附近空地（偏移约 "+pv.off+"m）· "):"";
+      const msg=prefix+"已放好 "+FAC_CN[amenityType]+"（独立校园 240×240m） · 覆盖 "+d.radius+"m · 容量 "+d.capacity.toLocaleString("en-US")+" 人（Ctrl+Z 撤销）";
       toast(msg);showReason("设施",msg);
       amenityPulse={x:res.facility.x,y:res.facility.y,type:amenityType,radius:d.radius,until:performance.now()+2200};
       requestPreview();startAmenityPulseFx();

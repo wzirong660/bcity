@@ -6,6 +6,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [`V228_CAMPUS_01V2.md`](V228_CAMPUS_01V2.md) | **v228**：学校/医院独立 240m 校园地块（不叠住宅/商业、2 校园楼+场地、撤销）+ 01 v2 清理（校医院独立校园、道路 47→43 去重）；当前生效 |
 | [`V227_OVERLAP_FIX.md`](V227_OVERLAP_FIX.md) | **v227**：建筑重叠检查补全（`fpBounds`+250m 网格+SAT 替换 w/h 键与 3×3 格）；旋转长条漏检复现/修复；84 存档 0 重叠；1000 栋洁净压力测试（当前生效） |
 | [`V226_Q8_SMOOTH_HIT.md`](V226_Q8_SMOOTH_HIT.md) | **v226**：Q8 旧档弯道命中/吸附统一走平滑线（raw 不迁移）+ 离线 DEM z15 CORS 修复（当前生效） |
 | [`V225_DEADCODE_EVIDENCE.md`](V225_DEADCODE_EVIDENCE.md) | **v225**：Q17 死代码清理（-159 行）、Q16 e16-prep-current + c14 重跑 FAIL 记录、Q8 owner 说明（当前生效） |

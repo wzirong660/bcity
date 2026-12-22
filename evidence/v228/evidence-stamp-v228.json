@@ -1,0 +1,82 @@
+{
+ "when": "2026-12-22",
+ "codeHead": "09f514a8",
+ "policy": "v228：当前证据 7 件（accept/restart/audit/campus/01-v2/q8/e16）绑定当前 HEAD；01 raw 有意更新为 v2（rawNorm f305f103cf512785；旧备份保留）；历史 17 份 fixture 仍 stamped-stale；v227 overlap/bigcity 作为 Q227 历史证据保留。",
+ "currentEvidence": {
+  "accept/accept-v228.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v228-after.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "fail"
+  },
+  "audit/audit-v228.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "fail"
+  },
+  "campus/manifest.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "ok"
+  },
+  "01-v2/manifest.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "ok"
+  },
+  "q8/manifest.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "ok"
+  },
+  "E_界面与输入/art/e16-prep-current/manifest.json": {
+   "head": "09f514a8",
+   "versions": {
+    "js": "world.js?v=228",
+    "css": "world.css?v=62",
+    "head": "09f514a8"
+   },
+   "summary": "ok"
+  }
+ },
+ "01v2": {
+  "rawNorm": "f305f103cf512785",
+  "land": 414,
+  "roads": 43,
+  "bld": 155,
+  "labels": 22,
+  "sim": {
+   "pop": 56174,
+   "jobs": 14959,
+   "roadKm": 45.43
+  }
+ }
+}
