@@ -3,7 +3,7 @@
 > **在真实地形上，用路围出街区、设住宅 / 商业 / 公园 / 复合体，看城市自己长出来。**
 > 纯静态 Canvas 2D + 原生 JS ｜ 无需构建 ｜ 无框架、无打包器、无运行时第三方 JS
 
-**版本：v224**（2026-12-22）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v224](https://github.com/wzirong660/bcity/releases/tag/v224) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
+**版本：v225**（2026-12-22）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v225](https://github.com/wzirong660/bcity/releases/tag/v225) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
 
 ![Bcity v222：住宅街区 + 复合体 + 城市目标卡](evidence/v222/after/05-住宅+复合体-成长与目标卡.png)
 
@@ -23,6 +23,16 @@ Bcity 是一个 **2D 城市设计沙盒**，不是经营闯关，也不是自动
 当前开放的起点是**江汇（宜昌）5km 起步区**（200 × 200 km 世界中的一块）；01 是预置的只读展示城市「江湾云台」，新档从自然地形开始。
 
 ---
+
+## v225：Q17 死代码清理 + Q16 现行整地证据（不加玩法）
+
+v224 计划里的「旧档/证据（Q8/Q16/Q17）」收尾（详见 [`docs/V225_DEADCODE_EVIDENCE.md`](docs/V225_DEADCODE_EVIDENCE.md)、[`evidence/v225/`](evidence/v225/)）：
+
+- **Q17 完成**：删除旧整地矩形编辑/确认按钮死代码簇（`editRect/editDrag/prepStroke/canPrepRect/editCommit/prepConfirm` 等 14 个标识符、`#prepConfirm` 按钮与 `.prep-confirm` CSS）；`world.js` **13,051→12,892 行**（-159）、顶层函数 664→653；现行框选整地/撤销/快捷键回归通过。
+- **Q16 部分完成并如实记录**：e16 旧「确认按钮 C」已在 v206 取消 → 标 `obsolete`；新增现行整地证据 **e16-prep-current**（点一下自动成块 0→1、拖框 1→2、Esc 不落块、Ctrl+Z 2→1、无 `#prepConfirm`、0 错），纳入当前证据 4 件套。**c14 junction-latch 按新道路行为重跑 FAIL**（旧坐标 + 快速甩过 latch 断言未触发，关联 F-24）；旧 fixture 保留、写 `rerunV224` 注记、不手改断言。
+- **Q8 未做（owner 决策）**：命中/吸附统一走平滑线会牵动插入节点/拓扑/端点垂足/桥校验，且 c14 已暴露路工具行为与旧断言不一致；留 v226 与 F-24 一起做（命中用平滑点、插入映射回 raw 段索引，raw 不改）。
+- **验证**：`accept 37/37`、`restart 9/9`、`audit 24/24`、`ci 16/16`；门禁当前 **4/4** 新鲜 @`50449a60`；01 rawNorm `64c73dc7799ccd3f` 不变；0 pageerror / 0 console error（除故意 403）。证据：[`evidence/v225/`](evidence/v225/)。
+- **未修**：F-19（v226 第一优先）、F-24、F-25 文案、F-27；Q8/Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39 剩余。
 
 ## v224：长局/大城基线 + 性能三件 + Electron 加固（不加新玩法）
 
@@ -131,9 +141,10 @@ review/               给 Qwen/审查者的导览、问题与目标、架构、�
 evidence/v222/        v222 验收：10 张截图、旧/新对照、audit/eval/demo/test JSON、accept/restart/CI、脚本
 evidence/v223/        v223 验收：review-fix audit 18/18、accept 37/37、restart 9/9、Q0 差异图、证据门禁自测、CI
 evidence/v224/        v224 验收：10h 长局 result/final-save/截图、bigcity perf、accept 37/37、restart 9/9、audit 22/22、CI
+evidence/v225/        v225 验收：Q17 死代码、e16-prep-current、c14 rerun FAIL 记录、accept 37/37、restart 9/9、audit 24/24、CI
 ```
 
-关键入口：`visual-prototype/world.js`（13,051 行；街区设区约 L8977–L9310，目标/引导约 L10817–L11070，存档/载入约 L11422–L11620）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md)、[`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)、[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)。
+关键入口：`visual-prototype/world.js`（12,892 行；街区设区约 L8977–L9310，目标/引导约 L10817–L11070，存档/载入约 L11422–L11620）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md)、[`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)、[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)。
 
 ---
 
@@ -171,9 +182,10 @@ python3 tools/check.py
 - 复合体先做**街区级混合**（A）；**单体混合楼**（B）留给 gen5；街区内手画子区未做；配比为启发式。
 - 学校/医院仍走设施或旧学校区/医院区笔刷；街区气泡不含；等级按设施计。
 - 10h 大城未重跑；F-19（候选耗尽/停长）、F-24（路工具极端落空）、F-25（财政口径）、F-22（离线 DEM）等仍开放；详见 [`review/01_当前问题与目标.md`](review/01_当前问题与目标.md)。
-- **F-19 仍开放且已实锤**：10h 场景 tick180 长满后 9 小时静止（见 `docs/V224_LONGRUN_PERF.md`）；v225 第一优先是候选补种/密度（街区候选数、`placeable` 低时补种、加密/更新），并用同一 10h harness 复测。
+- **F-19 仍开放且已实锤**：10h 场景 tick180 长满后 9 小时静止（见 `docs/V224_LONGRUN_PERF.md`）；**v226 第一优先**是候选补种/密度（街区候选数、`placeable` 低时补种、加密/更新），并用同一 10h harness 复测。
+- **Q8/c14/F-24**：旧档弯道命中/吸附仍走 raw `pts`；c14 旧断言在新道路行为下失败；v226 与 F-24 一起做命中统一 + 新 c14 fixture（raw 不改）。
 - 旧档/01 不显示新目标卡；`world.js` 体量、文档漂移、无 GitHub Actions 是已知工程债；v223 审查未修项见 [`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md) §3（Q8/Q16/Q17/Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39 等；Q13/Q14/Q20/Q37/Q38 已在 v224 处理）。
-- 计划：v225 修 F-19（候选补种/密度）+ F-24 + Q17 死代码/Q16 证据 + Q21/Q23；再按审查建议讨论街区深化（B 单体混合楼/手画子区/一键环路）与 10h 复测。
+- 计划：v226 修 F-19（候选补种/密度）+ F-24 + Q8 命中统一 + c14 新 fixture + Q21/Q23；再按审查建议讨论街区深化（B 单体混合楼/手画子区/一键环路）与 10h 复测。
 
 ---
 
@@ -181,5 +193,5 @@ python3 tools/check.py
 
 **Bcity** is an open-source 2D city-design sandbox built with vanilla Canvas 2D + JavaScript: draw roads to enclose blocks, designate them as residential / commercial / park / mixed-use (“compound”: two communities + street-front shops + a small park), add schools/metro, and watch the city grow on real DEM terrain. No win/lose, no scoring, no auto-building, no copied real cities. v222 added block zoning, compounds, deep-block growth, a 5-step tutorial, 2x auto-play, and a tier-goal card; v223 was a review-fix release; **v224 adds a 10h growth baseline (finding F-19: a fully planned city saturates at tick 180 and stays static for the remaining 9 design hours), performance work (cached/spatial `buildingChecks`, reused terrain ImageData/elevation grid, HUD caches), and Electron/CSP hardening**. Existing saves and the official 01 showcase stay on the classic grid zoning; 01 is code-locked read-only by default (`?unlock=1` for maintainers). Run `python3 -m http.server 8812`, open `/visual-prototype/`, create a new city in slot 02, and draw four roads around the start point.
 
-- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v224 evidence: [`evidence/v224/`](evidence/v224/) · v224 report: [`docs/V224_LONGRUN_PERF.md`](docs/V224_LONGRUN_PERF.md) · v223 response: [`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)
+- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v225 evidence: [`evidence/v225/`](evidence/v225/) · v225 report: [`docs/V225_DEADCODE_EVIDENCE.md`](docs/V225_DEADCODE_EVIDENCE.md) · v224 report: [`docs/V224_LONGRUN_PERF.md`](docs/V224_LONGRUN_PERF.md) · v223 response: [`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)
 - Third-party data/attribution: [`ATTRIBUTION.md`](ATTRIBUTION.md) — raw satellite/OSM reference imagery and offline DEM tiles are **not** redistributed here.

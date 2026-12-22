@@ -842,43 +842,6 @@ function terrainAngle(x,y){
   if(Math.hypot(gx,gy)<0.01)return null;
   return normAng(Math.atan2(gx,-gy));
 }
-function prepAngleAt(x,y){
-  const r=nearestRoadAngle(x,y);
-  if(r!==null)return r;
-  const t=terrainAngle(x,y);
-  return t!==null?t:prepAngle;
-}
-function snapLocal(x,y,a){
-  const c=Math.cos(a),s=Math.sin(a);
-  let u=x*c+y*s,v=-x*s+y*c;
-  u=Math.round(u/GRID)*GRID;v=Math.round(v/GRID)*GRID;
-  return{x:u*c-v*s,y:u*s+v*c};
-}
-function prepRectCorners(cx,cy,w,h,a){
-  const c=Math.cos(a),s=Math.sin(a),out=[];
-  for(const [u,v] of [[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]){
-    out.push({x:cx+u*w*c-v*h*s,y:cy+u*w*s+v*h*c});
-  }
-  return out;
-}
-function canPrepRect(cx,cy,w,h,a){
-  // 已经整过的地视为合法；紧邻已整地 120m 内也放宽（多笔矩形长成不规则并集；canBuild 仍硬拒水/不可建）
-  const near=(x,y)=>{
-    if(isPrepared(x,y))return true;
-    for(const [dx,dy] of [[120,0],[-120,0],[0,120],[0,-120]])if(isPrepared(x+dx,y+dy))return true;
-    return false;
-  };
-  const ok=(x,y)=>canBuild(x,y)&&(near(x,y)||canPrep(x,y));
-  if(!ok(cx,cy))return false;
-  const step=GRID*2, nx=Math.max(2,Math.ceil(w/step)), ny=Math.max(2,Math.ceil(h/step));
-  const c=Math.cos(a),s=Math.sin(a);
-  for(let i=0;i<=nx;i++)for(let j=0;j<=ny;j++){
-    const u=(i/nx-.5)*w, v=(j/ny-.5)*h;
-    if(!ok(cx+u*c-v*s,cy+u*s+v*c))return false;
-  }
-  return true;
-}
-// ===== v206 傻瓜整地：拖一个框（或点一下）→ 自动对齐/修边/成块 =====
 function nearestAlignRoadPose(x,y){
   let best=null,bd=120;
   for(const r of roads){
@@ -1007,102 +970,8 @@ function commitPrepBoxAuto(pv){
   const msg=bits.join(" · ");
   toast(msg+" · 下一步：画区/放设施（Ctrl+Z 可撤销）");showReason("整地",msg+" · 下一步：画区或放设施");
 }
-let prepStroke=null,editRect=null,editDrag=null,prepConfirmCenter=null,prepBox=null,prepBoxLast=null,lastPrepClick=null,demolishConfirm=null;
+let prepBox=null,prepBoxLast=null,lastPrepClick=null,demolishConfirm=null;
 const PREP_BOX_MAX=1200,PREP_BOX_STEP=60,PREP_CLICK_SIZE=240;
-function fitRectFromStroke(pts,pad){
-  if(!pts||pts.length<2)return null;
-  let mx=0,my=0;
-  for(const p of pts){mx+=p.x;my+=p.y;}
-  mx/=pts.length;my/=pts.length;
-  let sxx=0,syy=0,sxy=0;
-  for(const p of pts){const dx=p.x-mx,dy=p.y-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
-  const ang=normAng(.5*Math.atan2(2*sxy,sxx-syy));
-  const ca=Math.cos(ang),sa=Math.sin(ang);
-  let minU=1e9,maxU=-1e9,minV=1e9,maxV=-1e9;
-  for(const p of pts){
-    const dx=p.x-mx,dy=p.y-my,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;
-    minU=Math.min(minU,u);maxU=Math.max(maxU,u);minV=Math.min(minV,v);maxV=Math.max(maxV,v);
-  }
-  const w=Math.max(GRID,Math.round((maxU-minU+pad*2)/GRID)*GRID);
-  const h=Math.max(GRID,Math.round((maxV-minV+pad*2)/GRID)*GRID);
-  const cu=(minU+maxU)/2,cv=(minV+maxV)/2;
-  return {cx:mx+cu*ca-cv*sa,cy:my+cu*sa+cv*ca,w,h,ang};
-}
-function editHandles(){
-  if(!editRect)return null;
-  const c=editRect,ca=Math.cos(c.ang),sa=Math.sin(c.ang),hw=c.w/2,hh=c.h/2;
-  const p=w2s(c.cx,c.cy);
-  const P=(u,v)=>({x:p.x+(u*ca-v*sa)*cam.scale,y:p.y+(u*sa+v*ca)*cam.scale});
-  const corners=[P(-hw,-hh),P(hw,-hh),P(hw,hh),P(-hw,hh)];
-  const rot=P(0,-hh-(34/cam.scale));
-  return {p,corners,rot};
-}
-function editHit(x,y){
-  if(!editRect)return null;
-  const H=editHandles(),d=10;
-  if(Math.hypot(x-H.rot.x,y-H.rot.y)<=d)return{type:"rot"};
-  for(let i=0;i<4;i++)if(Math.hypot(x-H.corners[i].x,y-H.corners[i].y)<=d)return{type:"corner",i};
-  const wp=s2w(x,y),c=editRect,ca=Math.cos(c.ang),sa=Math.sin(c.ang);
-  const dx=wp.x-c.cx,dy=wp.y-c.cy,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;
-  if(Math.abs(u)<=c.w/2&&Math.abs(v)<=c.h/2)return{type:"move"};
-  return{type:"outside"};
-}
-function updatePrepConfirm(){
-  const b=document.getElementById("prepConfirm");if(!b)return;
-  if(!editRect||CLEAN){b.classList.remove("on");return;}
-  const H=editHandles();if(!H){b.classList.remove("on");return;}
-  const xs=H.corners.map(q=>q.x),ys=H.corners.map(q=>q.y);
-  const x=(Math.min(...xs)+Math.max(...xs))/2,y=Math.max(...ys)+12;
-  b.style.left=x+"px";b.style.top=y+"px";b.classList.add("on");
-}
-const prepConfirmBtn=document.getElementById("prepConfirm");
-if(prepConfirmBtn)prepConfirmBtn.onclick=()=>{if(editRect&&editCommit())hidePrepBrush();};
-function fitEditRectToPrep(){
-  if(!editRect)return false;
-  const c=editRect;
-  let w=Math.max(GRID,Math.round(c.w/GRID)*GRID),h=Math.max(GRID,Math.round(c.h/GRID)*GRID);
-  for(let ww=w;ww>=GRID;ww-=GRID)for(let hh=h;hh>=GRID;hh-=GRID){
-    if(canPrepRect(c.cx,c.cy,ww,hh,c.ang)){editRect.w=ww;editRect.h=hh;return true;}
-  }
-  return false;
-}
-function editCommit(){
-  if(!editRect)return true;
-  const c=editRect;
-  let w=Math.max(GRID,Math.round(c.w/GRID)*GRID),h=Math.max(GRID,Math.round(c.h/GRID)*GRID);
-  let sn={x:c.cx,y:c.cy};
-  // E19：网格吸附可能把中心推过 25% 边界；原中心失败时才尝试吸附点
-  if(!canPrepRect(sn.x,sn.y,w,h,c.ang)){
-    const snapped=snapLocal(c.cx,c.cy,c.ang);
-    if(canPrepRect(snapped.x,snapped.y,w,h,c.ang))sn=snapped;
-  }
-  if(prepAreaKm2()+w*h/1e6>7.8){const why="城市范围已满";toast(why);showReason("整地",why);return false;}
-  if(!canPrepRect(sn.x,sn.y,w,h,c.ang)){
-    let found=null;
-    for(let ww=w;ww>=GRID&&!found;ww-=GRID){
-      for(let hh=h;hh>=GRID;hh-=GRID){
-        if(prepAreaKm2()+ww*hh/1e6>7.8)continue;
-        if(canPrepRect(sn.x,sn.y,ww,hh,c.ang)){found={w:ww,h:hh};break;}
-      }
-    }
-    if(!found){const why=prepWhy(sn.x,sn.y)||"这块不够平坦 / 有水域：拖角调小，或 Esc 取消";toast(why);showReason("整地",why);return false;}
-    w=found.w;h=found.h;
-    editRect.w=w;editRect.h=h;
-  }
-  const cells=cellsRect(sn.x,sn.y,w,h,c.ang);
-  const chk=ugbValidateOp(cells,{x:sn.x,y:sn.y},"prep");
-  if(!chk.ok){toast(chk.why);showReason("整地",chk.why);ugbEndOp();return false;}
-  const useCells=chk.clip||cells;
-  const item={cx:sn.x,cy:sn.y,w,h,ang:c.ang};prep.push(item);recPrepAdd(item);ugbAbsorb(useCells,{x:sn.x,y:sn.y});commitEdit("整地");
-  editRect=null;editDrag=null;ugbEndOp();saveWorld();toast(chk.autoClip?"已自动修边 · 整地已确认":"整地已确认 · 继续画下一块");updatePrepConfirm();requestRender();return true;
-}
-function addPrepRect(cx,cy,w,h,a){
-  if(w<60||h<60)return false;
-  if(prepAreaKm2()+w*h/1e6>7.8)return false;
-  if(!canPrepRect(cx,cy,w,h,a))return false;
-  prep.push({cx,cy,w,h,ang:a});
-  return true;
-}
 function tryAddBlock(sx,sy,half){
   const g=GRID,n=Math.max(1,Math.round(half/g));
   const add=[];
@@ -8147,7 +8016,7 @@ function drawPreview(){
     c.globalAlpha=.92;c.strokeStyle=d.erase?"#be4634":"#2f6f4a";c.lineWidth=1.5;c.setLineDash([7,5]);c.strokeRect(a.x+.5,a.y+.5,Math.max(1,b.x-a.x-1),Math.max(1,b.y-a.y-1));c.setLineDash([]);
     c.restore();
   }
-  if(!CLEAN&&tool==="prepare"&&mx>=0&&!editRect&&!prepBox){
+  if(!CLEAN&&tool==="prepare"&&mx>=0&&!prepBox){
     // v221：悬停=点一下会落下的 240m 标准块（所见即所得），不再画一个跟手旋转的大方块；拖动时不再叠画
     if(prepSize===3){
       const wp=s2w(mx,my);
@@ -8193,31 +8062,10 @@ function drawPreview(){
     else{const raw=pv.raw||{cx:prepBox.x0,cy:prepBox.y0,w:Math.max(60,Math.abs(prepBox.x1-prepBox.x0)),h:Math.max(60,Math.abs(prepBox.y1-prepBox.y0)),ang:0};drawBox(raw,false);}
     c.save();c.strokeStyle="rgba(31,77,54,.9)";c.fillStyle="rgba(255,253,247,.94)";c.lineWidth=1.4;c.beginPath();c.arc(mx,my,4.2,0,Math.PI*2);c.fill();c.stroke();c.restore();
   }
-  if(!CLEAN&&prepStroke&&prepStroke.pts.length>1){
-    c.save();c.strokeStyle=PREP_EDGE;c.globalAlpha=.45;
-    c.lineWidth=Math.max(4,2*prepRadiusWorld()*cam.scale);c.lineCap="round";c.lineJoin="round";
-    c.beginPath();prepStroke.pts.forEach((q,i)=>{const p=w2s(q.x,q.y);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.stroke();
-    c.restore();
-  }
   if(roadBad.length&&performance.now()<roadBadUntil){
     c.save();c.strokeStyle="rgba(205,60,45,.95)";c.lineWidth=Math.max(4,5*cam.scale);c.setLineDash([7,5]);
     for(const r of roadBad){if(!r||!r.pts||r.pts.length<2)continue;c.beginPath();r.pts.forEach((q,i)=>{const p=w2s(q.x,q.y);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.stroke();}
     c.setLineDash([]);c.restore();
-  }
-  if(!CLEAN&&editRect){
-    const H=editHandles();
-    const bad=!canPrepRect(editRect.cx,editRect.cy,editRect.w,editRect.h,editRect.ang);
-    const col=bad?"#c94d3e":PREP_EDGE;
-    c.save();
-    c.beginPath();H.corners.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();
-    c.globalAlpha=.35;c.fillStyle=bad?"#e8b3aa":PREP_FILL;c.fill();c.globalAlpha=1;
-    c.setLineDash([6,4]);c.strokeStyle=col;c.lineWidth=1.5;c.stroke();c.setLineDash([]);
-    c.fillStyle="#fffdf7";c.strokeStyle=col;c.lineWidth=1.5;
-    for(const q of H.corners){c.beginPath();c.rect(q.x-6.5,q.y-6.5,13,13);c.fill();c.stroke();}
-    c.beginPath();c.moveTo(H.p.x,H.p.y);c.lineTo(H.rot.x,H.rot.y);c.strokeStyle=col;c.stroke();
-    c.beginPath();c.arc(H.rot.x,H.rot.y,6.5,0,Math.PI*2);c.fillStyle=col;c.fill();
-    c.restore();
-    updatePrepConfirm();
   }
   if(!CLEAN&&tool==="interchange"&&r1Hover){
     const ops=r1Geometry(r1Hover.x,r1Hover.y,r1Rot,r1Template);
@@ -9805,7 +9653,6 @@ function toolLabel(){const m={cursor:"浏览",prepare:"整地",road:"道路",int
 function undo(){
   closeCtxBubbles();
   if(drawing)return toast("先松手，再撤销");
-  if(editRect){editRect=null;editDrag=null;requestRender();toast("已取消整地矩形");return;}
   const e=undoStack.pop();
   if(!e)return toast("没有可撤销的操作");
   applyEdit(e,-1);redoStack.push(e);syncUndoUI();toast("撤销："+e.label);
@@ -10225,7 +10072,7 @@ function updateZoomUI(){
 }
 window.__bcityView={bounds:cityContentBounds,fit:fitOpeningView};
 window.__bcityPrepAPI={
-  state:()=>({prepSize,areaKm2:+prepAreaKm2().toFixed(3),prep:prep.map(c=>c.cx!==undefined?{kind:"rect",cx:+c.cx.toFixed(0),cy:+c.cy.toFixed(0),w:c.w,h:c.h,ang:+(c.ang*180/Math.PI).toFixed(1)}:{kind:"circle",x:c.x,y:c.y,r:+c.r.toFixed(0)}),prepBox:prepBox?{...prepBox}:null,last:prepBoxLast&&{ok:prepBoxLast.ok,click:prepBoxLast.click,aligned:prepBoxLast.aligned,clipped:prepBoxLast.clipped,budgetClip:prepBoxLast.budgetClip,item:prepBoxLast.item,areaKm2:prepBoxLast.areaKm2,remainingKm2:prepBoxLast.remainingKm2,reason:prepBoxLast.reason}}),
+  state:()=>({prepSize,areaKm2:+prepAreaKm2().toFixed(3),prepBox:prepBox?{x0:+prepBox.x0.toFixed(0),y0:+prepBox.y0.toFixed(0),x1:+prepBox.x1.toFixed(0),y1:+prepBox.y1.toFixed(0)}:null,prep:prep.map(c=>c.cx!==undefined?{kind:"rect",cx:+c.cx.toFixed(0),cy:+c.cy.toFixed(0),w:c.w,h:c.h,ang:+(c.ang*180/Math.PI).toFixed(1)}:{kind:"circle",x:c.x,y:c.y,r:+c.r.toFixed(0)}),prepBox:prepBox?{...prepBox}:null,last:prepBoxLast&&{ok:prepBoxLast.ok,click:prepBoxLast.click,aligned:prepBoxLast.aligned,clipped:prepBoxLast.clipped,budgetClip:prepBoxLast.budgetClip,item:prepBoxLast.item,areaKm2:prepBoxLast.areaKm2,remainingKm2:prepBoxLast.remainingKm2,reason:prepBoxLast.reason}}),
   view:(x,y,s)=>{cam.x=x;cam.y=y;if(s)cam.scale=s;requestRender();},
   validAt:(x,y)=>prepOkPt(x,y),waterAt:(x,y)=>!!waterAt(x,y),why:(x,y)=>prepWhy(x,y)
 };
@@ -10313,9 +10160,7 @@ if(reasonCloseBtn&&reasonPanel)reasonCloseBtn.onclick=()=>reasonPanel.classList.
 function hidePrepBrush(){
   mx=-1;my=-1;
   prepBox=null;
-  const b=document.getElementById("prepConfirm");
-  if(b){const r=b.getBoundingClientRect();if(r.width)prepConfirmCenter={x:r.x+r.width/2,y:r.y+r.height/2};}
-  hideToolCursor();updatePrepConfirm();
+  hideToolCursor();
   const t=document.getElementById("toast");if(t&&/回车确认/.test(t.textContent))t.classList.remove("on");
   requestRender();
 }
@@ -10337,9 +10182,7 @@ function updateToolCursor(e){
   if(tool==="cursor"){if(HOVER_HINT)updateBuildHover(e);else clearBuildHover();hideToolCursor();try{advProbeUpdate(e);}catch(err){}return;}
   if(tool!=="zone"&&blockHover){blockHover=null;requestPreview();}
   try{advProbeHide();}catch(err){}
-  if(tool==="prepare"&&(editRect||prepBox)){hideToolCursor();return;}
-  if(tool==="prepare"&&prepConfirmCenter&&Math.hypot(e.clientX-prepConfirmCenter.x,e.clientY-prepConfirmCenter.y)<24){hideToolCursor();return;}
-  if(tool==="prepare")prepConfirmCenter=null;
+  if(tool==="prepare"&&prepBox){hideToolCursor();return;}
   if(tool!=="amenity")amenityHover=null;
   if(!toolCursorEl)return;
   const rect=cv.getBoundingClientRect(),sx=e.clientX-rect.left,sy=e.clientY-rect.top;
@@ -10685,7 +10528,6 @@ addEventListener("keydown",e=>{
     if(roadBubble||prepBubble||amenityBubble||blockBubble){closeCtxBubbles();requestPreview();requestRender();return;}
     if(tool==="road"&&roadClick){roadClick=null;roadRaw=[];roadDown=null;roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];drawing=false;path=[];requestPreview();requestRender();toast("已取消修路");showReason("道路","已取消待定起点");refreshToolCursor();return;}
     roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];roadRaw=[];roadDown=null;roadClick=null;drawing=false;path=[];zoneRectDrag=null;
-    if(editRect){editRect=null;editDrag=null;hidePrepBrush();requestRender();toast("已取消整地矩形 · 留在整地工具");return;}
     if(tool==="prepare"&&prepBox){prepBox=null;drawing=false;ugbEndOp();requestRender();toast("已取消整地 · 留在整地工具");return;}
     if(tool==="cursor"&&report&&!report.classList.contains("collapsed")){reportSetOpen(false);return;}
     if(tool!=="cursor"){
@@ -10695,12 +10537,11 @@ addEventListener("keydown",e=>{
     }
     return;
   }
-  if(e.key==="Enter"){if(tool==="metro"&&(metroMode==="draw"||metroMode==="extend")){e.preventDefault();metroFinish();return;}if(editRect){if(editCommit())hidePrepBrush();}return;}
+  if(e.key==="Enter"){if(tool==="metro"&&(metroMode==="draw"||metroMode==="extend")){e.preventDefault();metroFinish();return;}return;}
   if(prepSize===3&&(e.key===","||e.key===".")){
     e.preventDefault();
-    if(editRect){editRect.ang=normAng(editRect.ang+(e.key==="."?5:-5)*Math.PI/180);}
-    else prepAngle=normAng(prepAngle+(e.key==="."?5:-5)*Math.PI/180);
-    toast("整地角度："+Math.round((editRect?editRect.ang:prepAngle)*180/Math.PI)+"°");
+    prepAngle=normAng(prepAngle+(e.key==="."?5:-5)*Math.PI/180);
+    toast("整地角度："+Math.round(prepAngle*180/Math.PI)+"°");
     requestRender();return;
   }
   if((e.key==="l"||e.key==="L")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -12200,7 +12041,7 @@ if(qs.has("c7"))window.__bcityC7={
   prep,paintLand:(x,y)=>{paintLand(x,y);requestRender();},cells:()=>land.size,
   w2s:(x,y)=>w2s(x,y)
 };
-if(qs.has("drawdemo"))window.__bcityDemo={w2s,s2w,prep,land,getEdit:()=>editRect,buildLandSample,paintDistrictAt,terrainAt};
+if(qs.has("drawdemo"))window.__bcityDemo={w2s,s2w,prep,land,buildLandSample,paintDistrictAt,terrainAt};
 if(qs.has("landjson"))window.__bcityLand={cells:()=>[...land.entries()],water:(x,y)=>waterAt(x,y),terrain:(x,y)=>terrainAt(x,y),center:()=>({x:0,y:0})};
 window.__bcityZones={
   stats:()=>zoneStats(),

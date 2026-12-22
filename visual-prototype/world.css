@@ -197,12 +197,6 @@ body.clean .scalebar{bottom:20px;right:22px}
 .cellhint.bad{border-color:rgba(190,70,52,.4)}
 body.clean .reason,body.clean .cellhint{display:none!important}
 
-/* E19 整地确认浮动按钮 */
-.prep-confirm{position:fixed;z-index:8;display:none;transform:translateX(-50%);border:1px solid rgba(47,93,58,.22);background:#2f5d3a;color:#fff;border-radius:8px;padding:6px 12px;font:11px "PingFang SC",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,35,24,.18)}
-.prep-confirm.on{display:block}
-.prep-confirm:hover{background:#254a2f}
-body.clean .prep-confirm{display:none!important}
-
 .road-hint{font-size:9px;color:#8a948a;padding:0 6px;white-space:nowrap}
 
 /* 城市名水印（DOM 叠加层；5km/海报） */

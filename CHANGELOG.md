@@ -1,3 +1,14 @@
+## v225 · 2026-12-22（Q17 死代码清理 + Q16 现行整地证据；不加玩法）
+
+> 承接 v224 计划里的「旧档/证据（Q8/Q16/Q17）」收尾；详见 `docs/V225_DEADCODE_EVIDENCE.md`。
+
+- **Q17 死代码清理**：删除旧整地「矩形编辑/确认按钮」簇——`editRect/editDrag/prepStroke/prepConfirmCenter`、`editHandles/editHit/updatePrepConfirm/fitEditRectToPrep/editCommit/addPrepRect`、`canPrepRect/prepRectCorners/snapLocal/prepAngleAt/fitRectFromStroke`、绘制/撤销/Enter/角度分支、`#prepConfirm` 按钮与 `.prep-confirm` CSS、`__bcityDemo.getEdit`。`world.js` **13,051→12,892 行**（-159）、顶层函数 664→653；`__bcityPrepAPI.state()` 暴露 `prepBox` 供证据断言。现行框选整地/撤销/快捷键/街区回归全部通过。
+- **Q16 证据**：e16-prep 旧「确认按钮 C」已在 v206 取消 → 标 `obsolete`；新增 `E_界面与输入/art/e16-prep-current/manifest.json`（现行：点一下自动成块 0→1、拖框 1→2、Esc 不落块、Ctrl+Z 2→1、无 `#prepConfirm`、0 错），纳入当前证据 4 件套。c14 junction-latch 按新行为重跑 **FAIL**（旧坐标断言 + 快速甩过 latch 未触发；关联 **F-24**），旧 fixture 保留并写 `rerunV224` 注记，不手改断言；log 存证据。
+- **Q8 未做（owner 决策）**：命中/吸附统一走平滑线牵动插入节点/拓扑/端点垂足/桥校验，且 c14 暴露路工具行为与旧断言不一致；留 v226 与 F-24 一起做（命中用平滑点、插入映射回 raw 段索引，raw 不改）。
+- **版本**：`world.js?v=225`、`world.css?v=59`；`__bcity*` 仍 59；无新玩法、无规则变更、01/旧档/存档格式不变。
+- **验证**：`accept-v225` 37/37、`restart-v225` 9/9、`audit-v225` **24/24**（+Q17/Q16；性能复测 189 冷 2.1/热 0.1、1000 冷 11.2/热 0、elev p95 9.3ms）、`ci` 16/16；门禁当前 4/4 新鲜 @0a215a9e；01 rawNorm `64c73dc7799ccd3f` 不变；App v225。
+- **未修**：F-19（v226 第一优先）、F-24、F-25 文案、F-27；Q8/Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39 剩余。
+
 ## v224 · 2026-12-22（长局/大城基线 + 性能三件 + Electron 加固；不加新玩法）
 
 > 目标（v223 审查回应 §5 第一步）：先跑 10h + 大城基线（Q30/F-19/F-25/Q13/Q14），再做性能三件（buildingChecks 缓存 / 地形层复用 / HUD 统计缓存）与 Electron 加固（Q37/Q38）；不新增玩法。详见 `docs/V224_LONGRUN_PERF.md`。

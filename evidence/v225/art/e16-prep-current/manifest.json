@@ -1,0 +1,132 @@
+{
+ "head": "0a215a9e",
+ "versions": {
+  "js": "world.js?v=225",
+  "css": "world.css?v=59",
+  "head": "0a215a9e"
+ },
+ "when": "2026-12-22T12:33:04.685Z",
+ "cases": {
+  "c0": {
+   "tool": "prepare",
+   "prep": [],
+   "prepN": 0,
+   "prepBox": null,
+   "toast": "整地：拖一个框（或点一下=240m 标准块）→ 自动对齐/修边/成块",
+   "confirmEl": false,
+   "confirmRules": 0
+  },
+  "c1": {
+   "tool": "prepare",
+   "prep": [
+    {
+     "kind": "rect",
+     "cx": 2700,
+     "cy": 2700,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    }
+   ],
+   "prepN": 1,
+   "prepBox": null,
+   "toast": "城市成长为「聚落」· 第 1 年",
+   "confirmEl": false,
+   "confirmRules": 0
+  },
+  "c2": {
+   "tool": "prepare",
+   "prep": [
+    {
+     "kind": "rect",
+     "cx": 2700,
+     "cy": 2700,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    },
+    {
+     "kind": "rect",
+     "cx": 3060,
+     "cy": 2940,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    }
+   ],
+   "prepN": 2,
+   "prepBox": null,
+   "toast": "已整地 0.06 km² · 下一步：画区/放设施（Ctrl+Z 可撤销）",
+   "confirmEl": false,
+   "confirmRules": 0
+  },
+  "c3": {
+   "tool": "prepare",
+   "toast": "已取消整地 · 留在整地工具",
+   "prepBox": null,
+   "prepN": 2,
+   "confirmEl": false
+  },
+  "c4": {
+   "tool": "prepare",
+   "prep": [
+    {
+     "kind": "rect",
+     "cx": 2700,
+     "cy": 2700,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    },
+    {
+     "kind": "rect",
+     "cx": 3060,
+     "cy": 2940,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    }
+   ],
+   "prepN": 2,
+   "prepBox": null,
+   "toast": "已取消整地 · 留在整地工具",
+   "confirmEl": false,
+   "confirmRules": 0
+  },
+  "c5": {
+   "tool": "prepare",
+   "prep": [
+    {
+     "kind": "rect",
+     "cx": 2700,
+     "cy": 2700,
+     "w": 240,
+     "h": 240,
+     "ang": 0
+    }
+   ],
+   "prepN": 1,
+   "prepBox": null,
+   "toast": "撤销：整地",
+   "confirmEl": false,
+   "confirmRules": 0
+  },
+  "oks": {
+   "clickAuto": true,
+   "dragAuto": true,
+   "escCancel": true,
+   "undo": true,
+   "noConfirm": true,
+   "noErrs": true
+  }
+ },
+ "shots": [
+  "01-点击自动成块.png",
+  "02-拖框自动成块.png",
+  "03-Esc取消.png",
+  "04-撤销整地.png"
+ ],
+ "errs": [],
+ "cerrs": [],
+ "ok": true
+}

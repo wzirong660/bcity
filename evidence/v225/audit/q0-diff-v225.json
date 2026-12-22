@@ -1,0 +1,26 @@
+{
+ "total": 1764,
+ "scaleDiffOld": 4,
+ "scaleDiffNew": 0,
+ "changedVsOld": 3,
+ "examples": [
+  {
+   "x": 4920,
+   "y": 2280,
+   "old": 0,
+   "now": 1
+  },
+  {
+   "x": 240,
+   "y": 4560,
+   "old": 0,
+   "now": 1
+  },
+  {
+   "x": 360,
+   "y": 4560,
+   "old": 0,
+   "now": 1
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "when": "2026-12-22",
+ "codeHead": "0a215a9e",
+ "policy": "v225：当前证据 4 件（accept/restart/audit/e16-prep-current）全部绑定当前 HEAD；历史 17 份 fixture 为 370d185c + stamped，不计新鲜；e16-prep 旧标 obsolete，c14 保留历史并写 rerunV224(FAIL→F-24)。",
+ "currentEvidence": {
+  "accept/accept-v225.json": {
+   "head": "0a215a9e",
+   "versions": {
+    "js": "world.js?v=225",
+    "css": "world.css?v=59",
+    "head": "0a215a9e"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v225-after.json": {
+   "head": "0a215a9e",
+   "versions": {
+    "js": "world.js?v=225",
+    "css": "world.css?v=59",
+    "head": "0a215a9e"
+   },
+   "summary": "None/9 PASS"
+  },
+  "audit/audit-v225.json": {
+   "head": "0a215a9e",
+   "versions": {
+    "js": "world.js?v=225",
+    "css": "world.css?v=59",
+    "head": "0a215a9e"
+   },
+   "summary": "24/24 PASS"
+  },
+  "E_界面与输入/art/e16-prep-current/manifest.json": {
+   "head": "0a215a9e",
+   "versions": {
+    "js": "world.js?v=225",
+    "css": "world.css?v=59",
+    "head": "0a215a9e"
+   },
+   "summary": "ok"
+  }
+ }
+}

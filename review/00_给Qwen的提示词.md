@@ -1,15 +1,22 @@
-# 给 Qwen 的复审提示词（v224，整段复制）
+# 给 Qwen 的复审提示词（v225，整段复制）
 
-> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
+> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/08_清理与证据_v225.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
 
 ---
 
-你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v224** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
+你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v225** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
 1. **验证上一轮独立审查（v221 包，Q0–Q41）的修复是否真的成立**；
 2. 找 v223 修复引入的新问题/回归；
 3. 对未修项与下一版路线给可执行建议。
 
-## 〇、v224 最新变化（先看 review/07）
+## 〇、v225 最新变化（先看 review/08）
+
+- **Q17 完成**：删旧整地矩形编辑/确认按钮死代码簇（`editRect/editDrag/prepStroke/canPrepRect/editCommit/prepConfirm` 等 14 标识符、`#prepConfirm`/`.prep-confirm`）；`world.js` 13,051→12,892 行、函数 664→653；现行整地/撤销/快捷键回归通过。
+- **Q16 部分**：e16 旧→obsolete；新增 **e16-prep-current**（4 项全过）进当前证据 4 件套；**c14 重跑 FAIL**（旧坐标/latch 断言，关联 F-24），保留旧 fixture + `rerunV224` 注记。
+- **Q8 未做（owner 决策）**：命中/吸附统一留 v226 与 F-24；raw 不改。
+- **验证**：accept 37/37、restart 9/9、audit 24/24、ci 16/16；门禁 4/4 新鲜 @`50449a60`；01 rawNorm 不变；0 错。
+
+## 〇b、v224 变化（review/07）
 
 - **F-19 实锤**：10h 新档 9 街区（6 住/2 商/1 复合体=441 格/6.35km²）+学校医院+2 大道，**tick180 长满 189 栋/63,767 人/15,370 岗**（候选 206、active 189、blocked 54、placeable 0），**tick180→2160 共 9 个设计小时完全静止**；根因线索 `capN=frontLen/(46|36)` + 无候选补种；v225 第一优先修 F-19。
 - **性能三件**：Q13 `buildingChecks` 状态缓存 + 240m 空间哈希（真实 189 冷 1.8–2.8ms/热 0；合成 1000 冷 141→7.9–12.3ms/热 0）；Q14 地形层 ImageData + 320×180 高程网格/邻格差分（elev 平移 24.9→9.0–9.2ms）；Q20 roadStats/comClusters 缓存。

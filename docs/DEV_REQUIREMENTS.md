@@ -5,6 +5,8 @@
 - 性质：**唯一开发者需求事实源**
 - 其他文档与本文冲突时，以本文为准。
 
+> **v225 增量（2026-12-22，清理/证据）**：Q17 删除旧整地矩形编辑/确认按钮死代码簇（`world.js` 12,892 行/653 顶层函数；`#prepConfirm` 移除；`__bcityPrepAPI.state()` 含 `prepBox`）；Q16 现行整地证据 `e16-prep-current` 进入当前证据 4 件套，c14 重跑失败如实记录并关联 F-24；Q8 命中/吸附统一留待 v226 与 F-24；F-19 仍为 v226 第一优先。详见 `docs/V225_DEADCODE_EVIDENCE.md`。
+>
 > **v224 增量（2026-12-22，长局/性能/加固；仅限 v224 起）**：①性能：`buildingChecks` 按状态缓存 + 空间哈希；`renderTerrainLayer` 复用 ImageData + 高程网格（elev/shade/contour）；`roadStats`/`comClusters` 按 revision 缓存；②Electron 正式包 `sandbox:true` + `devTools` 默认关（验收用 `BCITY_ALLOW_DEVTOOLS=1`）；外链仅项目仓库、导航仅本地同源、4 页 CSP；`safeJoin` realpath；端口占用不换 origin；③长局基线：10h 在 tick180 长满（189 栋/63,767 人）后静止——F-19 仍 open，v225 修候选补种/密度；详见 `docs/V224_LONGRUN_PERF.md`。
 >
 > **v223 对齐（2026-12-22，独立审查 Q41/Q29；优先于本文件旧条目）**：以下按**代码事实**回写，旧数字已过时——①整地对齐道路 **≤120m**（`nearestAlignRoadPose` 的 `bd=120`；道路自动接网仍是 ≤220m，两者用途不同）；②整地/可建坡度上限 **50%**（`TERRAIN_SLOPE_MAX=0.50`，规则地形 z11/120m）；③学校容量 **9,000**、医院容量 **30,000**（`FACILITY_DEF`；`FACILITY_LEGACY_CAP` 1,800/5,000 只用于旧档迁移）；④**hillshade/坡向晕渲是允许且已实现的视觉层**（`shade`，v221；不进规则）。规则用固定 z11/120m 规则 DEM（`terrainAt`）；z13/16m 仅视觉地形层。文档最后对齐：v223。**v223 行为增量（独立审查修复）**：①01 展示档默认代码级只读（`OFFICIAL_LOCK`；`?unlock=1` 仅迁移/验收显式解锁；`#save` 禁用、不写盘）；②坏档保护：解析/校验失败不覆盖原档、禁用自动保存、提示走存档页恢复/导出；保存失败必须明确报错；③新档零建成格走合法空 sim 快照（`source="sim"/pop=0`），不再先 estimate 再跳 sim；④旧档无 `zoneMode` 仍 grid；街区/目标不变；⑤正式版不再暴露「临摹底图」菜单；写型调试钩子仅 `?debug=1`；⑥证据门禁：历史 fixture 标 `producedHead/stamped` 不再计入新鲜，当前版本主证据（accept/restart/audit）须由当前 HEAD 产生。详见 `docs/REVIEW_RESPONSE_V223.md`。
