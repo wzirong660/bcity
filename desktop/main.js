@@ -238,7 +238,10 @@ location.replace('/visual-prototype/world.html?preset=jianghui&slot=${slot}&scal
         }
         if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
         const ext = path.extname(file).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache' });
+        // v226（Q8 证据暴露）：离线 DEM 被 S3→本地 /dem 重定向，<img crossorigin=anonymous> 需要本地也带 CORS；仅 /dem 放行，API 仍无 ACAO。
+        const hdr = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache' };
+        if (u.pathname.startsWith('/dem/')) hdr['Access-Control-Allow-Origin'] = '*';
+        res.writeHead(200, hdr);
         fs.createReadStream(file).pipe(res);
       } catch (e) { res.writeHead(500); res.end(String(e && e.message || e)); }
     });

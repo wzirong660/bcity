@@ -61,9 +61,10 @@ EVIDENCE_FILES = [
 # 历史 17 份 fixture 为 370d185c 产出、v221/v222 仅对齐版本戳（见 evidence-stamp.json）；v223 起标记
 # producedHead + stamped，不再计入“当前新鲜证据”；只有下面这一组新鲜才算门禁通过。
 CURRENT_EVIDENCE_FILES = [
-    "00_总揽/验收/清理与证据-v225/accept/accept-v225.json",
-    "00_总揽/验收/清理与证据-v225/restart/restart-v225-after.json",
-    "00_总揽/验收/清理与证据-v225/audit/audit-v225.json",
+    "00_总揽/验收/Q8平滑命中-v226/accept/accept-v226.json",
+    "00_总揽/验收/Q8平滑命中-v226/restart/restart-v226-after.json",
+    "00_总揽/验收/Q8平滑命中-v226/audit/audit-v226.json",
+    "00_总揽/验收/Q8平滑命中-v226/q8/manifest.json",
     "E_界面与输入/art/e16-prep-current/manifest.json",
 ]
 

@@ -1,0 +1,103 @@
+{
+  "ok": true,
+  "head": "e252dbb4",
+  "versions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+  },
+  "s1": {
+    "roads": 1,
+    "latch": null,
+    "edges": {
+      "0": 22
+    },
+    "maxY": {
+      "0": 2500
+    }
+  },
+  "sLatched": {
+    "roads": 1,
+    "latch": {
+      "x": 2656.25,
+      "y": 2500,
+      "overlap": false
+    },
+    "edges": {
+      "0": 22
+    },
+    "maxY": {
+      "0": 2500
+    }
+  },
+  "sFast": {
+    "roads": 2,
+    "latch": null,
+    "edges": {
+      "0": 23,
+      "1": 1
+    },
+    "maxY": {
+      "0": 2500,
+      "1": 2500
+    }
+  },
+  "sCross": {
+    "roads": 3,
+    "latch": null,
+    "edges": {
+      "0": 24,
+      "1": 1,
+      "2": 27
+    },
+    "maxY": {
+      "0": 2500,
+      "1": 2500,
+      "2": 3218.75
+    }
+  },
+  "sOverlapLatch": {
+    "roads": 3,
+    "latch": {
+      "x": 2937.5,
+      "y": 2500,
+      "overlap": true
+    },
+    "edges": {
+      "0": 24,
+      "1": 1,
+      "2": 27
+    },
+    "maxY": {
+      "0": 2500,
+      "1": 2500,
+      "2": 3218.75
+    }
+  },
+  "sOverlap": {
+    "roads": 3,
+    "latch": null,
+    "edges": {
+      "0": 24,
+      "1": 1,
+      "2": 27
+    },
+    "maxY": {
+      "0": 2500,
+      "1": 2500,
+      "2": 3218.75
+    }
+  },
+  "baseEdges": 23,
+  "errs": [],
+  "producedHead": "370d185c",
+  "stamped": true,
+  "stampNote": "v221→v222 期间仅对齐版本戳，未重跑（见 00_总揽/验收/*/evidence-stamp.json）；v223 起不再作为当前版本新鲜度证据（producedHead 为最后一次真实运行）",
+  "rerunV224": {
+    "when": "2026-12-22",
+    "head": "b9bcd661",
+    "command": "BCITY_BASE=http://127.0.0.1:47801 node tools/capture/c14-junction-latch.mjs",
+    "ok": false,
+    "note": "v224 重跑旧坐标断言失败：新版道路近似直线/路工具下 s1 roads=1、sLatched.latch=null、sFast.roads=1、sCross.roads=2；旧断言未通过。旧 fixture 保留历史，不手改断言；关联 F-24 路工具，待适配新坐标/行为后重跑。"
+  }
+}

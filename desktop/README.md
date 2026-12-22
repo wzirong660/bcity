@@ -19,6 +19,7 @@ desktop/
 ## 安全与调试（v224）
 
 - 正式包 `sandbox:true` + `devTools` 默认关；本地验收/CDP 调试需 `BCITY_ALLOW_DEVTOOLS=1` 启动。
+- v226：仅 `/dem/`（公开离线 DEM 瓦片）带 `Access-Control-Allow-Origin: *`，供 `<img crossorigin>` 经 S3→本地重定向读取近景 z15；其它 API 无 ACAO。
 - 外链仅放行项目仓库；页面导航仅本地同源；4 页 CSP；`safeJoin` realpath；`/first?reset=1` 仅导航；端口占用不换 origin。
 
 ## 运行（开发）

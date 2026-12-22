@@ -92,6 +92,8 @@
 
 > **v220（2026-12-21）小区 / 校园 / 商业业态**：新档 gen4：大住宅区里用「小区」模式画小小区（自动名字/边界/风格，低=洋房/中=小高层/高=高层）；学校/医院变校园（2 栋楼+操场/广场，总容量不变）；商业区混合商场/综合体/写字楼/商铺（占地 3–7 倍差、高度差明显）。01/gen2/gen3 不重排。详见 `docs/SCALE_LAYERS_V220.md`。
 
+> **v226 行为（2026-12-22，Q8/离线 DEM）**：旧档路（无 `curve` 的 raw 控制点）命中/吸附/重叠/拆除按平滑线；接驳插入映射回 raw 段索引，旧 raw 控制点保留、不写 `curve`、不迁移；`__bcityRoadDebug.hit/smooth/raw` 只读；Electron 仅 `/dem/` 带 `ACAO:*`（离线 DEM 近景 z15 需要），API 无 ACAO；F-19/F-24 仍 open；详见 `docs/V226_Q8_SMOOTH_HIT.md`。
+>
 > **v225 行为（2026-12-22，清理/证据）**：整地只保留现行「点一下=240m 块 / 拖框松手自动对齐修边成块」；旧确认按钮/矩形编辑代码与 DOM 已删除；`__bcityPrepAPI.state()` 含 `prepBox`；c14 旧 fixture 保留历史并标注重跑 FAIL（F-24）；Q8 命中统一未做；详见 `docs/V225_DEADCODE_EVIDENCE.md`。
 >
 > **v224 行为（2026-12-22，长局/性能/加固）**：正式包 `sandbox:true` + DevTools 默认关（验收 `BCITY_ALLOW_DEVTOOLS=1`）；CSP 四页；外链只放行项目仓库；导航仅本地同源；`safeJoin` realpath；端口占用不换 origin；`/first?reset=1` 仅导航。性能：`buildingChecks` 缓存/空间哈希、地形层 ImageData+高程网格、`roadStats/comClusters` 缓存。长局：F-19 仍未修（tick180 长满后 9h 静止），v225 修；详见 `docs/V224_LONGRUN_PERF.md`。

@@ -1,15 +1,22 @@
-# 给 Qwen 的复审提示词（v225，整段复制）
+# 给 Qwen 的复审提示词（v226，整段复制）
 
-> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/08_清理与证据_v225.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
+> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/09_Q8平滑命中与DEM_v226.md`、`review/08_清理与证据_v225.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
 
 ---
 
-你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v225** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
+你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v226** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
 1. **验证上一轮独立审查（v221 包，Q0–Q41）的修复是否真的成立**；
 2. 找 v223 修复引入的新问题/回归；
 3. 对未修项与下一版路线给可执行建议。
 
-## 〇、v225 最新变化（先看 review/08）
+## 〇、v226 最新变化（先看 review/09）
+
+- **Q8 完成**：旧档弯道命中/吸附/重叠/拆除统一按 `roadSmoothPts`；命中映射回 raw 段索引插节点，raw 控制点不迁移/不重写；`__bcityRoadDebug.hit/smooth/raw` 只读。旧档 8 点阶梯：平滑距 raw 34.4m、平滑命中 0.03m、气泡可开、新路起点吸附 0.03m、旧 raw 8→9 仅 +1。
+- **离线 DEM z15 CORS**：Q8 放大 1.2 暴露 334 条 CORS error（v223 去全局 ACAO 后 `/dem` 重定向 `<img crossorigin>` 被拦）→ 仅 `/dem/` 恢复 `ACAO:*`（API 无 ACAO）；audit 新增检查通过。
+- **验证**：accept 37/37、restart 9/9、audit 26/26、ci 16/16；门禁 5/5 新鲜 @`b352aef7`；01 不变；0 错。
+- **未修**：**F-19（v227 第一优先）**；F-24 + c14 重写；F-25 文案、F-27；Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39。
+
+## 〇b、v225 变化（review/08）
 
 - **Q17 完成**：删旧整地矩形编辑/确认按钮死代码簇（`editRect/editDrag/prepStroke/canPrepRect/editCommit/prepConfirm` 等 14 标识符、`#prepConfirm`/`.prep-confirm`）；`world.js` 13,051→12,892 行、函数 664→653；现行整地/撤销/快捷键回归通过。
 - **Q16 部分**：e16 旧→obsolete；新增 **e16-prep-current**（4 项全过）进当前证据 4 件套；**c14 重跑 FAIL**（旧坐标/latch 断言，关联 F-24），保留旧 fixture + `rerunV224` 注记。

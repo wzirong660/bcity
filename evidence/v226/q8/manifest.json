@@ -1,0 +1,144 @@
+{
+ "head": "44bd9612",
+ "versions": {
+  "js": "world.js?v=226",
+  "css": "world.css?v=60",
+  "head": "44bd9612"
+ },
+ "when": "2026-12-22T12:50:08.653Z",
+ "oldRoad": {
+  "raw": [
+   {
+    "x": 2200,
+    "y": 2500
+   },
+   {
+    "x": 2300,
+    "y": 2500
+   },
+   {
+    "x": 2300,
+    "y": 2600
+   },
+   {
+    "x": 2400,
+    "y": 2600
+   },
+   {
+    "x": 2400,
+    "y": 2700
+   },
+   {
+    "x": 2500,
+    "y": 2700
+   },
+   {
+    "x": 2500,
+    "y": 2800
+   },
+   {
+    "x": 2600,
+    "y": 2800
+   }
+  ],
+  "smooth": [
+   {
+    "x": 2200,
+    "y": 2500
+   },
+   {
+    "x": 2265.6,
+    "y": 2534.4
+   },
+   {
+    "x": 2323.4,
+    "y": 2576.6
+   },
+   {
+    "x": 2375,
+    "y": 2625
+   },
+   {
+    "x": 2425,
+    "y": 2675
+   },
+   {
+    "x": 2476.6,
+    "y": 2723.4
+   },
+   {
+    "x": 2534.4,
+    "y": 2765.6
+   },
+   {
+    "x": 2600,
+    "y": 2800
+   }
+  ],
+  "savedKeys": [
+   "pts",
+   "level",
+   "br"
+  ],
+  "hasCurve": false
+ },
+ "cases": {
+  "best": {
+   "x": 2534.4,
+   "y": 2765.6,
+   "rawDist": 34.4
+  },
+  "hit": {
+   "x": 2534.4,
+   "y": 2765.6,
+   "d": 0.03,
+   "road": 0,
+   "i": 7,
+   "t": 0
+  },
+  "hitFar": {
+   "x": 2559,
+   "y": 2778.5,
+   "d": 53.12,
+   "road": 0,
+   "i": 7,
+   "t": 0.376
+  },
+  "bubble": {
+   "on": true,
+   "text": "主街 · 0.70 km · 已接路网 × 点一下直接升级（更宽，不用先选路型） 升级为大道 升级为快速路 从这里接一条路",
+   "toast": ""
+  },
+  "snap": {
+   "newStart": {
+    "x": 2534.384350759703,
+    "y": 2765.629898016987
+   },
+   "startDist": 0.03,
+   "oldRawBefore": 8,
+   "oldRawAfter": 9,
+   "added": 1,
+   "origKept": true,
+   "roads": 2
+  }
+ },
+ "shots": [
+  "01-旧档弯道-平滑线.png",
+  "02-平滑点选中旧路.png",
+  "03-新路吸附平滑点.png"
+ ],
+ "errs": [],
+ "cerrs": [],
+ "oks": {
+  "oldIsRaw": true,
+  "smoothDeviation": true,
+  "smoothHit": true,
+  "rawWouldMiss": true,
+  "bubbleAtSmooth": true,
+  "snapStart": true,
+  "rawNotMigrated": true,
+  "twoRoads": true,
+  "noErrs": true
+ },
+ "ok": true
+}

@@ -1951,9 +1951,10 @@ function rdpSimplify(pts,tol){
   return pts.filter((_,i)=>keep[i]);
 }
 function nearestPointOnRoad(x,y,road){
-  let best=null;
-  for(let k=1;k<road.pts.length;k++){
-    const a=road.pts[k-1],b=road.pts[k],dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1;
+  // v226（审查 Q8）：命中/垂足按平滑线（旧档 raw 不改；只读视觉一致）
+  let best=null;const spts=roadSmoothPts(road);
+  for(let k=1;k<spts.length;k++){
+    const a=spts[k-1],b=spts[k],dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1;
     const t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/L));
     const px=a.x+dx*t,py=a.y+dy*t,d=Math.hypot(x-px,y-py);
     if(!best||d<best.d)best={x:px,y:py,d};
@@ -1981,9 +1982,9 @@ function roadAlignEnd(a,endRaw,endMag,startRoad){
   const ang=Math.atan2(endRaw.y-a.y,endRaw.x-a.x),L=Math.hypot(endRaw.x-a.x,endRaw.y-a.y);
   const cands=[0,Math.PI/4,Math.PI/2,3*Math.PI/4];
   if(startRoad){
-    let ba=null,bd=1e9;
-    for(let k=1;k<startRoad.pts.length;k++){
-      const p=startRoad.pts[k-1],q=startRoad.pts[k];
+    let ba=null,bd=1e9;const sp=roadSmoothPts(startRoad);
+    for(let k=1;k<sp.length;k++){
+      const p=sp[k-1],q=sp[k];
       const d=segPointDist(a.x,a.y,p.x,p.y,q.x,q.y);
       if(d<bd){bd=d;ba=Math.atan2(q.y-p.y,q.x-p.x);}
     }
@@ -2330,16 +2331,28 @@ function roadSegmentOk(a,b){
 }
 // C14：拓扑连接（端点吸附/插入节点）、桥两端校验、主干道禁止断头
 function nearestRoadSpot(x,y,skip){
+  // v226（审查 Q8）：命中/吸附走平滑线（旧档弯道点选与视觉一致）；插入节点仍映射回 raw 段索引（raw 不改/不迁移）。
   let best=null;
   for(const r of roads){
     if(r===skip||!r.pts||r.pts.length<2)continue;
-    for(let k=1;k<r.pts.length;k++){
-      const a=r.pts[k-1],b=r.pts[k];
+    const sp=roadSmoothPts(r);
+    for(let k=1;k<sp.length;k++){
+      const a=sp[k-1],b=sp[k];
       const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;
       if(L<1)continue;
       let t=((x-a.x)*dx+(y-a.y)*dy)/L;t=Math.max(0,Math.min(1,t));
       const px=a.x+dx*t,py=a.y+dy*t,d=Math.hypot(x-px,y-py);
-      if(!best||d<best.d)best={x:px,y:py,d,road:r,i:k,t};
+      if(!best||d<best.d){
+        // 映射回 raw 最近的段（供 insertIntoRoad 在旧路控制点里插节点；raw 控制点本身不重写）
+        let ri=1,rd=Infinity;
+        for(let j=1;j<r.pts.length;j++){
+          const ra=r.pts[j-1],rb=r.pts[j],rx=rb.x-ra.x,ry=rb.y-ra.y,rl=rx*rx+ry*ry||1;
+          let u=Math.max(0,Math.min(1,((px-ra.x)*rx+(py-ra.y)*ry)/rl));
+          const qx=ra.x+rx*u,qy=ra.y+ry*u,dd=Math.hypot(px-qx,py-qy);
+          if(dd<rd){rd=dd;ri=j;}
+        }
+        best={x:px,y:py,d,road:r,i:ri,t};
+      }
     }
   }
   return best;
@@ -2422,11 +2435,13 @@ function spotOnRoad(r,x,y){
   return best;
 }
 function findRoadHit(a,b){
+  // v226（Q8）：新路与旧路的相交/重叠也按旧路平滑线判断（旧档弯道不会因 raw 折线误判/漏判）
   let best=null;
   for(const r of roads){
     if(!r.pts||r.pts.length<2)continue;
-    for(let i=1;i<r.pts.length;i++){
-      const p=r.pts[i-1],q=r.pts[i];
+    const sp=roadSmoothPts(r);
+    for(let i=1;i<sp.length;i++){
+      const p=sp[i-1],q=sp[i];
       const h=roadSegHit(a,b,p,q);
       if(h&&h.t>0.03){if(!best||h.t<best.t)best={x:h.x,y:h.y,t:h.t,road:r,overlap:false};}
       const db=segDist(b.x,b.y,p,q);
@@ -10079,7 +10094,11 @@ window.__bcityPrepAPI={
 window.__bcityRoadDebug={
   state:()=>{let g=null;try{g=getRoadGraph();}catch(e){}
     return{level:roadLevel,pending:roadClick?{x:+roadClick.raw.x.toFixed(0),y:+roadClick.raw.y.toFixed(0)}:null,roads:roads.map((r,i)=>({i,level:r.level,ramp:!!r.ramp,elev:!!r.elev,pts:(r.pts||[]).length,len:+(function(){let L=0;for(let k=1;k<(r.pts||[]).length;k++)L+=Math.hypot(r.pts[k].x-r.pts[k-1].x,r.pts[k].y-r.pts[k-1].y);return L/1000;})().toFixed(3),br:(r.br||[]).filter(Boolean).length})),graph:g?{segments:g.segments.length,connected:g.segments.filter(s=>s.connected).length,components:(g.components||[]).length,junctions:(g.junctions||[]).length}:null,toast:document.getElementById('toast')?.textContent||'',reason:document.getElementById('reasonText')?.textContent||'',hint:document.querySelector('#roadBar .road-hint')?.textContent||'',tip:document.getElementById('tip')?.textContent||'',journal:(window.__bcityJournal&&window.__bcityJournal.info)?window.__bcityJournal.info():null,undo:(window.__bcityUndo&&window.__bcityUndo.labels)?window.__bcityUndo.labels():[]};},
-  view:(x,y,s)=>{cam.x=x;cam.y=y;if(s)cam.scale=s;requestRender();}
+  view:(x,y,s)=>{cam.x=x;cam.y=y;if(s)cam.scale=s;requestRender();},
+  // v226（Q8 证据，只读）：平滑线命中/控制点；不改状态
+  hit:(x,y)=>{const h=nearestRoadSpot(x,y);return h?{x:+h.x.toFixed(1),y:+h.y.toFixed(1),d:+h.d.toFixed(2),road:roads.indexOf(h.road),i:h.i,t:+h.t.toFixed(3)}:null;},
+  smooth:(i)=>{const r=roads[i];return r?roadSmoothPts(r).map(p=>({x:+p.x.toFixed(1),y:+p.y.toFixed(1)})):null;},
+  raw:(i)=>{const r=roads[i];return r?r.pts.map(p=>({x:p.x,y:p.y})):null;}
 };
 function resetView(){
   // 缩放重置：空城回到 2km 起步视野（与开局一致，方便找回起步点）；已有内容的城按内容取景

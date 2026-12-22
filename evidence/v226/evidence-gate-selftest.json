@@ -1,0 +1,13 @@
+{
+ "when": "2026-12-22",
+ "checks": {
+  "default": {
+   "exit": 0,
+   "line": "[PASS] 6/6 证据门禁 · 当前证据 5/5 新鲜 @b352aef7 / world.js?v=226 / world.css?v=60；历史夹具 17 份 stamped-stale（producedHead 370d185c；未计入新鲜；strict OFF）"
+  },
+  "strictStamp": {
+   "exit": 1,
+   "line": "[FAIL] 6/6 证据门禁 · strict：17 份 stamped 历史夹具在 producedHead 之后有源码改动，需重跑"
+  }
+ }
+}

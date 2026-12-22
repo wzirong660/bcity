@@ -5,6 +5,8 @@
 - 性质：**唯一开发者需求事实源**
 - 其他文档与本文冲突时，以本文为准。
 
+> **v226 增量（2026-12-22，Q8/离线 DEM）**：旧档弯道命中/吸附/重叠/拆除统一按 `roadSmoothPts`（命中点映射回 raw 段索引插节点；旧档 raw 控制点不迁移、不重写；`findRoadHit` 对旧路按平滑线判交叠）；`__bcityRoadDebug` 只读 `hit/smooth/raw`；Electron `/dem/` 响应带 `ACAO:*`（仅离线 DEM；API 无 ACAO）修复近景 z15 `crossOrigin` 加载；F-19/F-24 仍 open。详见 `docs/V226_Q8_SMOOTH_HIT.md`。
+>
 > **v225 增量（2026-12-22，清理/证据）**：Q17 删除旧整地矩形编辑/确认按钮死代码簇（`world.js` 12,892 行/653 顶层函数；`#prepConfirm` 移除；`__bcityPrepAPI.state()` 含 `prepBox`）；Q16 现行整地证据 `e16-prep-current` 进入当前证据 4 件套，c14 重跑失败如实记录并关联 F-24；Q8 命中/吸附统一留待 v226 与 F-24；F-19 仍为 v226 第一优先。详见 `docs/V225_DEADCODE_EVIDENCE.md`。
 >
 > **v224 增量（2026-12-22，长局/性能/加固；仅限 v224 起）**：①性能：`buildingChecks` 按状态缓存 + 空间哈希；`renderTerrainLayer` 复用 ImageData + 高程网格（elev/shade/contour）；`roadStats`/`comClusters` 按 revision 缓存；②Electron 正式包 `sandbox:true` + `devTools` 默认关（验收用 `BCITY_ALLOW_DEVTOOLS=1`）；外链仅项目仓库、导航仅本地同源、4 页 CSP；`safeJoin` realpath；端口占用不换 origin；③长局基线：10h 在 tick180 长满（189 栋/63,767 人）后静止——F-19 仍 open，v225 修候选补种/密度；详见 `docs/V224_LONGRUN_PERF.md`。

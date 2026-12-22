@@ -1,3 +1,12 @@
+## v226 · 2026-12-22（Q8 旧档弯道命中/吸附统一走平滑线 + 离线 DEM z15 CORS 修复；不加玩法）
+
+> v224 计划「旧档/证据（Q8/Q16/Q17）」收尾；详见 `docs/V226_Q8_SMOOTH_HIT.md`。
+
+- **Q8 完成**：`nearestRoadSpot/nearestPointOnRoad/roadAlignEnd/findRoadHit` 统一走 `roadSmoothPts`；命中点映射回 raw 段索引供 `insertIntoRoad`，**旧档 raw 控制点不迁移/不重写**；`__bcityRoadDebug` 增只读 `hit/smooth/raw`。旧档 8 点阶梯弯道：平滑线距 raw 最大 34.4m；平滑点命中 0.03m（旧 raw 命中会漏）；平滑点可点选开道路气泡、可拖新路起点吸附（偏差 0.03m）；旧 raw 8→9 仅 +1 接驳点、原 8 点全保留。
+- **离线 DEM z15 CORS 修复**：Q8 证据放大到 1.2 缩放暴露 334 条 CORS error（v223 去全局 ACAO 后 `<img crossorigin>` 经 S3→本地 `/dem` 重定向被拦）；`desktop/main.js` 仅 `/dem/` 加 `Access-Control-Allow-Origin: *`（公开 Terrarium 瓦片；API 仍无 ACAO）；`/dem/15/...` 200 + ACAO + image/png；Q8/audit 0 console error。
+- **验证**：`accept-v226` 37/37、`restart-v226` 9/9、`audit-v226` **26/26**（+Q8 +离线 DEM CORS；Q13/Q14 复测 189 冷 1.0ms/热 0、1000 冷 8ms/热 0、elev p95 16.6ms）、`ci` 16/16；门禁当前 **5/5** 新鲜 @44bd9612（历史 17 stamped-stale 不计；strict FAIL 预期）；e16-prep-current v226 重生成 4/4；01 rawNorm `64c73dc7799ccd3f` 不变；App v226。
+- **仍未修**：**F-19**（v227 第一优先：10h tick180 长满后 9h 静止/候选补种）；**F-24 + c14**（旧断言仍 FAIL，需按新路工具行为重写）；F-25 文案、F-27 首屏；Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39 剩余。
+
 ## v225 · 2026-12-22（Q17 死代码清理 + Q16 现行整地证据；不加玩法）
 
 > 承接 v224 计划里的「旧档/证据（Q8/Q16/Q17）」收尾；详见 `docs/V225_DEADCODE_EVIDENCE.md`。

@@ -1,0 +1,52 @@
+{
+ "when": "2026-12-22",
+ "codeHead": "44bd9612",
+ "policy": "v226：当前证据 5 件（accept/restart/audit/q8/e16-prep-current）全部绑定当前 HEAD；历史 17 份 fixture 为 370d185c + stamped，不计新鲜；e16 旧 obsolete；c14 保留历史并写 rerunV224(FAIL→F-24)。",
+ "currentEvidence": {
+  "accept/accept-v226.json": {
+   "head": "44bd9612",
+   "versions": {
+    "js": "world.js?v=226",
+    "css": "world.css?v=60",
+    "head": "44bd9612"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v226-after.json": {
+   "head": "44bd9612",
+   "versions": {
+    "js": "world.js?v=226",
+    "css": "world.css?v=60",
+    "head": "44bd9612"
+   },
+   "summary": "None/9 PASS"
+  },
+  "audit/audit-v226.json": {
+   "head": "44bd9612",
+   "versions": {
+    "js": "world.js?v=226",
+    "css": "world.css?v=60",
+    "head": "44bd9612"
+   },
+   "summary": "26/26 PASS"
+  },
+  "q8/manifest.json": {
+   "head": "44bd9612",
+   "versions": {
+    "js": "world.js?v=226",
+    "css": "world.css?v=60",
+    "head": "44bd9612"
+   },
+   "summary": "ok"
+  },
+  "E_界面与输入/art/e16-prep-current/manifest.json": {
+   "head": "44bd9612",
+   "versions": {
+    "js": "world.js?v=226",
+    "css": "world.css?v=60",
+    "head": "44bd9612"
+   },
+   "summary": "ok"
+  }
+ }
+}
