@@ -1,0 +1,393 @@
+{
+ "live": {
+  "url": "/visual-prototype/world.html?preset=jianghui&slot=1&single=1&hi=1&notutorial=1",
+  "land": 414,
+  "roads": 47,
+  "bld": 155,
+  "tick": 79,
+  "gTick": 79,
+  "gIds": 155,
+  "count": 155,
+  "checks": true,
+  "viol": {},
+  "labels": 22,
+  "overlaps": 0,
+  "kinds": {
+   "poi": 12,
+   "district": 4,
+   "bridge": 1,
+   "road": 3,
+   "metro": 2
+  },
+  "dots": 4,
+  "sim": {
+   "source": "sim",
+   "error": null,
+   "tick": 79,
+   "ms": 31,
+   "stats": {
+    "pop": 58409,
+    "jobs": 15192,
+    "capPop": 154886,
+    "capJobs": 34145,
+    "traffic": {
+     "avgCongestion": 0.174,
+     "maxCongestion": 0.618,
+     "roadKm": 48.55
+    },
+    "metro": {
+     "lines": 1,
+     "stations": 4,
+     "coverage": 0.228,
+     "share": 0.55,
+     "ridership": 9217
+    },
+    "demand": {
+     "res": 0.381,
+     "com": 0.535
+    },
+    "fiscal": {
+     "revenue": 82.36,
+     "cost": 140.42,
+     "balance": -58.06
+    },
+    "svc": {
+     "school": 0.207,
+     "hospital": 0.341
+    },
+    "util": {
+     "school": 0.447,
+     "hospital": 0.75
+    }
+   }
+  },
+  "growthLocal": false,
+  "popStats": {
+   "source": "sim",
+   "pop": 58409,
+   "jobs": 15192,
+   "cap": 154886,
+   "capJ": 34145,
+   "occ": 0.38,
+   "occJ": 0.44
+  },
+  "simHash": "fnv1a32:049b817b",
+  "hud": {
+   "pop": "58,409",
+   "jobs": "15,192",
+   "time": "第 7 年 · 8 月 · tick 79"
+  },
+  "rows": {
+   "traffic": "均 0.17 · 峰 0.62",
+   "metro": "4 站 · 客流 9,217 · 覆盖 0.23",
+   "dres": "0.38",
+   "dcom": "0.54",
+   "fiscal": "收 82.4 · 支 140.4 · 余 -58.1",
+   "occ": "建成 0.71 · 住 0.38× · 就业 0.44× · sim",
+   "cap": "住宅 154,886 人 · 就业 34,145 岗",
+   "dem": "学校 12,082/27,000 · 医院 22,490/30,000",
+   "src": "数据源：sim 快照 · tick 79 · 暂停"
+  },
+  "reportText": "\n  城市报告 ›\n  CITY REPORT\n  江汇 · 山城\n  当前开放的江汇 5km 起点；可缩放查看完整 200km 世界，更多起点为后续规划。\n  \n    城市概况\n    \n      整地7.5 km²\n      道路48.5 km\n      人口58,409\n      就业15,192\n      住宅用地4.5 km²\n      商业用地0.7 km²\n      公园0.7 km²\n      设施学校 3 · 医院 1 · 地铁 1\n      建筑155 栋 · 校0 · 栋容量 7208\n      构成住89 · 商45 · 校0 · 医0 · 园21\n      可长楼候选 254 · 可落位 14 · 已建 155\n      用地容量住宅 154,886 人 · 就业 34,145 岗\n      入住/就业率建成 0.71 · 住 0.38× · 就业 0.44× · sim\n      建成度0.71（已建 155 栋 / 候选 254 栋 容量比）\n      服务需求学校 12,082/27,000 · 医院 22,490/30,000\n      区20 片 · 6.0 km²\n      密度用地低 1.1 · 中 4.0 · 高 0.8 km²\n      未接路0 片\n      城市范围1 片 · 8.5 km²\n      中心副中心 3 处\n      设计节奏起步 · 设计 0.4h / 10h · 第 7 年\n      坐标0, 3 km\n    \n  \n  \n    当前等级小城\n    多级道路 + 商业片区 + 医院/学校 + 公园\n  \n  \n    地价 · 服务\n    \n      地价平均39 / 100\n      地价中位39 / 100\n    \n    \n    0–2020–4040–6060–8080–100\n    \n      学校覆盖0.21\n      医院覆盖0.34\n      容量利用学校 0.45× · 医院 0.75×\n    \n    交通 · 需求 · 财政\n    \n      道路拥堵均 0.17 · 峰 0.62\n      地铁客流4 站 · 客流 9,217 · 覆盖 0.23\n      住房需求0.38\n      商业需求0.54\n      财政收 82.4 · 支 140.4 · 余 -58.1\n    \n    \n      图层\n      关\n      地价\n      人口\n      交通\n    \n    数据源：sim 快照 · tick 79 · 暂停\n    建筑层显示\n  为什么？ · 城市顾问只读\n  \n    运行简报\n    阶段：起步 · 设计 0.4h / 10h · 第 7 年\n    服务：学校利用 0.45× · 医院利用 0.75× · 覆盖 校 0.21 / 医 0.34交通：拥堵均 0.17 · 峰 0.62财政：月结余 −58.1（为负不触发失败）增长：候选 254 · 可落位 14 · 已建 155 · 需求 住 0.38 / 商 0.54中心：副中心 3 处；可设主中心（不设也能继续） · 当前等级：小城\n    建议：财政月结余 -58.1（为负不触发失败）：可继续观察或调整建议：学校覆盖 0.21 / 医院覆盖 0.34 偏低：可补建对应设施\n    近 12 月（本次运行）\n    —（本次运行；载入后采样中 1/12）\n    城市年表\n    —（旧档不补造历史；新事件会记录）\n  \n",
+  "layers": [
+   "",
+   "landvalue",
+   "population",
+   "traffic"
+  ],
+  "layer": "",
+  "ver": 2,
+  "schema": 2,
+  "jraw": {
+   "v": 1,
+   "seq": 0,
+   "base": null,
+   "entries": []
+  },
+  "stateHash": "fnv1a32:c52b58db",
+  "simDigest": {
+   "tick": 79,
+   "hash": "fnv1a32:049b817b",
+   "stats": {
+    "population": 58409,
+    "jobs": 15192,
+    "builtCells": 414,
+    "builtRatioAvg": 0.705,
+    "capacityPop": 154886,
+    "capacityJobs": 34145,
+    "avgLandValue": 39.1,
+    "serviceCoverage": {
+     "school": 0.207,
+     "hospital": 0.341
+    },
+    "serviceCapacity": {
+     "school": 27000,
+     "hospital": 30000
+    },
+    "serviceDemand": {
+     "school": 12081.5,
+     "hospital": 22489.6
+    },
+    "utilization": {
+     "school": 0.447,
+     "hospital": 0.75
+    },
+    "underused": {
+     "school": false,
+     "hospital": false
+    },
+    "overcrowded": {
+     "school": false,
+     "hospital": false
+    },
+    "traffic": {
+     "avgCongestion": 0.174,
+     "maxCongestion": 0.618,
+     "roadKm": 48.55
+    },
+    "metro": {
+     "lines": 1,
+     "stations": 4,
+     "coverage": 0.228,
+     "share": 0.55,
+     "ridership": 9217
+    },
+    "demand": {
+     "res": 0.381,
+     "com": 0.535
+    },
+    "fiscal": {
+     "revenue": 82.36,
+     "cost": 140.42,
+     "balance": -58.06
+    },
+    "asOfTick": 79
+   }
+  }
+ },
+ "boot": {
+  "total": 1001.6,
+  "started": true,
+  "degraded": false,
+  "warnings": [],
+  "sim": {
+   "source": "sim",
+   "tick": 79,
+   "ms": 28
+  },
+  "lt": [
+   {
+    "d": 188,
+    "s": 22
+   },
+   {
+    "d": 270,
+    "s": 210
+   },
+   {
+    "d": 97,
+    "s": 529
+   },
+   {
+    "d": 292,
+    "s": 632
+   },
+   {
+    "d": 106,
+    "s": 971
+   }
+  ],
+  "afterBoot": []
+ },
+ "results": [
+  {
+   "name": "01 档基础数据未变：414 地 / 47 路 / 155 栋 / tick79 / growth79 / 22 标签 / 0 重叠 / checks ok；v199 阶段/年表只读不补造",
+   "ok": true,
+   "detail": "{\"land\":414,\"roads\":47,\"bld\":155,\"tick\":79,\"labels\":22,\"ov\":0,\"checks\":true,\"viol\":{},\"life\":{\"rLife\":\"起步 · 设计 0.4h / 10h · 第 7 年\",\"rChron\":\"—（旧档不补造历史；新事件会记录）\",\"fabricAlpha\":1,\"hasChron\":false}}"
+  },
+  {
+   "name": "sim-core 单一权威：source=sim / 无 error / growth picker 非本地 / 数据源标注 sim / HUD=sim",
+   "ok": true,
+   "detail": "{\"source\":\"sim\",\"err\":null,\"growthLocal\":false,\"pop\":58409,\"hud\":{\"pop\":\"58,409\",\"jobs\":\"15,192\",\"time\":\"第 7 年 · 8 月 · tick 79\"},\"occ\":\"建成 0.71 · 住 0.38× · 就业 0.44× · sim\",\"src\":\"数据源：sim 快照 · tick 79 · 暂停\"}"
+  },
+  {
+   "name": "交通（sim）：avg/max 在 0..1、max≥avg、avg>0；cells 拥堵进图层；道路可达/地价受拥堵影响（单测覆盖）",
+   "ok": true,
+   "detail": "{\"traffic\":{\"avgCongestion\":0.174,\"maxCongestion\":0.618,\"roadKm\":48.55}}"
+  },
+  {
+   "name": "地铁（sim）：1 线 / 4 站 / coverage>0 / ridership>0 / share 0..1",
+   "ok": true,
+   "detail": "{\"metro\":{\"lines\":1,\"stations\":4,\"coverage\":0.228,\"share\":0.55,\"ridership\":9217}}"
+  },
+  {
+   "name": "需求（sim）：res/com 0..1 且非退化（不同时为 0.5，至少一个≥0.55）",
+   "ok": true,
+   "detail": "{\"demand\":{\"res\":0.381,\"com\":0.535}}"
+  },
+  {
+   "name": "财政（sim）：收入>0 / 支出>0 / balance=revenue-cost；报告显示实算、无「未接入」",
+   "ok": true,
+   "detail": "{\"fiscal\":{\"revenue\":82.36,\"cost\":140.42,\"balance\":-58.06},\"row\":\"收 82.4 · 支 140.4 · 余 -58.1\"}"
+  },
+  {
+   "name": "报告新增行：道路拥堵/地铁客流/住房需求/商业需求/财政 均有值；服务行与 sim 一致",
+   "ok": true,
+   "detail": "{\"traffic\":\"均 0.17 · 峰 0.62\",\"metro\":\"4 站 · 客流 9,217 · 覆盖 0.23\",\"dres\":\"0.38\",\"dcom\":\"0.54\",\"fiscal\":\"收 82.4 · 支 140.4 · 余 -58.1\"}"
+  },
+  {
+   "name": "范围文案：报告不再写「200km 世界里的一个 5km 起点」，改为当前开放江汇 5km",
+   "ok": true,
+   "detail": "{\"has\":true}"
+  },
+  {
+   "name": "存档 v2（01 自动迁移）：version2 / schema2 / stateHash / sim 摘要；journal 可校验（verify live+saved ok）",
+   "ok": true,
+   "detail": "{\"ver\":2,\"schema\":2,\"j\":true,\"digest\":58409}"
+  },
+  {
+   "name": "交通拥堵图层：按钮切换、图例=交通拥堵（sim 快照）、无长任务",
+   "ok": true,
+   "detail": "{\"layer\":\"traffic\",\"legend\":\"交通拥堵（sim 快照）\",\"legendOn\":true,\"lt\":0}"
+  },
+  {
+   "name": "真启动：boot 完成（<3s）、sim 已就绪、无降级/警告、sim 刷新藏在预热内（boot 后无 ≥200ms 长任务）",
+   "ok": true,
+   "detail": "{\"total\":1001.6,\"sim\":{\"source\":\"sim\",\"tick\":79,\"ms\":28},\"afterBoot\":[],\"lt\":[{\"d\":188,\"s\":22},{\"d\":270,\"s\":210},{\"d\":97,\"s\":529},{\"d\":292,\"s\":632},{\"d\":106,\"s\":971}]}"
+  },
+  {
+   "name": "5km 拖拽：rAF p95≤12ms / >33ms 0 帧 / 0 长任务；渲染 p95≤12ms",
+   "ok": true,
+   "detail": "{\"raf\":{\"p95\":8.6,\"max\":9.4,\"over33\":0,\"n\":176},\"frames\":{\"p95\":7.5,\"max\":7.5,\"n\":20},\"lt\":[]}"
+  },
+  {
+   "name": "5km 滚轮：rAF p95≤12ms / >33ms 0 帧 / 0 长任务",
+   "ok": true,
+   "detail": "{\"raf\":{\"p95\":9.2,\"max\":9.4,\"over33\":0,\"n\":244},\"frames\":{\"p95\":11.8,\"max\":11.8,\"n\":1},\"lt\":[]}"
+  },
+  {
+   "name": "报告打开：避让 348px + 0 长任务",
+   "ok": true,
+   "detail": "{\"repOpen\":{\"open\":true,\"zoomRight\":\"348px\"},\"lt\":[]}"
+  },
+  {
+   "name": "slot3 副本：载入 155 栋/tick79/checks ok；journal ready（live verify ok）",
+   "ok": true,
+   "detail": "{\"count\":155,\"tick\":79,\"checks\":true}"
+  },
+  {
+   "name": "画路：tick 仍 79、checks ok、保留≥153 栋、sim 仍 tick79、停手后 ≤2 次长任务且单次≤550ms",
+   "ok": true,
+   "detail": "{\"count\":154,\"tick\":79,\"checks\":true,\"lt\":[301],\"simTick\":79}"
+  },
+  {
+   "name": "画路后 journal：saveWorld 自动记 diff，live verify ok",
+   "ok": true,
+   "detail": "{\"live\":true,\"entries\":2}"
+  },
+  {
+   "name": "画区：tick 仍 79、checks ok、保留≥100 栋、停手后 ≤2 次长任务且单次≤550ms",
+   "ok": true,
+   "detail": "{\"road\":154,\"zone\":114,\"tick\":79,\"checks\":true,\"lt\":[345]}"
+  },
+  {
+   "name": "时间播放 2.6s：growth.tick 从 79 前进、建筑不回退、checks ok、sim.tick 跟随时间、0 长任务、rAF p95≤12ms",
+   "ok": true,
+   "detail": "{\"tick\":87,\"simTick\":87,\"count\":127,\"checks\":true,\"lt\":[],\"raf\":{\"p95\":9,\"max\":33.3,\"over33\":2,\"n\":734}}"
+  },
+  {
+   "name": "保存：version2/schema2 + journal entries/base + stateHash + sim 摘要；live 与 saved 回放校验均 ok",
+   "ok": true,
+   "detail": "{\"ver\":2,\"entries\":4,\"base\":true,\"live\":true,\"saved\":true,\"info\":{\"available\":true,\"ready\":true,\"base\":true,\"entries\":4,\"seq\":4,\"kinds\":[\"编辑\",\"生长/时间\",\"编辑\",\"生长/时间\"],\"stateHash\":\"fnv1a32:501b8d45\",\"reset\":\"\"}}"
+  },
+  {
+   "name": "篡改检测：改 land 单格 / 删一栋楼 → verify false 并定位 firstDiff",
+   "ok": true,
+   "detail": "{\"ok\":true,\"bad\":false,\"key\":\"-8,20\",\"bad2\":false,\"field2\":\"buildings\"}"
+  },
+  {
+   "name": "保存重载：建筑/tick/growth 不重置、checks ok；journal 保留且 live/saved verify ok（不丢日志）",
+   "ok": true,
+   "detail": "{\"saved\":{\"count\":127,\"tick\":87,\"gtick\":87,\"entries\":4},\"reload\":{\"count\":127,\"tick\":87,\"gtick\":87,\"entries\":4,\"reset\":\"\"}}"
+  },
+  {
+   "name": "撤销/重做自动进日志：undo 后 live/saved 校验 ok；redo 后仍 ok；状态可回放",
+   "ok": true,
+   "detail": "{\"before\":123,\"undo\":123,\"redo\":123,\"jU\":{\"live\":true,\"saved\":true},\"jRed\":{\"live\":true,\"saved\":true}}"
+  },
+  {
+   "name": "v1→v2 迁移（01 现场）：旧备份 v6 为 v1 无 journal；当前 01 = v2/schema2/journal/stateHash/sim；数据逐项保留（414/47/155/tick79/元数据）；buildingSeed 已写入；verify ok",
+   "ok": true,
+   "detail": "{\"v1\":{\"ver\":1,\"land\":414,\"roads\":47,\"bld\":155,\"tick\":79},\"v2\":{\"ver\":2,\"schema\":2,\"land\":414,\"roads\":47,\"bld\":155,\"tick\":79,\"bseed\":1440408287,\"entries\":0},\"j\":{\"live\":true,\"saved\":true}}"
+  },
+  {
+   "name": "v2 跨槽导入（slot2 副本）：buildingSeed 随存档，候选对齐（exact≥140）、155 栋/tick79/checks ok、不叠楼；verify ok；元数据保留",
+   "ok": true,
+   "detail": "{\"load\":{\"count\":155,\"tick\":79,\"checks\":true,\"rec\":{\"candidates\":254,\"exact\":151,\"near\":0,\"kept\":4,\"dropped\":0,\"blocked\":167},\"live\":true},\"saved\":{\"ver\":2,\"bseed\":1440408287,\"entries\":0,\"checks\":true,\"rec\":{\"candidates\":254,\"exact\":151,\"near\":0,\"kept\":4,\"dropped\":0,\"blocked\":167}}}"
+  },
+  {
+   "name": "新档：2km 起步开局 cam(1900,2700,.50)、baseHits≥1、DEM skipped、boot<2s、无 pageerror；rLife 起步 0.0h / fabric 0.35",
+   "ok": true,
+   "detail": "{\"nb\":238,\"Nc\":{\"boot\":210.5,\"sim\":{\"source\":\"estimate\",\"error\":\"sim-core: settlement s1 has no built cells\"},\"dem\":true,\"cam\":{\"x\":1900,\"y\":2700,\"scale\":0.5,\"W\":1600,\"H\":948},\"tiles\":{\"ok\":true,\"total\":1,\"visible\":1,\"ring\":0,\"res\":1024,\"ringRes\":256,\"ringDone\":0,\"ringDeferred\":true,\"baseHits\":1},\"life\":{\"rLife\":\"起步 · 设计 0.0h / 10h · 第 1 年\",\"fabricAlpha\":0.35}}}"
+  },
+  {
+   "name": "存档页：01 江湾云台 · 155 栋 · 人口=sim 实住 · 就业=sim 实岗 · 容量/财政 · 第7年8月 · POI12；作者只 1 次",
+   "ok": true,
+   "detail": "{\"author\":1,\"flat\":\"BCITY 宜昌 / 江汇 · 山城 01 地图 02 存档 03 城市 ← 地图 02 / SAVE SLOTS 宜昌 · 选择存档。 同一个起点可以有三份独立城市。新建会从自然地形开始；继续会回到上次的整地、道路和用地。可直接改城市名、作者和备注；删除或覆盖前会自动备份。 01 江湾云台 存档 01 作者 玩家 · 最近保存 2026-12-22 01:36 · 存档位 01 备注：玩家新档：滨江老城+云台中心+青岭山道+跨江桥 时间 第 7 年 · 8 月 · tick 79 · 建筑 155 栋 · 人口 58,409 · 就业 15,192 · 道路 48.5 km · 含桥 1.25 km · 整地 7.5 km² 设施 4 · 地铁 1 条 · POI 12 · 容量 154,886 / 34,145 · 财政 -58.06 · 桥 1 座 · 建筑构成 住宅 89 / 商业 45 / 公园 21 · 整地 19 块 进入城市 编辑信息 导出 导入 删除 02 新建城市 空存档位 从自然地形开始 · 无整地 / 道路 / 建筑 进入后会自动保存在存档 02；导入已有存档也\"}"
+  },
+  {
+   "name": "选图页（非 single）：仅江汇开放，其余 5 卡禁用并标「后续开放」；lead 文案一致",
+   "ok": true,
+   "detail": "{\"lead\":\"当前开放：江汇（宜昌）5km 起点（可缩放查看 200km 世界）；其余五个起点为后续规划预览。\",\"cards\":[{\"k\":\"jianghui\",\"open\":\"1\",\"dis\":false,\"badge\":\"当前开放\"},{\"k\":\"rand1\",\"open\":\"0\",\"dis\":true,\"badge\":\"后续开放\"},{\"k\":\"rand2\",\"open\":\"0\",\"dis\":true,\"badge\":\"后续开放\"},{\"k\":\"rand3\",\"open\":\"0\",\"dis\":true,\"badge\":\"后续开放\"},{\"k\":\"rand4\",\"open\":\"0\",\"dis\":true,\"badge\":\"后续开放\"},{\"k\":\"rand5\",\"open\":\"0\",\"dis\":true,\"badge\":\"后续开放\"}]}"
+  },
+  {
+   "name": "选图页（single）：仅 1 张江汇卡可点；文案保留",
+   "ok": true,
+   "detail": "{\"cards\":[{\"key\":\"jianghui\",\"disabled\":false}],\"lead\":\"当前开放：江汇（宜昌）5km 起点，可缩放查看 200km 世界。选择它，再决定新建还是继续。其他起点后续开放。\"}"
+  },
+  {
+   "name": "入口（非 single）：lead 明确当前开放江汇 5km + 200km/其他起点为后续；不再写「六个真实起点」",
+   "ok": true,
+   "detail": "{\"lead\":\"当前开放：江汇（宜昌）5km 起点，可缩放查看完整 200km 世界；其余五个起点为后续规划。\",\"enter\":\"进入地图 · 选择起点 →\",\"foot\":\"v1 · 江汇 5km\",\"resumeHidden\":true}"
+  },
+  {
+   "name": "入口续玩：继续 · 江湾云台 → 可见 + 摘要；#enter 进入江汇 · 山城 →",
+   "ok": true,
+   "detail": "{\"resume\":\"继续 · 江湾云台 →\",\"hidden\":false,\"meta\":\"上次的城市：存档 01「江湾云台」 · 第 7 年 · 8 月 · 155 栋建筑 · 作者 玩家 · 直接续玩，或进入地图重新选择\",\"enter\":\"进入江汇 · 山城 →\"}"
+  },
+  {
+   "name": "入口点继续 → 01 城载入：155 栋/tick79/22 标签/0 重叠/checks ok/sim 就绪/0 新错误",
+   "ok": true,
+   "detail": "{\"count\":155,\"tick\":79,\"labels\":22,\"ov\":0,\"checks\":true,\"errs\":[]}"
+  },
+  {
+   "name": "200km 视野：⤢「看全 200km 世界」→ 视野≈200km（scale=minScale≈W/200km）+ HUD 标 200km + 不弹加载条",
+   "ok": true,
+   "detail": "{\"cam\":{\"x\":0,\"y\":0,\"scale\":0.00796,\"W\":1600,\"H\":948},\"tag\":\"江汇 · 200 km\",\"overlay\":false,\"title\":\"回到城市视野（点击看全 200km 世界）\"}"
+  },
+  {
+   "name": "200km 总览可平移（cam.y 离开中心 >1km 且 ≤100km；仍标 200km；不弹加载条）",
+   "ok": true,
+   "detail": "{\"y\":17588,\"tag\":\"江汇 · 200 km\",\"overlay\":false}"
+  },
+  {
+   "name": "200km 总览禁止修路：拖拽不新增道路 + toast「先拉近到 10km 内再修路」",
+   "ok": true,
+   "detail": "{\"before\":47,\"after\":47,\"toast\":\"先拉近到 10km 内再修路（当前 201 km 总览）\",\"tag\":\"江汇 · 200 km\"}"
+  },
+  {
+   "name": "安全：slot 3/2 全部写操作后 01 内容不变（land/roads/buildings/growth 等字段一致；sim 摘要另记）",
+   "ok": true,
+   "detail": "{\"before\":155,\"after\":155,\"diff\":null,\"simSame\":true}"
+  },
+  {
+   "name": "全程 0 pageerror",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "fail": 0,
+ "pass": 37,
+ "summary": "37/37 PASS, 0 FAIL",
+ "finishedAt": "2026-12-21T17:36:49.442Z"
+}

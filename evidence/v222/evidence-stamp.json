@@ -1,0 +1,283 @@
+{
+ "when": "2026-12-22",
+ "reason": "v222 街区设区/成长目标升 world.js?v=222 / world.css?v=56；17 份旧 fixture 证据未重跑，仅做版本戳对齐；旧值存档于此",
+ "head": "e252dbb4",
+ "items": [
+  {
+   "file": "E_界面与输入/art/m2-buildings/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "build": "v25",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/assert-c15.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/scene.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "build": "v25",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/perf.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "build": "v25",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/latency.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "buildings": 266,
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-growth/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-player-path/assert-realpath.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-player-path/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w1-weights/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w2-forms/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w3-landmarks/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w4-scale/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/e21-zone-boundary/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/art-e15/manifest.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/e16-prep/manifest.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/f1s-save/assert.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  },
+  {
+   "file": "C_建造与规则/art/c14/assert-junction-latch.json",
+   "old": {
+    "head": "d698a24a",
+    "versions": {
+     "js": "world.js?v=222",
+     "css": "world.css?v=56",
+     "head": "d698a24a"
+    }
+   },
+   "new": {
+    "head": "e252dbb4",
+    "js": "world.js?v=222",
+    "css": "world.css?v=56"
+   }
+  }
+ ]
+}

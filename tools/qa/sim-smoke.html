@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bcity · sim-core browser smoke</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; padding: 48px; background: #f7f3e7; color: #1c241c;
+      font: 15px/1.7 "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; }
+    .eyebrow { color: #2f5d3a; font-size: 12px; letter-spacing: .14em; }
+    h1 { font-size: 28px; margin: 8px 0 4px; font-weight: 600; }
+    p { color: #6e6a5e; margin: 0 0 22px; }
+    pre { background: #fffdf7; border: 1px solid #e5decc; border-radius: 10px;
+      padding: 20px; overflow: auto; font: 13px/1.65 "SF Mono", Menlo, monospace; }
+    .ok { color: #2f5d3a; font-weight: 600; }
+    .bad { color: #b54a3c; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">BCITY / DEV SMOKE</div>
+  <h1>sim-core 浏览器烟测</h1>
+  <p>在浏览器里 import <code>sim-core/index.js</code>，运行 12 tick；不是正式 UI，也不修改游戏。</p>
+  <pre id="out">running…</pre>
+</main>
+<script type="module">
+  import { createSim, makeRiverside } from "../../sim-core/index.js";
+  const out = document.getElementById("out");
+  try {
+    const t0 = performance.now();
+    const sim = createSim(makeRiverside());
+    const snap0 = sim.snapshot();
+    sim.tick(12);
+    const snap = sim.snapshot();
+    const ms = performance.now() - t0;
+    const data = {
+      ok: true,
+      tick0: snap0.tick,
+      hash0: snap0.hash,
+      tick: snap.tick,
+      hash: snap.hash,
+      cells: Object.keys(snap.cells).length,
+      population: snap.settlements[0].stats.population,
+      jobs: snap.settlements[0].stats.jobs,
+      avgLandValue: snap.settlements[0].stats.avgLandValue,
+      ms: Math.round(ms * 100) / 100,
+      ua: navigator.userAgent,
+    };
+    window.__simSmoke = data;
+    out.textContent = JSON.stringify(data, null, 2);
+    out.className = "ok";
+  } catch (err) {
+    const data = { ok: false, error: String(err), stack: err?.stack ?? "" };
+    window.__simSmoke = data;
+    out.textContent = JSON.stringify(data, null, 2);
+    out.className = "bad";
+  }
+</script>
+</body>
+</html>

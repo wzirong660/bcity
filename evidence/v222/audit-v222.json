@@ -1,0 +1,110 @@
+{
+ "version": "v222",
+ "when": "2026-12-22",
+ "prototype": "新档默认 block 模式；旧档/01 保持 grid；可用 ?block=0 强制旧模式对照、?block=1 对非01槽强制街区模式",
+ "requirements_self_eval": {
+  "R1_明确感觉到这一部分变成这个区域_不卡死": {
+   "verdict": "PASS",
+   "evidence": "四路围合（端点有 40–60m 缺口仍自动补成街区）；悬停整块高亮+面积+未设区；点击弹气泡整块设区；拖框/画笔保留；截图 03/04/05"
+  },
+  "R2_街区主用途+子区": {
+   "verdict": "PASS",
+   "evidence": "住宅街区自动成小区；复合体=2 小区+沿街商业(15格)+小公园(2格)；商业业态/公园复用现有生成；截图 05"
+  },
+  "R3_A先后B与级别系统": {
+   "verdict": "PASS",
+   "evidence": "先做街区级混合(复合体)，未做单体混合楼(留待 gen5)；城市等级阶梯/下一级目标/进度/动作按钮；低中高密度；建筑等级仍由密度/depth 决定；报告 tier 同步"
+  },
+  "R4_深街区可达": {
+   "verdict": "PASS",
+   "evidence": "49 格 0.70km² 街区；44 栋楼含内部深处；checks ok（frontage/outside 0）；仅 blk 标记且街区已接路网时生效；01 不变"
+  },
+  "R5_更快不无聊": {
+   "verdict": "PASS",
+   "evidence": "设区即自动 2x 播放；growth 加速；新档 10 栋 0.6s / tick2 pop 5919 / 44 栋 tick10；旧对照 6 格 / 8 栋 / tick6 pop1267；约 1 分钟到小城"
+  },
+  "R6_自由与不卡手": {
+   "verdict": "PASS_WITH_LIMITS",
+   "evidence": "点街区整块设区、复合体一键、加小区自动；拖框/画笔/矩形仍在；缺口容差60m；整块自动整地/UGB/预算；边界：第一块仍需4条路，UGB/7.8km²/未接路不长楼仍生效"
+  },
+  "R7_指示明确不累": {
+   "verdict": "PASS",
+   "evidence": "新档教程5步（旧7步）；起步清单6步改为街区流程并带当前动作；气泡内联说明；目标行直接给动作按钮；toast/等级提示；截图 08"
+  },
+  "R8_明确目标与级别系统": {
+   "verdict": "PASS",
+   "evidence": "城市目标卡：等级阶梯+下一级要求/进度/动作；村镇→小城→城市；升级 toast；不扣分/不失败；旧档/01 保持旧界面"
+  },
+  "R9_旧做对照": {
+   "verdict": "PASS",
+   "evidence": "?block=0 旧模式；旧流程 5 动作/6格/8栋/1267人；新流程 6 动作/49格/12栋/5919人(tick2)；旧档无 zoneMode 自动回 grid"
+  },
+  "R10_兼容": {
+   "verdict": "PASS",
+   "evidence": "accept 37/37；01 414/47/155/22/0/checks/候选 exact151/raw 不变；旧档无 zoneMode→grid；重载 block 保留；撤销/重做/加小区撤销均通过"
+  }
+ },
+ "metrics": {
+  "old_control": {
+   "actions": 5,
+   "zoned_cells": 6,
+   "buildings_at_tick6": 8,
+   "pop": 1267,
+   "first10Buildings": "未达到（停在8）",
+   "elapsedMs": 11895
+  },
+  "new_block": {
+   "actions": 6,
+   "zoned_cells": 49,
+   "buildings_tick2": 12,
+   "pop_tick2": 5919,
+   "tenBuildingsMs": 614,
+   "elapsedMs": 7957
+  },
+  "compound_demo": {
+   "blocks": 2,
+   "cells_each": 49,
+   "res": 81,
+   "com": 15,
+   "park": 2,
+   "communities": 3,
+   "buildings_tick10": 44,
+   "pop": 10756,
+   "checks": true,
+   "tier": "村镇→小城→城市"
+  },
+  "perf": {
+   "block_detect_first_ms": 1,
+   "block_detect_cached_ms": 0,
+   "hover_raf_p50": 8.3,
+   "hover_raf_p95": 9.3,
+   "block_count": 1
+  },
+  "behavior": {
+   "undo_restores_land_prep": true,
+   "redo_restores": true,
+   "add_community_undo": true,
+   "reload_preserves": "blocks/communities/buildings/checks/tier",
+   "tutorial_steps": 5,
+   "old_save_no_zoneMode_reloads_grid": true,
+   "tutorial_separate_key": "旧教程完成过的新档仍会显示 5 步新街区教程（bcity-tutorial-block-done）"
+  },
+  "one": {
+   "mode": "grid",
+   "bld": 155,
+   "labels": 22,
+   "overlaps": 0,
+   "checks": true,
+   "rawKeysUnchanged": true,
+   "dock": "画区",
+   "tier": "小城"
+  }
+ },
+ "files": {
+  "eval": "eval-old-vs-new.json",
+  "behavior": "test-behavior.json",
+  "demo": "demo-v222.json",
+  "scripts": "scripts/"
+ },
+ "errs": []
+}

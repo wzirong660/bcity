@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bcity · sim-adapter built fixture（QA only）</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #f7f3e7; color: #1c241c; font: 14px/1.6 system-ui, sans-serif; }
+    pre { background: #fffdf7; border: 1px solid #e5decc; border-radius: 8px; padding: 12px; max-width: 980px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h3>sim-adapter built fixture（联调/回归用，不是游戏页面）</h3>
+  <pre id="out">booting…</pre>
+  <script>
+    // 固定 2×2 fixture：res(0,0)=L1、res(0,1)=L2、com(1,0)=L1、park(1,1)；无路/无设施/无地铁。
+    // 无拥堵/无服务 → tick0 的 occPop/occJobs 与 built 无关，人口/就业严格按 builtRatio 缩放（round1 内）。
+    // 测试通过 window.__fixtureCoverage 注入 buildCoverage 返回值：
+    //   object/Map/array → 返回该值；null/undefined → 返回 null；"auto" → 每次调用递增 com 建成度（测每 tick 前取最新）
+    //   "throw" → 抛错（测容错）；"missing" → 删除 view.buildCoverage（测旧行为）
+    const LAND = [
+      { key: "0,0", use: "res", level: 1 },
+      { key: "0,1", use: "res", level: 2 },
+      { key: "1,0", use: "com", level: 1 },
+      { key: "1,1", use: "park", level: 1 },
+    ];
+    const flatTerrain = () => ({ elev: 30, slope: 0.01, waterDist: 400, floodRisk: 0.05, scenic: 0.2, density: 1, buildable: true });
+    window.__fixtureAutoStep = 0;
+    const view = {
+      seed: () => ({ x: 120, y: 120 }),
+      ugb: () => [{ id: "u1", cells: LAND.map((c) => c.key), seedDist: 0, connected: true, createdAt: 0 }],
+      roadGraph: () => ({ segments: [] }),
+      landCells: () => LAND.map((c) => ({ ...c })),
+      roads: () => [],
+      facilities: () => [],
+      metro: () => [],
+      metroStations: () => [],
+      terrainAt: flatTerrain,
+      terrainBias: () => null,
+      buildCoverage: () => window.__fixtureCoverage,
+    };
+    window.__fixtureView = view;
+    window.__fixtureCoverage = { "0,0": 1, "0,1": 0.5, "1,0": 1, "1,1": 0 };
+    // auto 模式：每次 buildCoverage() 调用递增 com(1,0) 的建成度（0.2, 0.4, 0.6 ...）
+    const rawView = Object.assign({}, view);
+    rawView.buildCoverage = () => {
+      if (window.__fixtureCoverage === "auto") {
+        window.__fixtureAutoStep += 1;
+        const r = Math.min(1, +(0.2 * window.__fixtureAutoStep).toFixed(2));
+        return { "0,0": 1, "0,1": 1, "1,0": r, "1,1": 0 };
+      }
+      if (window.__fixtureCoverage === "missing") return null;
+      if (window.__fixtureCoverage === "throw") throw new Error("fixture buildCoverage boom");
+      return window.__fixtureCoverage;
+    };
+    window.__bcityWorldView = rawView;
+    window.__bcityTime = { tick: 0 };
+  </script>
+  <script src="../../visual-prototype/sim-adapter.js"></script>
+  <script>
+    const out = document.getElementById("out");
+    const show = () => {
+      const s = window.__bcitySimState || {};
+      const st = s.summary && s.summary.stats;
+      const a = window.__bcitySimAdapter;
+      out.textContent = JSON.stringify({
+        source: s.source,
+        error: s.error,
+        tick: s.tick,
+        hash: s.summary && s.summary.hash,
+        stats: st ? {
+          population: st.population,
+          jobs: st.jobs,
+          builtCells: st.builtCells,
+          builtRatioAvg: st.builtRatioAvg,
+          capacityPop: st.capacityPop,
+          capacityJobs: st.capacityJobs,
+          serviceDemand: st.serviceDemand,
+          fiscal: st.fiscal,
+        } : null,
+        builtStats: a && a.builtStats ? a.builtStats() : null,
+      }, null, 2);
+    };
+    addEventListener("bcity:sim", show);
+    show();
+  </script>
+</body>
+</html>

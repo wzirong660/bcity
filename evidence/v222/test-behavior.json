@@ -1,0 +1,129 @@
+{
+ "reload": {
+  "mode": "block",
+  "zoneModeRaw": "block",
+  "blocks": [
+   {
+    "label": "住宅区",
+    "cells": 49,
+    "comms": [
+     "梧桐里"
+    ],
+    "hb": 19
+   }
+  ],
+  "bld": 19,
+  "checks": true,
+  "comm": [
+   {
+    "name": "梧桐里",
+    "style": "小高层"
+   }
+  ],
+  "tier": "聚落",
+  "guide": "起步清单 · 聚落 → 村镇\n先做这 6 件小事\n3 / 6\n–\n✓\n修路围出第一个街区\n✓\n点街区，设成住宅区（自动成小区）\n3\n加一个小区，或设一个复合体\n加小区/复合体\n✓\n看新楼长出来（已自动播放）\n5\n配一处学校/公园\n6\n给城市添一片商业区\n点街区 = 整块自动整地设区；拖框/画笔 = 自由补边。完成后看城",
+  "dock": "设区",
+  "sch": "none",
+  "time": {
+   "tick": 31,
+   "speed": 2,
+   "playing": true
+  }
+ },
+ "tut1": {
+  "on": "block",
+  "title": "先看地图",
+  "step": "1 / 5",
+  "text": "左拖平移、滚轮缩放、双击放大；任何工具下按住右键拖也能平移；右下「回城」回到城市。先看地形和水系，不会改任何东西。"
+ },
+ "tut2": {
+  "title": "修路围成街区",
+  "step": "2 / 5",
+  "tool": "road"
+ },
+ "tutEnd": {
+  "title": "看城市目标",
+  "hidden": "none",
+  "tutDone": "1"
+ },
+ "blockPerf": {
+  "ms": 0,
+  "n": 0
+ },
+ "beforeUndo": {
+  "zoned": 49,
+  "prep": 49,
+  "undo": 5,
+  "blocks": [
+   {
+    "label": "住宅区",
+    "res": 49
+   }
+  ]
+ },
+ "afterUndo": {
+  "zoned": 0,
+  "prep": 0,
+  "undo": 4,
+  "redo": 1,
+  "landNow": null,
+  "blocks": [
+   {
+    "label": "未设区",
+    "res": 0
+   }
+  ]
+ },
+ "afterRedo": {
+  "zoned": 49,
+  "prep": 49,
+  "undo": 5,
+  "redo": 0,
+  "blocks": [
+   {
+    "label": "住宅区",
+    "res": 49
+   }
+  ],
+  "checks": true
+ },
+ "bubble2": "街区 · 0.70 km² · 49 格\n×\n当前：住宅区 · 已有 8 栋楼\n密度\n低\n中\n高\n住宅区\n商业区\n公园区\n复合体 小区+商业+公园\n＋ 加小区\n清除街区\n先不设\n点类型 = 整块自动整地并设区；也可以拖框/画笔自由补边。\n已有 8 栋楼：可「加小区」，改设/清除请先拆除或换空街区。",
+ "commBtn": 1,
+ "afterComm": {
+  "comms": [
+   {
+    "name": "听泉小区",
+    "cells": 28
+   },
+   {
+    "name": "江湾新村",
+    "cells": 21
+   }
+  ],
+  "checks": true,
+  "labels": 0
+ },
+ "afterCommUndo": {
+  "comms": [
+   {
+    "name": "听泉小区",
+    "cells": 49
+   }
+  ],
+  "checks": true
+ },
+ "one": {
+  "mode": "grid",
+  "dock": "画区",
+  "sch": "",
+  "blocks": 48,
+  "guide": "起步完成 ✓\n继续玩",
+  "bld": 155,
+  "labels": 22,
+  "checks": true,
+  "ov": 0,
+  "tier": "小城",
+  "rawKeys": "amenities,buildingSeed,buildings,cam,centers,growth,journal,land,metro,metroStations,pois,prep,roadNames,roads,savedAt,schema,settlementId,sim,stateHash,time,ugb,version"
+ },
+ "errs": []
+}

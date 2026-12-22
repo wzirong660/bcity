@@ -1,0 +1,56 @@
+# Bcity Desktop（Electron 壳）
+
+把 `visual-prototype/` 的网页版包成 macOS 桌面应用（本地 HTTP 服务 + 离线/在线 DEM + 独立存档分区）。**桌面应用二进制不随仓库分发**；你可以用这里的壳源码自行构建。只想先玩，直接跑网页版即可（见根目录 `README.md`）。
+
+## 结构
+
+```
+desktop/
+  main.js            Electron 主进程：本地 47801 服务、/dem 本地优先、存档备份、菜单、截图
+  package.json       开发依赖：electron 45 + @electron/packager（仅打包用）
+  sync-web.sh        把 ../visual-prototype + ../sim-core 同步到 web/
+  build-app.sh       手动组装 Bcity.app（macOS；无需 electron-packager）
+  smoke.sh           无头自测
+  seed.json          示例城市（01 档）
+  web/               构建产物（.gitignore；由 sync-web.sh 生成）
+  dem/               离线 DEM 瓦片（.gitignore；不随仓库分发）
+```
+
+## 运行（开发）
+
+需要 Node.js 18+、macOS。
+
+```bash
+cd desktop
+npm install
+./sync-web.sh                 # 生成 desktop/web/
+npm start                     # 启动 Electron（服务固定 127.0.0.1:47801）
+```
+
+`npm start` 会打开桌面窗口；入口是 `web/index.html`，存档按 Electron 的 `persist:bcity` 分区独立保存（与浏览器 localStorage 不互通）。
+
+## 离线 DEM（可选）
+
+仓库**不包含**离线 DEM 瓦片（约 100MB+，来自公开 Terrain Tiles）。没有 `desktop/dem/` 时，应用回退在线 Terrarium 瓦片（需要联网）；把离线瓦片按 `dem/{z}/{x}/{y}.png` 放进 `desktop/dem/` 后，`main.js` 会优先本地返回。具体格式见 `docs/REAL_BASE.md` 与 `world.js` 的 DEM 加载段。
+
+## 打包
+
+```bash
+cd desktop
+./sync-web.sh
+./build-app.sh                # 组装 dist/Bcity.app（ad-hoc 签名）
+```
+
+`build-app.sh` 复制 `web/`、`main.js`、`package.json`、`seed.json`；若有 `dem/` 一并打包，否则留空目录（在线回退）。`@electron/packager` 在当前 Node 版本可能不产出，`build-app.sh` 采用手动组装。
+
+## 与网页版的差异
+
+- 桌面版固定端口 + 独立存档分区 + 备份/导出菜单 + 本地 `/dem` 优先；
+- 网页版通过 `python3 -m http.server` 运行，DEM 全部走在线 Terrarium（或你自行代理 `/dem`）；
+- 游戏逻辑、`world.js`、`sim-core` 完全同一套代码。
+
+## 已知限制
+
+- 未做正式签名/公证：macOS 首次打开可能被 Gatekeeper 拦，右键 → 打开；
+- 仅在 macOS arm64 上验证过；Windows/Linux 需要自行改 `build-app.sh`；
+- 桌面壳里的示例城市来自旧版 `seed.json`；新档默认 v222 街区模式，01 示例档仍为旧画区（grid）。

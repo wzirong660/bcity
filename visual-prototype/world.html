@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bcity · 200km 世界</title>
+<link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+<link rel="stylesheet" href="world.css?v=56">
+<style>
+/* 命名/挂牌面板（A：玩家表达层；独立样式，不改 world.css） */
+.naming-panel{position:fixed;left:14px;top:92px;bottom:74px;width:min(344px,calc(100vw - 28px));z-index:9;display:none;flex-direction:column;background:rgba(251,249,242,.975);border:1px solid #cfdac9;border-radius:15px;box-shadow:0 20px 56px rgba(25,45,30,.22);backdrop-filter:blur(14px);font-family:"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;color:#172018;overflow:hidden}
+.naming-panel.on{display:flex}
+.np-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 13px 6px;flex:0 0 auto}
+.np-kicker{font-size:8px;letter-spacing:.16em;color:#2f7f4a;font-weight:700}
+.np-head h3{margin:3px 0 0;font-size:16px;letter-spacing:-.02em}
+.np-head-r{display:flex;align-items:center;gap:5px}
+.np-switch{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#4c5a50;background:#fffdf7;border:1px solid #d8dfd1;border-radius:999px;padding:4px 8px;cursor:pointer;user-select:none;white-space:nowrap}
+.np-switch input{margin:0;accent-color:#2f7f4a}
+.np-x{border:0;background:transparent;font:18px/1 system-ui;color:#7a8478;cursor:pointer;padding:2px 4px}
+.np-x:hover{color:#172018}
+.np-sub{font-size:9px;line-height:1.55;color:#7a8478;margin:0;padding:0 13px 8px;flex:0 0 auto}
+.np-pick{display:none;margin:0 13px 8px;padding:6px 8px;border:1px dashed #2f7f4a;border-radius:8px;background:rgba(47,127,74,.07);font-size:9.5px;line-height:1.45;color:#1f4d36;align-items:center;gap:6px;flex:0 0 auto}
+.np-pick.on{display:flex}
+.np-pick span{flex:1}
+.np-pick button{border:0;background:transparent;color:#2f7f4a;font:inherit;font-size:9px;cursor:pointer;text-decoration:underline;padding:0;white-space:nowrap}
+.np-body{flex:1 1 auto;overflow:auto;padding:0 13px 8px;display:flex;flex-direction:column;gap:8px}
+.np-sec{border:1px solid #e4decf;border-radius:11px;padding:8px 9px 9px;background:rgba(255,253,247,.62)}
+.np-sec-h{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
+.np-sec-h b{font-size:10.5px;letter-spacing:.02em}
+.np-sec-h span{font-size:8.5px;color:#8a9588;flex:1;min-width:56px}
+.np-mini{border:1px solid #d8dfd1;background:#fffdf7;border-radius:7px;padding:3px 7px;font:inherit;font-size:9px;color:#3f4d42;cursor:pointer;white-space:nowrap}
+.np-mini:hover{border-color:#9fb59c;background:#fff;color:#172018}
+.np-mini.on{background:#172018;color:#fff;border-color:#172018}
+.np-primary{border:1px solid #172018;background:#172018;color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:9.5px;cursor:pointer;white-space:nowrap}
+.np-primary:hover{background:#253527}
+.np-list{display:flex;flex-direction:column;gap:4px}
+.np-row{display:flex;align-items:center;gap:4px;min-height:26px}
+.np-row .np-ico{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#8a8172}
+.np-row .np-tag{flex:0 0 auto;font-size:8.5px;color:#7a8478;width:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-row .np-nm{flex:1;font-size:10px;color:#26332a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.np-row .np-nm small{display:block;font-size:8px;color:#9aa397;font-weight:400}
+.np-input{flex:1;min-width:0;border:1px solid #d8dfd1;background:#fffdf7;border-radius:7px;padding:4px 7px;font:inherit;font-size:10px;color:#172018;outline:none}
+.np-input:focus{border-color:#9fb59c;background:#fff}
+.np-input::placeholder{color:#b3b9ae}
+.np-form{display:flex;flex-direction:column;gap:5px;margin:0 0 6px;padding:7px;border:1px dashed #d8dfd1;border-radius:9px;background:rgba(255,253,247,.85)}
+.np-form[hidden]{display:none}
+.np-chips{display:flex;flex-wrap:wrap;gap:3px}
+.np-chip{border:1px solid #e0dacb;background:#fffdf7;border-radius:999px;padding:3px 7px;font:inherit;font-size:8.5px;color:#5d6b5e;cursor:pointer}
+.np-chip:hover{border-color:#b9c8b6}
+.np-chip.on{background:#172018;color:#fff;border-color:#172018}
+.np-pos{display:flex;align-items:center;gap:5px;font-size:9px;color:#5d6b5e}
+.np-pos span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-form-btns{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.np-hint{font-size:8px;color:#8a9588;line-height:1.35}
+.np-err{font-size:8.5px;color:#b2463f}
+.np-err:empty{display:none}
+.np-item{border:1px solid #ebe5d7;border-radius:8px;padding:5px 6px;background:rgba(255,253,247,.72);display:flex;flex-direction:column;gap:4px}
+.np-item-h{display:flex;align-items:center;gap:4px;font-size:8.5px;color:#7a8478}
+.np-item-h b{font-size:9px;color:#3f4d42;font-weight:600}
+.np-item-h .np-mini{margin-left:auto;padding:2px 6px}
+.np-more{margin-top:5px}
+.np-more summary{font-size:9px;color:#5d6b5e;cursor:pointer;padding:2px 0;outline:none}
+.np-more .np-list{margin-top:4px}
+.np-empty{font-size:9px;color:#9aa397;padding:2px 0;line-height:1.5}
+.np-foot{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 13px 10px;border-top:1px solid #e1dac9;background:rgba(251,249,242,.9)}
+.np-foot .np-note{font-size:8px;color:#9aa397;margin-left:auto;text-align:right;line-height:1.3}
+body.clean .naming-panel{display:none!important}
+@media(max-width:900px){.naming-panel{left:8px;top:62px;bottom:66px;width:min(330px,calc(100vw - 16px))}}
+/* FIX-LIFE：10h 生命周期（运行简报 / 近 12 月 / 城市年表；复用报告样式，独立样式不改 world.css 版本） */
+#lifeSec .life-sub{font-size:10.5px;color:#1f4d36;font-weight:600;line-height:1.55;margin:1px 0 6px}
+#lifeSec .brief-list,#lifeSec .advice-list{display:flex;flex-direction:column;gap:4px;margin:0 0 9px}
+#lifeSec .brief-item{font-size:9.6px;line-height:1.5;color:#3d4a3e;background:rgba(255,253,247,.78);border:1px solid #ebe5d7;border-radius:8px;padding:4px 7px;word-break:break-word}
+#lifeSec .brief-item.warn{border-color:#e5c9a8;background:rgba(255,246,232,.94);color:#7a4a22}
+#lifeSec .brief-item.ok{color:#2f6b4a}
+#lifeSec .brief-item.advice{background:rgba(244,248,240,.9);border-color:#d9e4d2;color:#2f4d36}
+#lifeSec .trend{font-size:9.6px;line-height:1.65;color:#3d4a3e;margin:1px 0 10px;word-break:break-word}
+#lifeSec .chron-list{display:flex;flex-direction:column;gap:3px;font-size:9.6px;line-height:1.55;color:#3d4a3e;margin:1px 0 4px}
+#lifeSec .chron-item{padding:3px 0;border-bottom:1px dashed #ebe5d7}
+#lifeSec .chron-item:last-child{border-bottom:0}
+#lifeSec .chron-empty{color:#8a9588}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div class="city-watermark" id="cityWatermark" aria-hidden="true"><span class="wm-cn">江 汇</span><span class="wm-en">SHANGHUI</span></div>
+<canvas id="preview" aria-hidden="true"></canvas>
+<div class="loading on" id="loading"><span>正在加载真实地形…</span><i></i></div>
+<div class="boot on" id="boot" role="status" aria-live="polite">
+  <div class="boot-card">
+    <div class="boot-brand"><b>BCITY</b><span>江汇 · 5km</span></div>
+    <div class="boot-title">准备进入城市</div>
+    <div class="boot-steps" id="bootSteps">
+      <div data-step="terrain"><i></i><span>准备地形</span><em>等待</em></div>
+      <div data-step="water"><i></i><span>水系</span><em>等待</em></div>
+      <div data-step="save"><i></i><span>存档</span><em>等待</em></div>
+      <div data-step="buildings"><i></i><span>建筑</span><em>等待</em></div>
+      <div data-step="frame"><i></i><span>首帧</span><em>等待</em></div>
+    </div>
+    <div class="boot-track"><i id="bootFill"></i></div>
+    <div class="boot-msg" id="bootMsg">准备地形…</div>
+    <div class="boot-actions" id="bootActions" hidden>
+      <button id="bootRetry" type="button">重试</button>
+      <button id="bootSkip" type="button">降级进入</button>
+    </div>
+  </div>
+</div>
+<button class="boot-retry-chip" id="bootRetryChip" type="button" hidden>预热未完成 · 重试</button>
+<header class="top">
+  <b class="brand"><span class="brand-name">BCITY</span><span class="brand-sub" id="viewTag">江汇 · 5km</span></b><span class="slot-tag" id="slotTag">存档 01</span>
+  <div class="time-ctl" id="timeCtl">
+    <button id="timePlay" title="继续（Space）" aria-label="继续">▶</button>
+    <div class="time-speeds" id="timeSpeeds">
+      <button data-speed="0.5" title="0.5 倍速">0.5x</button>
+      <button data-speed="1" class="on" title="1 倍速">1x</button>
+      <button data-speed="2" title="2 倍速">2x</button>
+      <button data-speed="4" title="4 倍速">4x</button>
+    </div>
+    <span id="timeLabel">第 1 年 · 1 月 · tick 0</span>
+    <span id="growthTag" hidden title="已长出的新楼（规则建筑）" style="display:none;font:600 9px 'PingFang SC',sans-serif;color:#2f6b4a;background:rgba(47,107,74,.10);padding:2px 6px;border-radius:6px;white-space:nowrap;font-variant-numeric:tabular-nums">新楼 +0</span>
+  </div>
+  <div class="stats">
+    <div><span>人口</span><b id="sPop">0</b></div>
+    <div><span>就业</span><b id="sJobs">0</b></div>
+    <div><span>整地</span><b id="sPrep">0.0</b></div>
+    <div><span>道路</span><b id="sRoad">0.0</b></div>
+    <div><span>时间</span><b id="sYear">第 1 年 · 1 月</b></div>
+  </div>
+  <select id="preset" title="起始地形"></select>
+  <button class="pl-entry" id="advToggle" type="button" title="规划师视角：数据 / 图层 / 城市体检（默认关，只读不改存档）">进阶</button>
+  <button id="save">保存</button>
+  <button id="back">返回规划</button>
+</header>
+<aside class="report" id="report">
+  <button class="report-toggle" id="reportToggle" title="收起城市报告">‹</button>
+  <div class="kicker">CITY REPORT</div>
+  <h2 id="cityName">江汇 · 山城</h2>
+  <p class="muted">当前开放的江汇 5km 起点；可缩放查看完整 200km 世界，更多起点为后续规划。</p>
+  <div class="overview">
+    <div class="ov-head">城市概况</div>
+    <div class="rows">
+      <div><span>整地</span><b id="rPrep">0.0 km²</b></div>
+      <div><span>道路</span><b id="rRoad">0.0 km</b></div>
+      <div><span>人口</span><b id="rPop">0</b></div>
+      <div><span>就业</span><b id="rJobs">0</b></div>
+      <div><span>住宅用地</span><b id="rRes">0.0 km²</b></div>
+      <div><span>商业用地</span><b id="rCom">0.0 km²</b></div>
+      <div><span>公园</span><b id="rPark">0.0 km²</b></div>
+      <div><span>设施</span><b id="rFac">学校 0 · 医院 0 · 地铁 0</b></div>
+      <div><span>建筑</span><b id="rBld">0 栋 · 容量 0</b></div>
+      <div><span>构成</span><b id="rBldType">—</b></div>
+      <div><span>可长楼</span><b id="rGrow" title="生长候选：候选=可生成楼栋 · 可落位=合法且未满/不重叠（可被生长选中）· 已建=当前已长出的楼栋">—</b></div>
+      <div><span>用地容量</span><b id="rLandCap">—</b></div>
+      <div><span>入住/就业率</span><b id="rOcc">—</b></div>
+      <div><span>建成度</span><b id="rBuilt" title="全城统一建成度 = 已建楼栋容量之和 / 候选楼栋容量之和；人口/就业随建成度缩放（FIX-B）">—</b></div>
+      <div><span>服务需求</span><b id="rDemand">—</b></div>
+      <div><span>区</span><b id="rZones">0 片 · 0.0 km²</b></div>
+      <div><span>密度用地</span><b id="rDens">低 0.0 · 中 0.0 · 高 0.0 km²</b></div>
+      <div><span>未接路</span><b id="rZoneOff">0 片</b></div>
+      <div><span>城市范围</span><b id="rUgb">0 片 · 0.0 km²</b></div>
+      <div><span>中心</span><b id="rCenter">—</b></div>
+      <div><span>设计节奏</span><b id="rLife" title="设计节奏 = 当前 tick ÷ 180（1 设计小时 = 15 年 = 180 tick；1 tick = 1 月；10h ≈ 150 年 = 1800 tick）。0–179 起步 / 180–719 成城 / 720–1259 都市 / 1260–1799 成熟 / ≥1800 模拟/改革期。设计节奏≠城市等级：它表示目标节奏，不是计时器；当前等级见下方「当前等级」。">—</b></div>
+      <div><span>坐标</span><b id="coord">0, 0 km</b></div>
+    </div>
+  </div>
+  <div class="tier">
+    <div class="tier-head"><span>当前等级</span><b id="tierName">空地</b></div>
+    <p class="tier-desc" id="tierDesc">还没有整地 / 道路 / 住宅</p>
+  </div>
+  <section class="data" id="dataSec">
+    <div class="ov-head">地价 · 服务</div>
+    <div class="rows">
+      <div><span>地价平均</span><b id="dLvAvg">—</b></div>
+      <div><span>地价中位</span><b id="dLvMed">—</b></div>
+    </div>
+    <div class="lvbar" id="lvBar"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <div class="lvleg"><span>0–20</span><span>20–40</span><span>40–60</span><span>60–80</span><span>80–100</span></div>
+    <div class="rows">
+      <div><span>学校覆盖</span><b id="dSvcSchool">—</b></div>
+      <div><span>医院覆盖</span><b id="dSvcHospital">—</b></div>
+      <div><span>容量利用</span><b id="dUtil">—</b></div>
+    </div>
+    <div class="ov-head">交通 · 需求 · 财政</div>
+    <div class="rows">
+      <div><span>道路拥堵</span><b id="dTraffic" title="sim 快照：平均/峰值拥堵（0–1）">—</b></div>
+      <div><span>地铁客流</span><b id="dMetro" title="sim 快照：站数 · 月客流 · 覆盖率">—</b></div>
+      <div><span>住房需求</span><b id="dDemandRes" title="0–1；越高越需要新增住宅">—</b></div>
+      <div><span>商业需求</span><b id="dDemandCom" title="0–1；越高越需要新增商业">—</b></div>
+      <div><span>财政</span><b id="dFiscal" title="sim 快照：月收入 · 月支出 · 月结余（相对单位）">—</b></div>
+    </div>
+    <div class="layerrow" id="layerBar">
+      <span>图层</span>
+      <button class="lay on" data-layer="" title="关图层">关</button>
+      <button class="lay" data-layer="landvalue" title="地价图层（0–100）">地价</button>
+      <button class="lay" data-layer="population" title="人口密度图层（点阵）">人口</button>
+      <button class="lay" data-layer="traffic" title="交通拥堵图层（绿→黄→红；sim 快照）">交通</button>
+    </div>
+    <div class="src" id="dataSrc">数据源：模拟计算中…</div>
+    <div class="layerrow" id="bldgBar"><span>建筑层</span><button class="lay on" id="bldgToggle" title="显示/隐藏建筑 footprint">显示</button></div>
+  </section>
+  <section class="data" id="lifeSec">
+    <div class="ov-head">运行简报</div>
+    <div class="life-sub" id="rLifeBrief">—</div>
+    <div class="brief-list" id="rBrief">—</div>
+    <div class="advice-list" id="rAdvice">—</div>
+    <div class="ov-head">近 12 月（本次运行）</div>
+    <div class="trend" id="rTrend">—</div>
+    <div class="ov-head">城市年表</div>
+    <div class="chron-list" id="rChron">—（旧档不补造历史；新事件会记录）</div>
+  </section>
+</aside>
+<div class="roadbar" id="roadBar">
+  <button data-level="express" title="快速路 60m">快速路</button>
+  <button data-level="avenue" title="大道 50m">大道</button>
+  <button data-level="street" class="on" title="主街 28m">主街</button>
+  <button data-level="lane" title="支路 17m">支路</button>
+  <span class="sep"></span>
+  <span class="road-hint">拖一条线（自动拉直/接路/圆角）· 点起点再点终点 · 点已有路=升级/接路</span>
+  <!-- v205：网格/吸附从道路栏隐藏（自动对齐/接路已替代）；保留隐藏节点兼容旧脚本与静态检查 -->
+  <button id="gridToggle" style="display:none" title="网格（v205 起默认不需要）">网格</button>
+  <button id="roadSnap" style="display:none" title="吸附（v205 起自动对齐，无需开关）">吸附</button>
+</div>
+<div class="roadbar" id="interchangeBar">
+  <span class="prep-lab">立交</span>
+  <button data-r1t="over" title="高架跨线 + 2 落地引道：地面大道 + 高架跨线（v200 已接入路网；与地面交叉不互通，仅通行/景观层）">高架跨线</button>
+  <button data-r1t="2" class="on" title="高架跨线 + 2 条匝道（通行/景观为主；当前不计算立交经济收益）">高架+2匝道</button>
+  <button data-r1t="4" title="高架跨线 + 4 条匝道（通行/景观为主；当前不计算立交经济收益）">高架+4匝道</button>
+  <span class="sep"></span>
+  <button id="r1RotBtn" title="旋转 90°（R）">旋转 90°</button>
+  <span class="road-hint">点击空地放置 · R 旋转 · 需接入现有路网 · 立交仅通行/景观层 · Ctrl+Z 撤销</span>
+</div>
+<div class="roadbar" id="prepBar">
+  <span class="prep-lab">整地</span>
+  <button data-prep="3" class="on" title="框选（默认）：拖一个框 → 自动对齐道路/网格、自动修边、松手即成；点一下 = 240m 标准地块">框选</button>
+  <span class="sep"></span>
+  <span class="prep-lab">补边</span>
+  <button data-prep="0" title="小笔刷（[）· 补边">小</button>
+  <button data-prep="1" title="中笔刷">中</button>
+  <button data-prep="2" title="大笔刷（]）· 补边">大</button>
+  <span class="sep"></span>
+  <i id="prepRadius">拖框 / 点一下</i>
+  <i id="prepBudget">已整 0.00 / 7.8 km²</i>
+</div>
+<div class="roadbar" id="zoneBar">
+  <span class="prep-lab">画区</span>
+  <button data-zone="res" class="on" title="住宅区">住宅</button>
+  <button data-zone="com" title="商业区">商业</button>
+  <button data-zone="park" title="公园区">公园</button>
+  <button data-zone="school" title="学校区（M2 生成设施）">学校区</button>
+  <button data-zone="hospital" title="医院区（M2 生成设施）">医院区</button>
+  <button id="zoneComm" title="小区模式（新档）：在大住宅区里画一个小的小区 → 单独成片、有自己的名字/边界/风格（低=洋房/中=小高层/高=高层）">小区</button>
+  <span class="sep"></span>
+  <button data-zbrush="0" title="画区笔刷：小">小</button>
+  <button data-zbrush="1" class="on" title="画区笔刷：中">中</button>
+  <button data-zbrush="2" title="画区笔刷：大">大</button>
+  <button data-zbrush="3" title="画区笔刷：自动">自动</button>
+  <span class="sep"></span>
+  <button data-zdens="1" title="低密度">低</button>
+  <button data-zdens="2" class="on" title="中密度">中</button>
+  <button data-zdens="3" title="高密度">高</button>
+  <span class="sep"></span>
+  <button id="zoneErase" title="清区：只擦区格，不动整地/道路">清区</button>
+  <button id="zoneRect" title="矩形/成片画区：拖一个矩形，自动在合法范围整地+画区（临路≤150m、UGB/桥头≤120m、7.8km² 预算；超出剪裁并提示；一次撤销）">矩形</button>
+  <button id="zoneGrid" title="构图网格（默认关）">网格</button>
+  <i id="zoneInfo">住宅 · 中 · 260 m</i>
+</div>
+<nav class="dock">
+  <button class="tool on" data-tool="cursor">光标</button>
+  <button class="tool" data-tool="prepare">整地</button>
+  <button class="tool" data-tool="road">道路</button>
+  <button class="tool" data-tool="interchange" title="立交：高架跨线 + 匝道（R 旋转）">立交</button>
+  <button class="tool" data-tool="landuse" hidden>用地</button>
+  <button class="tool" data-tool="zone">画区</button>
+  <button class="tool" data-tool="amenity">设施</button>
+  <button class="tool" data-tool="metro">地铁</button>
+  <button class="tool" data-tool="naming" id="namingTool" title="挂牌/命名：新增或编辑挂牌、设施改名、路名/桥名、地铁站名">挂牌</button>
+  <button class="tool" data-tool="demolish">拆除</button>
+  <span class="sep"></span>
+  <button class="use on" data-use="res" hidden>住宅</button>
+  <button class="use" data-use="com" hidden>商业</button>
+  <button class="use" data-use="park" hidden>公园</button>
+  <button class="use" data-amenity="school">学校</button>
+  <button class="use" data-amenity="hospital">医院</button>
+  <span class="sep"></span>
+  <button class="act" id="undoBtn" title="撤销（Ctrl+Z）" disabled>↶ 撤销</button>
+  <button class="act" id="redoBtn" title="重做（Ctrl+Shift+Z / Ctrl+Y）" disabled>↷ 重做</button>
+  <span class="sep"></span>
+  <button class="act" id="rangeToggle" title="查看整地/可建范围：城市范围（UGB）边界 + 已整地 + 已连通道路两侧 150m 可建带（默认关，不遮图）">范围</button>
+  <button class="act" id="terrainLayerBtn" title="地形图层：高程/坡度/水距/洪泛/山影/等高线（点击切换，快捷键 T）">地形</button>
+</nav>
+<div class="zoomctl"><button id="zoomIn" title="放大（+）">+</button><button id="zoomOut" title="缩小（−）">−</button><button id="zoomFit" class="wide" title="看全 200km 世界">全图</button><button id="zoomReset" class="wide" title="回到城市视野（0）">回城</button></div>
+<div class="viewscope" id="viewScope">—</div>
+<div class="scalebar" id="scalebar"><i></i><span>—</span></div>
+<aside class="planner" id="advPanel" aria-label="进阶：规划师视角">
+  <div class="pl-head"><div><div class="kicker">PLANNER VIEW</div><h3>进阶 · 规划师视角</h3></div><div class="pl-head-r"><span class="pl-ro">只读 · 不改存档</span><button class="pl-x" id="advClose" type="button" title="关闭（Esc）">×</button></div></div>
+  <div class="pl-body" id="advBody"></div>
+</aside>
+<aside class="metro-panel" id="metroPanel" aria-label="地铁系统">
+  <div class="mp-head"><div><div class="mp-kicker">METRO SYSTEM</div><h3>地铁系统</h3></div><div class="mp-head-r"><span class="mp-ro">独立系统 · 可撤销</span><button class="mp-close" id="metroClose" type="button" title="退出地铁（Esc）" data-mp="close">×</button></div></div>
+  <div class="mp-body" id="metroBody"></div>
+</aside>
+<div class="legend" id="dataLegend">
+  <div class="lg-title" id="lgTitle">地价</div>
+  <div class="lg-body" id="lgBody"></div>
+  <div class="lg-src" id="lgSrc">模拟预览</div>
+</div>
+<div class="dbg" id="dbg"></div>
+<div class="tip" id="tip">拖拽平移 · 滚轮缩放 · 选择工具编辑</div>
+<div class="guide" id="guideCard" aria-live="polite"></div>
+<div id="tutorial" class="tutorial" aria-live="polite">
+  <div class="tut-top"><span class="tut-kicker">起步</span><span class="tut-step" id="tutStep">1 / 5</span></div>
+  <h3 id="tutTitle">先看地图</h3>
+  <p id="tutText">光标左拖平移、滚轮缩放；先看地形，不修改任何东西。</p>
+  <div class="tut-foot"><span class="tut-note">上手提示 · 可跳过</span><button id="tutSkip" type="button">跳过</button><button id="tutNext" type="button">开始</button></div>
+</div>
+<div id="toolCursor" aria-hidden="true"><span class="ring"></span><span class="cross"></span><span class="lab"></span></div>
+<div class="cellhint" id="cellHint"><b id="cellHintTitle"></b><span id="cellHintText"></span></div>
+<div class="probe" id="advProbe" aria-hidden="true"></div>
+<div class="ctx-bubble" id="roadBubble" role="dialog" aria-label="道路升级或接路"></div>
+<div class="ctx-bubble" id="prepBubble" role="dialog" aria-label="整地下一步画区"></div>
+<div class="ctx-bubble" id="blockBubble" role="dialog" aria-label="街区设区"></div>
+<div class="ctx-bubble" id="amenityBubble" role="dialog" aria-label="设施覆盖"></div>
+<div class="reason" id="reasonPanel" role="status" aria-live="polite">
+  <div class="reason-head"><b id="reasonTitle">规则提示</b><button id="reasonClose" type="button" aria-label="关闭规则提示">×</button></div>
+  <p id="reasonText"></p>
+  <div class="reason-first" id="reasonFirst">首次遇到限制：这是规则，不是卡住；可关闭</div>
+</div>
+<button id="prepConfirm" class="prep-confirm" type="button">确认整地</button>
+<aside class="naming-panel" id="namingPanel" aria-label="挂牌与命名">
+  <div class="np-head">
+    <div><div class="np-kicker">NAMING</div><h3>挂牌 · 命名</h3></div>
+    <div class="np-head-r">
+      <label class="np-switch" title="显示/隐藏路名、桥名、地铁站名（默认开；?roadnames=0 也可关）"><input type="checkbox" id="npNamesOn" checked><span>显示地名</span></label>
+      <button id="npClose" class="np-x" type="button" aria-label="关闭挂牌面板">×</button>
+    </div>
+  </div>
+  <p class="np-sub">给路、桥、地铁站、学校和医院起名字，或在地图上新增挂牌。改动即时写入当前存档；地铁站与路名是展示/命名层，不参与客流或规则计算。</p>
+  <div class="np-pick" id="npPickHint"><span id="npPickText"></span><button type="button" id="npPickCancel">取消选点</button></div>
+  <div class="np-body">
+    <section class="np-sec" aria-label="挂牌">
+      <div class="np-sec-h"><b>挂牌</b><span>POI / 区域名（5km 标签避让）</span><button class="np-mini" id="npPoiNew" type="button">＋新增</button></div>
+      <form class="np-form" id="npPoiForm" hidden autocomplete="off">
+        <div class="np-chips" id="npPoiCats"></div>
+        <input class="np-input" id="npPoiName" type="text" maxlength="24" placeholder="挂牌名称（如：云台广场 / 江湾大桥）">
+        <div class="np-pos"><span id="npPoiPos">尚未选位置</span><button type="button" class="np-mini" id="npPoiPick">地图选点</button></div>
+        <div class="np-form-btns"><button type="submit" class="np-primary" id="npPoiSave">保存挂牌</button><button type="button" class="np-mini" id="npPoiCancel">取消</button></div>
+        <div class="np-err" id="npPoiErr"></div>
+      </form>
+      <div class="np-list" id="npPoiList"></div>
+    </section>
+    <section class="np-sec" aria-label="设施改名">
+      <div class="np-sec-h"><b>设施改名</b><span>学校 / 医院（留空恢复自动名）</span></div>
+      <div class="np-list" id="npAmenList"></div>
+    </section>
+    <section class="np-sec" aria-label="路名桥名">
+      <div class="np-sec-h"><b>路名 / 桥名</b><span>5km 只显示快速路/大道/桥，2km 显示更多</span><button class="np-mini" id="npRoadRec" type="button" title="把推荐路名填入空输入框（不直接保存）">推荐命名</button><button class="np-mini" id="npRoadSaveAll" type="button">全部保存</button></div>
+      <div class="np-list" id="npRoadList"></div>
+      <details class="np-more"><summary>更多主街（2km 显示路名）</summary><div class="np-list" id="npStreetList"></div></details>
+    </section>
+    <section class="np-sec" aria-label="地铁站">
+      <div class="np-sec-h"><b>地铁站</b><span>沿地铁线加站 · 仅展示/命名层，不计客流</span></div>
+      <div class="np-list" id="npMetroLines"></div>
+      <form class="np-form" id="npStationForm" autocomplete="off">
+        <input class="np-input" id="npStationName" type="text" maxlength="20" placeholder="站名（留空自动命名）">
+        <div class="np-form-btns"><button type="submit" class="np-primary" id="npStationAdd">地图选点加站</button><span class="np-hint">点地图任意位置 → 自动吸附最近地铁线</span></div>
+      </form>
+      <div class="np-list" id="npStationList"></div>
+    </section>
+  </div>
+  <div class="np-foot">
+    <button class="np-primary" id="npSave" type="button">保存并关闭</button>
+    <button class="np-mini" id="npClose2" type="button">关闭</button>
+    <span class="np-note">编辑即写入存档 · 重载保留</span>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="journal.js?v=1"></script>
+<script src="world.js?v=222"></script>
+<script type="module" src="sim-adapter.js?v=6"></script>
+<script src="zone-overlay.js?v=1"></script>
+<script src="advisor-core.js?v=8"></script>
+<script src="advisor.js?v=7"></script>
+<button id="cardExport" type="button" style="display:none;position:fixed;right:28px;bottom:22px;z-index:9;padding:9px 14px;border-radius:9px;border:1px solid rgba(47,93,58,.25);background:#fbf9f2;color:#1f4d36;font:600 11px 'PingFang SC',sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,35,24,.14)">导出 PNG</button>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+ "errs": [],
+ "old": {
+  "actions": 5,
+  "poll": {
+   "firstMs": 3,
+   "tenMs": null,
+   "count": 8
+  },
+  "state": {
+   "mode": "grid",
+   "tick": 6,
+   "playing": true,
+   "speed": 1,
+   "zoned": 6,
+   "prep": 6,
+   "bld": 8,
+   "pop": "1,267",
+   "zones": 0,
+   "guide": "起步清单\n先做这 6 件小事\n4 / 6\n–\n✓\n修一条路，接入起步点\n✓\n整一块地（拖个框）\n✓\n画一片住宅区\n✓\n按空格播放，看新楼长出来\n5\n配一处学校/公园\n画公园\n建学校\n6\n给城市添一片商业区\n不用按顺序，想做什么都行；完成后自动打勾。",
+   "tier": "聚落"
+  },
+  "elapsedMs": 11895
+ },
+ "new": {
+  "actions": 6,
+  "poll": {
+   "firstMs": 614,
+   "tenMs": 614,
+   "count": 10
+  },
+  "state": {
+   "mode": "block",
+   "tick": 2,
+   "playing": true,
+   "speed": 2,
+   "zoned": 49,
+   "prep": 49,
+   "bld": 12,
+   "pop": "5,919",
+   "blocks": [
+    {
+     "cells": 49,
+     "label": "住宅区",
+     "comms": [
+      "梧桐里"
+     ]
+    }
+   ],
+   "comm": [
+    {
+     "name": "梧桐里",
+     "cells": 49
+    }
+   ],
+   "guide": "起步清单 · 聚落 → 村镇\n先做这 6 件小事\n3 / 6\n–\n✓\n修路围出第一个街区\n✓\n点街区，设成住宅区（自动成小区）\n3\n加一个小区，或设一个复合体\n加小区/复合体\n✓\n看新楼长出来（已自动播放）\n5\n配一处学校/公园\n6\n给城市添一片商业区\n点街区 = 整块自动整地设区；拖框/画笔 = 自由补边。完成后看城市目标。",
+   "tier": "聚落",
+   "checks": true
+  },
+  "elapsedMs": 7957
+ }
+}

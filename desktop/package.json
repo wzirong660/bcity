@@ -1,0 +1,17 @@
+{
+  "name": "bcity-desktop",
+  "productName": "Bcity",
+  "version": "0.1.0",
+  "description": "Bcity — 2D 地图式城市沙盒桌面版",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "BCITY_SMOKE=1 electron .",
+    "pack": "electron-packager . Bcity --platform=darwin --arch=arm64 --out=dist --overwrite --app-bundle-id=com.bcity.app --app-version=0.1.0 --extra-resource=web --extra-resource=dem --icon=icon.icns"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "@electron/packager": "^19.0.4"
+  }
+}

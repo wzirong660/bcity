@@ -1,0 +1,26 @@
+# 文档索引（公开仓）
+
+> 文档分两类：**当前生效**（v221–v222）与**历史设计记录**（保留供追溯，可能与现状冲突）。冲突时以当前生效文档 + 实际代码/证据为准；`review/` 整理了现状与开放问题。
+
+## 当前生效（先读）
+
+| 文档 | 内容 |
+|---|---|
+| [`BLOCK_ZONING_V222.md`](BLOCK_ZONING_V222.md) | **v222**：街区设区/复合体/深街区/目标卡/快节奏的设计、规则、原型自评、边界、函数清单 |
+| [`PREP_ROAD_TERRAIN_V221.md`](PREP_ROAD_TERRAIN_V221.md) | v221：整地跟手、道路近似直线+圆角、T 地形图层与 16m 真实高程 |
+| [`KEEP.md`](KEEP.md) | 必须保留的手感/视觉/功能红线（含 v221/v222 增量） |
+| [`ORDINARY_FIRST.md`](ORDINARY_FIRST.md) | 普通玩家优先路线、历版交付表（v212–v222）与后续路线 |
+| [`DEV_REQUIREMENTS.md`](DEV_REQUIREMENTS.md) | 产品/体验需求（顶部有 v222 增量与覆盖说明） |
+| [`WORKFLOW.md`](WORKFLOW.md) | 改东西的流程（截图→小步→对照 KEEP→证据→提交） |
+| [`REAL_BASE.md`](REAL_BASE.md) / [`TERRAIN_RULES.md`](TERRAIN_RULES.md) | 真实底图/DEM 与地形规则 |
+| [`CITY_RULES.md`](CITY_RULES.md) | 城市/用地/设施/地铁等规则总览（部分为早期口径，以 v222 代码/文档为准） |
+| `PLAYER_LAYER_V212/V213`、`ADVANCED_LAYER_V214/V215`、`ZONE_SEPARATION_V216`、`BUILDING_VARIETY_V217`、`METRO_SYSTEM_V218`、`BUILDING_FORMS_V219`、`SCALE_LAYERS_V220` | v212–v220 各版实施记录 |
+
+## 历史设计记录（会与现状冲突，仅作追溯）
+
+`GDD.md`、`ART_BIBLE.md`、`ART_DIRECTION_5KM.md`、`WORLD_SCALE.md`、`ROAD_SYSTEM.md`、`INTUITION_V210.md`、`STEP_ZONE_BUBBLE_V211.md` 等早期文档中仍可能写到 Unity/2.5D、旧 5km、无目标/无进度、旧整地 220m 等旧口径；这些已被后续版本覆盖（见 `KEEP.md` 顶部增量与 `CHANGELOG.md`）。欢迎在 Issue/PR 中帮我们继续清理。
+
+## 仓库外/公开仓不含
+
+- `evidence/`：v222 验收证据（可公开部分）；更早版本的验收数据与 10h 生命周期原始记录不在公开仓。
+- 本地验收台脚本/私有 fixture（01 演示档、Player 10 组等）；`accept/restart` 结果留档在 `evidence/v222/`。

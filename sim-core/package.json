@@ -1,0 +1,7 @@
+{
+  "name": "bcity-sim-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bcity D2 single-settlement sim-core (pure data, no DOM)"
+}

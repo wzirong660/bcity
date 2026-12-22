@@ -1,0 +1,8 @@
+{
+ "when": "2026-12-22",
+ "source": "scripts/perf-v222.mjs（真实 App；新档 slot2；4 条路围合）",
+ "blockDetect": {"firstMs": 1, "cachedMs": 0, "blocks": 1},
+ "hover": {"rafP50": 8.3, "rafP95": 9.3, "frames": 146},
+ "oldSaveCompat": {"mode": "grid", "rawZoneMode": null, "guide": "旧起步清单", "blocks": 0},
+ "note": "block 识别在 8 条路/两个街区场景下为 1ms 级；悬停含整块高亮+气泡预览+小区/标签；旧档无 zoneMode 自动回 grid"
+}

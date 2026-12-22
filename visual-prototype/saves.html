@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bcity · 选择存档</title>
+<link rel="stylesheet" href="flow.css">
+<style>
+/* saveux：存档卡片/编辑/备份/确认弹层（不动 flow.css；旧版仅用基础样式） */
+:root{--green:#1f4d36;--ink:#172018;--muted:#7a8478;--line:#ded7c6;--card:#fffdf7;--soft:#f6f2e7;--danger:#a85843}
+[hidden]{display:none!important}
+.slots{max-width:1020px}
+.slot{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:start;gap:14px 16px;padding:16px 18px;border-radius:15px}
+.slot .no{margin-top:2px}
+.slot .main{min-width:0}
+.slot .head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+.slot .main .city-name{display:inline;font-size:17px;line-height:1.25;margin:0;letter-spacing:-.02em;color:var(--ink)}
+.slot .main .badge{display:inline-flex;align-items:center;font-size:9px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid #dfe6d8;background:#f0f5ea;color:#3d6a4c;letter-spacing:.02em;white-space:nowrap}
+.slot .main .badge.muted{background:#f3eee2;border-color:#e4dcc8;color:#8a7f6a}
+.slot .main .badge.warn{background:#fbf1e2;border-color:#eed9b8;color:#9a6a2f}
+.slot .byline{font-size:10.5px;color:#6f7b70;line-height:1.6;margin-top:1px}
+.slot .note-line{font-size:10.5px;color:#8a8477;line-height:1.6;margin-top:1px;word-break:break-word}
+.slot .stats{display:flex;flex-wrap:wrap;align-items:center;gap:5px 0;margin-top:9px;font-size:10.5px;color:#33453a}
+.slot .stat{display:inline-flex;align-items:baseline;gap:4px;background:var(--soft);border:1px solid #ece5d4;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.slot .stat .k{font-style:normal;font-size:9px;color:#8a8477;letter-spacing:.04em}
+.slot .stat .v{font-weight:700;font-size:11px;color:#1f2c23}
+.slot .stat .sub{font-style:normal;font-size:9px;color:#8a8477}
+.slot .extra{font-size:9.5px;color:#8a8477;line-height:1.6;margin-top:6px}
+.slot .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:300px}
+.slot .actions .btn{white-space:nowrap;padding:7px 11px}
+.slot.empty{border-style:dashed;background:rgba(255,253,247,.55)}
+.slot.empty .main .city-name{color:#6f7b70;font-weight:700;font-size:15px}
+.slot.corrupt{border-color:#e6c9be;background:#fffaf7}
+.slot.corrupt .main .city-name{color:#9a4e3a}
+.btn.danger-solid{background:#a85843;border-color:#a85843;color:#fff}
+.btn.danger-solid:hover{background:#b9634d}
+.btn.save{background:#1f4d36;border-color:#1f4d36;color:#fff}
+.btn.save:hover{background:#2f6a49}
+.btn.mini{padding:4px 9px;font-size:9px}
+.edit-form{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1.5fr) auto;gap:8px 10px;align-items:end;border-top:1px dashed #e6dfcf;padding-top:12px;margin-top:2px}
+.edit-form label{display:flex;flex-direction:column;gap:4px;font-size:9px;color:#7a8478;letter-spacing:.04em}
+.edit-form input{width:100%;border:1px solid #d8dfd1;background:#fff;border-radius:8px;padding:8px 9px;font:inherit;font-size:11px;color:var(--ink);outline:none}
+.edit-form input:focus{border-color:#8aab92;box-shadow:0 0 0 2px rgba(47,127,74,.12)}
+.edit-form .edit-actions{display:flex;gap:6px;align-items:center}
+.edit-form .hint{grid-column:1/-1;font-size:9px;color:#8a8477;line-height:1.5}
+.backups{margin-top:22px;max-width:1020px;border:1px solid #e4ddcc;border-radius:12px;background:#fffdf7;padding:0 14px}
+.backups>summary{cursor:pointer;padding:11px 0;font-size:10px;letter-spacing:.06em;color:#5d6b60;list-style:none;display:flex;align-items:center;gap:8px;user-select:none}
+.backups>summary::-webkit-details-marker{display:none}
+.backups>summary::before{content:'▸';color:#2f7f4a;font-size:10px}
+.backups[open]>summary::before{content:'▾'}
+.backups .backup-list{padding:2px 0 10px;display:flex;flex-direction:column;gap:2px}
+.backup-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #eee7d7}
+.backup-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.backup-name{font-size:11px;color:#25332a}
+.backup-meta{font-size:9px;color:#8a8477}
+.backup-actions{display:flex;gap:5px;flex:0 0 auto}
+.modal-backdrop{position:fixed;inset:0;background:rgba(18,26,20,.46);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:1000;padding:20px}
+.modal{width:min(470px,100%);background:#fffdf7;border:1px solid #e4ddcc;border-radius:16px;padding:20px 20px 16px;box-shadow:0 24px 70px rgba(16,26,20,.28)}
+.modal h2{margin:0 0 8px;font-size:16px;letter-spacing:-.01em;color:var(--ink)}
+.modal .modal-body{font-size:11.5px;line-height:1.8;color:#5d6b60;word-break:break-word}
+.modal .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal .modal-actions .btn{padding:9px 15px;font-size:11px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,12px);background:#172018;color:#f6fbf4;font-size:11.5px;line-height:1.5;padding:10px 16px;border-radius:999px;box-shadow:0 12px 34px rgba(10,18,13,.3);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:1100;max-width:min(720px,86vw);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){
+  .slot{grid-template-columns:38px minmax(0,1fr)}
+  .slot .actions{grid-column:2;justify-content:flex-start;max-width:none}
+  .edit-form{grid-column:2;grid-template-columns:1fr 1fr}
+  .edit-form .edit-actions{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">BCITY</a>
+  <span id="mapLabel">SAVE SLOT</span>
+  <nav class="steps"><span>01 地图</span><span><b>02</b> 存档</span><span>03 城市</span></nav>
+  <a class="back" id="backMap" href="maps.html">← 地图</a>
+</header>
+<main class="wrap">
+  <div class="kicker">02 / SAVE SLOTS</div>
+  <h1 id="title">选择一个存档。</h1>
+  <p class="lead" id="lead">同一个起点可以有三份独立城市。新建会从自然地形开始；继续会回到上次的整地、道路和用地。</p>
+  <div class="slots" id="slots"></div>
+  <details class="backups" id="backups">
+    <summary id="backupSummary">本机自动备份（0）</summary>
+    <div class="backup-list" id="backupList"></div>
+  </details>
+  <p class="note" id="note">存档保存在本机（App 或浏览器）；删除、导入覆盖或示例城覆盖前会自动备份到本机（bcity-backup-*），可在上方「本机自动备份」恢复。城市名 / 作者 / 备注会随存档一起导出、导入。</p>
+</main>
+<footer class="footer"><span>BCITY · LOCAL SAVES</span><span>MAP → SAVE → CITY</span></footer>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">确认</h2>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modalCancel">取消</button>
+      <button type="button" class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ============================================================
+   Bcity · 存档槽（saveux）
+   - 摘要全部从存档 JSON 实际字段计算（不依赖 world.js 写摘要字段）
+   - 城市名/作者/备注：写入 save.name/author/note；同时写 bcity-meta-<preset>-<n>
+     旁路元数据，因为 world.js 再次保存时会重写整个 JSON 丢掉未知字段
+   - 删除/导入覆盖/恢复前自动备份到 localStorage（bcity-backup-*）+ 索引 bcity-backups
+   ============================================================ */
+const MAPS = {
+  jianghui:{city:'宜昌',name:'江汇 · 山城'},
+  rand1:{city:'重庆',name:'两江 · 山城'},
+  rand2:{city:'武汉',name:'江湾 · 丘陵'},
+  rand3:{city:'上海',name:'水网 · 平原'},
+  rand4:{city:'杭州',name:'湖城 · 丘陵'},
+  rand5:{city:'南京',name:'江岸 · 台地'}
+};
+const DEFAULT_NAMES = { jianghui:'江湾', rand1:'两江', rand2:'江湾', rand3:'水网', rand4:'湖城', rand5:'江岸' };
+const q = new URLSearchParams(location.search);
+const preset = MAPS[q.get('preset')] ? q.get('preset') : 'jianghui';
+const single = q.has('single');
+const hi = q.has('hi');
+const keep = [single?'single=1':'', hi?'hi=1':''].filter(Boolean);
+const m = MAPS[preset] || MAPS.jianghui;
+const DEFAULT_NAME = DEFAULT_NAMES[preset] || '江湾';
+const BACKUP_INDEX = 'bcity-backups';
+const BACKUP_PREFIX = 'bcity-backup-' + preset + '-';
+const MAX_BACKUPS = 10;
+
+if(keep.length) document.getElementById('backMap').href = 'maps.html?' + keep.join('&');
+document.getElementById('title').textContent = m.city + ' · 选择存档。';
+document.getElementById('mapLabel').textContent = m.city + ' / ' + m.name;
+document.getElementById('lead').textContent = '同一个起点可以有三份独立城市。新建会从自然地形开始；继续会回到上次的整地、道路和用地。可直接改城市名、作者和备注；删除或覆盖前会自动备份。';
+
+/* ---------- 基础工具 ---------- */
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined && text !== null) e.textContent = String(text); return e; }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function readRaw(key){ try { return localStorage.getItem(key); } catch(e) { return null; } }
+function parseJSON(raw){ try { return JSON.parse(raw); } catch(e) { return undefined; } }
+function num(v){ if(v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
+function cleanText(v, max){ return typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max || 120) : ''; }
+function isRich(data){ return !!(data && ((data.time && typeof data.time === 'object' && num(data.time.tick) !== null) || Array.isArray(data.buildings))); }
+function fmtInt(n){ return Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—'; }
+function fmtKm(v, d){ return Number.isFinite(v) ? v.toFixed(d === undefined ? 1 : d) : '—'; }
+function fmtDateTime(ts){ const n = num(ts); if(n === null || n <= 0) return '—'; const d = new Date(n > 0 && n < 1e11 ? n * 1000 : n); if(isNaN(d.getTime())) return '—'; return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function stampOf(ts){ const d = new Date(ts); return d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()); }
+function safeFileName(s){ const t = String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 40); return t || DEFAULT_NAME; }
+function fmtBytes(n){ n = Number(n) || 0; return n >= 1024*1024 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB'; }
+
+function NEW_KEY(n){ return 'bcity-world-' + preset + '-' + n; }
+function LEGACY_KEY(){ return 'rivercity-world-' + preset; }
+function META_KEY(n){ return 'bcity-meta-' + preset + '-' + n; }
+function slotKeys(n){ const keys = [NEW_KEY(n)]; if(n === 1) keys.push(LEGACY_KEY()); return keys; }
+
+/* ---------- 元数据（城市名/作者/备注） ---------- */
+function getMeta(n){ const v = parseJSON(readRaw(META_KEY(n))); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; }
+function syncMeta(n, meta, rich){
+  const next = { name: cleanText(meta && meta.name, 30), author: cleanText(meta && meta.author, 24), note: cleanText(meta && meta.note, 120) };
+  if(!next.name && !next.author && !next.note){ try { localStorage.removeItem(META_KEY(n)); } catch(e) {} return; }
+  const cur = getMeta(n);
+  if(cur && cur.name === next.name && cur.author === next.author && cur.note === next.note && !!cur.rich === !!rich) return;
+  try { localStorage.setItem(META_KEY(n), JSON.stringify({ name: next.name, author: next.author, note: next.note, rich: !!rich, at: Date.now() })); } catch(e) {}
+}
+
+/* ---------- 读取槽位 ---------- */
+function readSlot(n){
+  let sourceKey = null, raw = null;
+  for(const k of slotKeys(n)){ const v = readRaw(k); if(v !== null && v !== ''){ sourceKey = k; raw = v; break; } }
+  if(raw === null) return { n, empty: true, corrupt: false, keys: slotKeys(n) };
+  let data = null, error = null;
+  try { data = JSON.parse(raw); if(!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('不是存档对象'); }
+  catch(e){ data = null; error = String(e && e.message || e); }
+  if(error){
+    return { n, empty: false, corrupt: true, sourceKey, raw, data: null, error, meta: { name:'', author:'', note:'' }, name: '损坏的存档', nameIsDefault: false, rich: false };
+  }
+  const jsonMeta = { name: cleanText(data.name, 30), author: cleanText(data.author, 24), note: cleanText(data.note, 120) };
+  const rich = isRich(data);
+  const side = getMeta(n);
+  const hasJsonMeta = !!(jsonMeta.name || jsonMeta.author || jsonMeta.note);
+  let meta;
+  if(hasJsonMeta){ meta = jsonMeta; syncMeta(n, meta, rich); }
+  else if(side && !(side.rich && !rich)){ meta = { name: cleanText(side.name, 30), author: cleanText(side.author, 24), note: cleanText(side.note, 120) }; }
+  else { meta = { name:'', author:'', note:'' }; }
+  const name = meta.name || DEFAULT_NAME;
+  return { n, empty: false, corrupt: false, sourceKey, raw, data, error: null, keys: slotKeys(n), meta, name, nameIsDefault: !meta.name, rich };
+}
+function readAllSlots(){ return [1,2,3].map(readSlot); }
+
+/* ---------- 摘要：全部从存档实际字段计算（与 world.js 公式一致） ---------- */
+function buildSummary(data){
+  const s = { pop:null, jobs:null, capPop:null, capJobs:null, popIsSim:false, simFiscal:null, simTraffic:null, simDemand:null,
+              roadKm:null, bridgeKm:0, bridgeCount:null, hasBridgeInfo:false, prepKm:null, prepCount:null,
+              tick:null, timeText:'—', hasTime:false, buildings:null, hasBuildings:false, bldTypes:null,
+              amenities:null, metroLines:null, pois:null, savedAt:null, savedAtText:'—', schema:null };
+
+  // 人口 / 就业：land 的 population / jobs 求和（兼容数组与对象两种序列化）
+  let land = null;
+  if(Array.isArray(data.land)) land = data.land;
+  else if(data.land && typeof data.land === 'object') land = Object.entries(data.land);
+  if(land){
+    let pop = 0, jobs = 0, hp = false, hj = false;
+    for(const entry of land){
+      const v = Array.isArray(entry) ? entry[1] : entry;
+      if(!v || typeof v !== 'object') continue;
+      const p = num(v.population), j = num(v.jobs);
+      if(p !== null){ pop += p; hp = true; }
+      if(j !== null){ jobs += j; hj = true; }
+    }
+    s.pop = hp ? pop : null;
+    s.jobs = hj ? jobs : null;
+  }
+  // v197：若存档带 sim 快照摘要（save.sim.stats），人口/就业用 sim 实住/实岗，与 HUD 同口径；否则回退用地容量（标签标“容量”）
+  const simStats = data.sim && typeof data.sim === 'object' ? data.sim.stats : null;
+  if(simStats && typeof simStats === 'object'){
+    if(num(simStats.population) !== null){ s.pop = num(simStats.population); s.popIsSim = true; }
+    if(num(simStats.jobs) !== null) s.jobs = num(simStats.jobs);
+    s.capPop = num(simStats.capacityPop);
+    s.capJobs = num(simStats.capacityJobs);
+    if(simStats.fiscal && typeof simStats.fiscal === 'object') s.simFiscal = simStats.fiscal;
+    if(simStats.traffic && typeof simStats.traffic === 'object') s.simTraffic = simStats.traffic;
+    if(simStats.demand && typeof simStats.demand === 'object') s.simDemand = simStats.demand;
+  }
+
+  // 道路：按 pts 折线长度求和；桥（br[i] 为真的路段）含在总里程内并单独注明
+  if(Array.isArray(data.roads)){
+    let total = 0, bridge = 0, runs = 0;
+    for(const r of data.roads){
+      if(!r || !Array.isArray(r.pts)) continue;
+      const br = Array.isArray(r.br) ? r.br : null;
+      if(br) s.hasBridgeInfo = true;
+      let inBridge = false;
+      for(let i = 1; i < r.pts.length; i++){
+        const a = r.pts[i-1], b = r.pts[i];
+        if(!a || !b) continue;
+        const ax = num(a.x), ay = num(a.y), bx = num(b.x), by = num(b.y);
+        if(ax === null || ay === null || bx === null || by === null) continue;
+        const d = Math.hypot(bx - ax, by - ay); // 米
+        total += d;
+        const isBr = !!(br && br[i-1]);
+        if(isBr){ bridge += d; if(!inBridge) runs++; }
+        inBridge = isBr;
+      }
+    }
+    s.roadKm = total / 1000;
+    s.bridgeKm = bridge / 1000;
+    s.bridgeCount = s.hasBridgeInfo ? runs : null;
+  }
+
+  // 整地：圆 πr² / 矩形 w*h，与 world.js prepAreaKm2 一致
+  if(Array.isArray(data.prep)){
+    let area = 0;
+    for(const c of data.prep){
+      if(!c || typeof c !== 'object') continue;
+      if(c.cx !== undefined){ const w = num(c.w), h = num(c.h); if(w !== null && h !== null) area += w * h; }
+      else if(c.cell){ const w = num(c.w), h = num(c.h); if(w !== null && h !== null) area += w * h; }
+      else { const r = num(c.r); if(r !== null) area += Math.PI * r * r; }
+    }
+    s.prepKm = area / 1e6;
+    s.prepCount = data.prep.length;
+  }
+
+  // 时间：world.js timeYear=floor(tick/12)+1, timeMonth=(tick%12)+1；tick 79 → 第 7 年 · 8 月
+  let tick = null;
+  if(data.time && typeof data.time === 'object'){ const t = num(data.time.tick); if(t !== null) tick = Math.max(0, Math.floor(t)); }
+  s.tick = tick;
+  s.hasTime = tick !== null;
+  s.timeText = tick === null ? '—' : ('第 ' + (Math.floor(tick/12) + 1) + ' 年 · ' + ((tick % 12) + 1) + ' 月');
+
+  // 建筑：优先 buildings.length；缺失（旧档/示例 seed）→ —，不猜
+  if(Array.isArray(data.buildings)){
+    s.hasBuildings = true;
+    s.buildings = data.buildings.length;
+    const types = {};
+    for(const b of data.buildings){ if(b && typeof b === 'object' && typeof b.type === 'string') types[b.type] = (types[b.type] || 0) + 1; }
+    s.bldTypes = types;
+  }
+
+  // 附加：设施 / 地铁 / POI
+  if(Array.isArray(data.amenities)) s.amenities = data.amenities.length;
+  if(Array.isArray(data.metro)) s.metroLines = data.metro.filter(x => x && Array.isArray(x.pts) && x.pts.length > 1).length;
+  if(Array.isArray(data.pois)) s.pois = data.pois.length;
+
+  // 最近保存时间
+  const ts = num(data.savedAt);
+  if(ts !== null && ts > 0){ s.savedAt = ts > 0 && ts < 1e11 ? ts * 1000 : ts; s.savedAtText = fmtDateTime(s.savedAt); }
+
+  return s;
+}
+
+/* ---------- 备份（删除 / 导入覆盖 / 恢复前自动备份） ---------- */
+function readBackupIndex(){
+  const a = parseJSON(readRaw(BACKUP_INDEX));
+  return Array.isArray(a) ? a.filter(x => x && typeof x.key === 'string') : [];
+}
+function backupSlotData(slot, reason){
+  if(!slot || slot.empty || !slot.raw) return { ok:false };
+  let out = slot.raw, name = slot.corrupt ? '损坏存档' : slot.name, savedAt = null;
+  if(!slot.corrupt && slot.data && typeof slot.data === 'object'){
+    const merged = Object.assign({}, slot.data);
+    for(const k of ['name','author','note']){ if(!merged[k] && slot.meta && slot.meta[k]) merged[k] = slot.meta[k]; }
+    out = JSON.stringify(merged);
+    savedAt = num(slot.data.savedAt);
+  }
+  const ts = Date.now();
+  const stamp = stampOf(ts);
+  let key = BACKUP_PREFIX + slot.n + '-' + stamp;
+  let seq = 1;
+  while(readRaw(key) !== null){ key = BACKUP_PREFIX + slot.n + '-' + stamp + '-' + (++seq); }
+  let ok = false, idx = readBackupIndex();
+  try {
+    const trySet = () => { try { localStorage.setItem(key, out); return true; } catch(e) { return false; } };
+    ok = trySet();
+    while(!ok){
+      // 空间不足：从最旧的备份开始淘汰，再重试；仍失败则放弃（调用方会取消删除/覆盖）
+      const victim = idx.slice().reverse().find(x => x && x.key && x.key !== key && readRaw(x.key) !== null);
+      if(!victim) break;
+      try { localStorage.removeItem(victim.key); } catch(e) {}
+      idx = idx.filter(x => x && x.key !== victim.key);
+      ok = trySet();
+    }
+    if(ok){
+      const entry = { key, ts, slot: slot.n, name, savedAt, bytes: out.length, preset, reason };
+      idx = [entry].concat(idx.filter(x => x && x.key !== key)).slice(0, MAX_BACKUPS);
+      try { localStorage.setItem(BACKUP_INDEX, JSON.stringify(idx)); } catch(e) {}
+      // 清理超出保留数量且属于当前 presets 的旧备份数据
+      try {
+        const keepKeys = new Set(idx.map(x => x.key));
+        for(const k of Object.keys(localStorage)){
+          if(k.indexOf(BACKUP_PREFIX) === 0 && !keepKeys.has(k)) localStorage.removeItem(k);
+        }
+      } catch(e) {}
+    }
+  } catch(e) { ok = false; }
+  return { ok, key, name, bytes: out.length };
+}
+
+/* ---------- 轻提示 / 确认弹层 ---------- */
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+let modalResolve = null;
+function openModal(opt){
+  return new Promise(resolve => {
+    modalResolve = resolve;
+    document.getElementById('modalTitle').textContent = opt.title || '确认';
+    const body = document.getElementById('modalBody');
+    body.replaceChildren();
+    String(opt.body || '').split('\n').forEach((line, i) => { if(i) body.appendChild(document.createElement('br')); body.appendChild(document.createTextNode(line)); });
+    const okBtn = document.getElementById('modalOk');
+    const cancelBtn = document.getElementById('modalCancel');
+    okBtn.textContent = opt.okText || '确定';
+    okBtn.className = 'btn ' + (opt.danger ? 'danger-solid' : 'primary');
+    cancelBtn.textContent = opt.cancelText || '取消';
+    cancelBtn.hidden = !!opt.alert;
+    document.getElementById('modal').hidden = false;
+    setTimeout(() => { (opt.alert ? okBtn : cancelBtn).focus(); }, 30);
+  });
+}
+function closeModal(val){
+  if(!modalResolve) return;
+  const r = modalResolve;
+  modalResolve = null;
+  document.getElementById('modal').hidden = true;
+  r(val);
+}
+function confirmDialog(opt){ return openModal(opt); }
+function alertDialog(opt){ return openModal(Object.assign({ alert:true, okText:'知道了' }, opt)); }
+document.getElementById('modalOk').addEventListener('click', () => closeModal(true));
+document.getElementById('modalCancel').addEventListener('click', () => closeModal(false));
+document.getElementById('modal').addEventListener('click', e => { if(e.target === document.getElementById('modal')) closeModal(false); });
+document.addEventListener('keydown', e => {
+  const modal = document.getElementById('modal');
+  if(modal.hidden) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closeModal(false); }
+  else if(e.key === 'Enter' && document.activeElement && document.activeElement.id === 'modalOk'){ e.preventDefault(); closeModal(true); }
+});
+
+/* ---------- 渲染 ---------- */
+const slotsEl = document.getElementById('slots');
+const fileInput = document.getElementById('importFile');
+let importTarget = null;
+
+function badge(text, tone){ return el('span', 'badge' + (tone ? ' ' + tone : ''), text); }
+function btn(cls, text, fn){ const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+
+function chipsFor(s, sum){
+  const chips = [];
+  chips.push({ k:'时间', v: sum.timeText, sub: sum.tick !== null ? ('tick ' + sum.tick) : '旧档未记录' });
+  chips.push({ k:'建筑', v: sum.buildings !== null ? (sum.buildings + ' 栋') : '—', sub: sum.buildings === null ? '旧档未记录' : '' });
+  chips.push({ k: sum.popIsSim ? '人口' : '住宅容量', v: fmtInt(sum.pop) });
+  chips.push({ k: sum.popIsSim ? '就业' : '就业容量', v: fmtInt(sum.jobs) });
+  chips.push({ k:'道路', v: sum.roadKm === null ? '—' : (fmtKm(sum.roadKm, 1) + ' km'),
+               sub: sum.hasBridgeInfo ? (sum.bridgeCount > 0 ? ('含桥 ' + fmtKm(sum.bridgeKm, 2) + ' km') : '无桥') : '' });
+  chips.push({ k:'整地', v: sum.prepKm === null ? '—' : (fmtKm(sum.prepKm, 1) + ' km²') });
+  return chips;
+}
+function extrasFor(sum){
+  const extras = [];
+  if(sum.amenities !== null) extras.push('设施 ' + sum.amenities);
+  if(sum.metroLines !== null && sum.metroLines > 0) extras.push('地铁 ' + sum.metroLines + ' 条');
+  if(sum.pois !== null) extras.push('POI ' + sum.pois);
+  if(sum.popIsSim){
+    if(sum.capPop !== null || sum.capJobs !== null) extras.push('容量 ' + fmtInt(sum.capPop) + ' / ' + fmtInt(sum.capJobs));
+    if(sum.simFiscal && num(sum.simFiscal.balance) !== null) extras.push('财政 ' + (num(sum.simFiscal.balance) >= 0 ? '+' : '') + num(sum.simFiscal.balance));
+  }
+  if(sum.bridgeCount !== null && sum.bridgeCount > 0) extras.push('桥 ' + sum.bridgeCount + ' 座');
+  if(sum.bldTypes){
+    const order = [['res','住宅'],['com','商业'],['park','公园'],['school','学校'],['hospital','医院']];
+    const parts = order.filter(([k]) => sum.bldTypes[k]).map(([k, name]) => name + ' ' + sum.bldTypes[k]);
+    if(parts.length) extras.push('建筑构成 ' + parts.join(' / '));
+  }
+  if(sum.prepCount) extras.push('整地 ' + sum.prepCount + ' 块');
+  return extras;
+}
+
+function renderSlot(s){
+  const row = el('div', 'slot' + (s.empty ? ' empty' : '') + (s.corrupt ? ' corrupt' : ''));
+  row.dataset.slot = String(s.n);
+  row.appendChild(el('div', 'no', '0' + s.n));
+  const main = el('div', 'main');
+  row.appendChild(main);
+  const actions = el('div', 'actions');
+  row.appendChild(actions);
+
+  // —— 空槽 ——
+  if(s.empty){
+    const head = el('div', 'head');
+    head.appendChild(el('b', 'city-name', '新建城市'));
+    head.appendChild(badge('空存档位', 'muted'));
+    main.appendChild(head);
+    main.appendChild(el('div', 'byline', '从自然地形开始 · 无整地 / 道路 / 建筑'));
+    main.appendChild(el('div', 'note-line', '进入后会自动保存在存档 0' + s.n + '；导入已有存档也可以放在这里。'));
+    actions.appendChild(btn('btn primary', '新建', () => enterWorld(s.n)));
+    actions.appendChild(btn('btn', '导入', () => pickImport(s.n)));
+    return row;
+  }
+
+  // —— 损坏档 ——
+  if(s.corrupt){
+    const head = el('div', 'head');
+    head.appendChild(el('b', 'city-name', '损坏的存档'));
+    head.appendChild(badge('JSON 无法解析', 'warn'));
+    main.appendChild(head);
+    main.appendChild(el('div', 'byline', '存档 0' + s.n + ' 的数据无法读取；不会自动删除或覆盖。'));
+    main.appendChild(el('div', 'note-line', '可以先导出原始数据留存，或「备份并重建」；备份会保留在下方「本机自动备份」中。'));
+    actions.appendChild(btn('btn primary', '备份并重建', () => rebuildCorrupt(s)));
+    actions.appendChild(btn('btn', '导出原始', () => exportSlot(s)));
+    actions.appendChild(btn('btn', '导入', () => pickImport(s.n)));
+    actions.appendChild(btn('btn danger', '删除', () => deleteSlot(s)));
+    return row;
+  }
+
+  // —— 正常存档 ——
+  const sum = buildSummary(s.data);
+  const head = el('div', 'head');
+  head.appendChild(el('b', 'city-name', s.name));
+  head.appendChild(badge('存档 0' + s.n));
+  if(s.nameIsDefault) head.appendChild(badge('默认名', 'muted'));
+  if(!sum.hasTime || !sum.hasBuildings) head.appendChild(badge('旧档 · 摘要不全', 'warn'));
+  main.appendChild(head);
+
+  const byline = el('div', 'byline');
+  byline.textContent = '作者 ' + (s.meta.author || '—') + ' · 最近保存 ' + sum.savedAtText + ' · 存档位 0' + s.n;
+  main.appendChild(byline);
+
+  const note = el('div', 'note-line');
+  note.textContent = '备注：' + (s.meta.note || '—');
+  main.appendChild(note);
+
+  const stats = el('div', 'stats');
+  const chips = chipsFor(s, sum);
+  chips.forEach((c, i) => {
+    if(i) stats.appendChild(document.createTextNode('  ·  '));
+    const sp = el('span', 'stat');
+    sp.appendChild(el('i', 'k', c.k));
+    sp.appendChild(document.createTextNode(' '));
+    sp.appendChild(el('strong', 'v', c.v));
+    if(c.sub){ sp.appendChild(document.createTextNode(' · ')); sp.appendChild(el('em', 'sub', c.sub)); }
+    stats.appendChild(sp);
+  });
+  main.appendChild(stats);
+
+  const extras = extrasFor(sum);
+  if(extras.length) main.appendChild(el('div', 'extra', extras.join(' · ')));
+
+  actions.appendChild(btn('btn primary', '进入城市', () => enterWorld(s.n)));
+  actions.appendChild(btn('btn', '编辑信息', () => openEditor(row, s, main, actions)));
+  actions.appendChild(btn('btn', '导出', () => exportSlot(s)));
+  actions.appendChild(btn('btn', '导入', () => pickImport(s.n)));
+  actions.appendChild(btn('btn danger', '删除', () => deleteSlot(s)));
+  return row;
+}
+
+function renderBackups(){
+  const list = document.getElementById('backupList');
+  const summary = document.getElementById('backupSummary');
+  const idx = readBackupIndex().filter(x => {
+    const p = x.preset || (String(x.key).indexOf(BACKUP_PREFIX) === 0 ? preset : null);
+    if(p !== preset) return false;
+    return readRaw(x.key) !== null;
+  });
+  summary.textContent = '本机自动备份（' + idx.length + '）';
+  list.replaceChildren();
+  if(!idx.length){
+    list.appendChild(el('p', 'note', '删除、导入覆盖、恢复或示例城覆盖前会自动备份到这里；当前还没有备份。'));
+    return;
+  }
+  for(const e of idx.slice(0, MAX_BACKUPS)){
+    const row = el('div', 'backup-row');
+    const info = el('div', 'backup-info');
+    info.appendChild(el('b', 'backup-name', (e.name || '未命名') + ' · 存档 0' + (e.slot || '?')));
+    info.appendChild(el('span', 'backup-meta', fmtDateTime(e.ts) + ' · ' + (e.reason || '自动备份') + ' · ' + fmtBytes(e.bytes)));
+    row.appendChild(info);
+    const acts = el('div', 'backup-actions');
+    acts.appendChild(btn('btn mini', '恢复', () => restoreBackup(e)));
+    acts.appendChild(btn('btn mini', '导出', () => exportBackup(e)));
+    row.appendChild(acts);
+    list.appendChild(row);
+  }
+}
+
+function render(){
+  slotsEl.replaceChildren();
+  for(const s of readAllSlots()) slotsEl.appendChild(renderSlot(s));
+  renderBackups();
+}
+
+/* ---------- 编辑城市名 / 作者 / 备注 ---------- */
+function openEditor(row, s, main, actions){
+  const existing = row.querySelector('.edit-form');
+  if(existing){ existing.hidden = false; existing.querySelector('input[name="cityName"]').focus(); return; }
+  const form = el('form', 'edit-form');
+  function field(labelText, name, value, placeholder, maxlen){
+    const lab = el('label');
+    lab.appendChild(document.createTextNode(labelText));
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.name = name; inp.value = value || ''; inp.placeholder = placeholder || ''; inp.maxLength = maxlen || 80; inp.autocomplete = 'off';
+    lab.appendChild(inp);
+    form.appendChild(lab);
+    return inp;
+  }
+  field('城市名', 'cityName', s.meta.name, '默认：' + DEFAULT_NAME, 30);
+  field('作者', 'author', s.meta.author, '未填写', 24);
+  field('备注', 'note', s.meta.note, '一句话记住这座城（最多 120 字）', 120);
+  const act = el('div', 'edit-actions');
+  const saveB = el('button', 'btn save', '保存');
+  saveB.type = 'submit';
+  const cancelB = el('button', 'btn', '取消');
+  cancelB.type = 'button';
+  cancelB.addEventListener('click', () => {
+    form.querySelector('input[name="cityName"]').value = s.meta.name || '';
+    form.querySelector('input[name="author"]').value = s.meta.author || '';
+    form.querySelector('input[name="note"]').value = s.meta.note || '';
+    form.hidden = true;
+  });
+  act.appendChild(saveB); act.appendChild(cancelB);
+  form.appendChild(act);
+  form.appendChild(el('div', 'hint', '城市名留空 = 使用默认名「' + DEFAULT_NAME + '」；备注可为空。保存后写入存档的 name / author / note，并同步本机元数据（进入城市再保存也不会丢）。'));
+  form.addEventListener('submit', e => { e.preventDefault(); saveEdit(s, form); });
+  row.appendChild(form);
+  form.querySelector('input[name="cityName"]').focus();
+}
+
+function saveEdit(s, form){
+  const name = cleanText(form.querySelector('input[name="cityName"]').value, 30);
+  const author = cleanText(form.querySelector('input[name="author"]').value, 24);
+  const note = cleanText(form.querySelector('input[name="note"]').value, 120);
+  const raw = readRaw(s.sourceKey) || readRaw(NEW_KEY(s.n));
+  if(raw === null){ toast('存档已不存在，可能已被删除'); render(); return; }
+  let data;
+  try { data = JSON.parse(raw); } catch(e) { toast('存档已损坏，无法写入城市信息'); return; }
+  if(!data || typeof data !== 'object' || Array.isArray(data)){ toast('存档格式异常，无法写入城市信息'); return; }
+  for(const [k, v] of [['name', name], ['author', author], ['note', note]]){ if(v) data[k] = v; else delete data[k]; }
+  try { localStorage.setItem(s.sourceKey, JSON.stringify(data)); }
+  catch(e){ toast('保存失败：本地存储空间不足'); return; }
+  const rich = isRich(data);
+  if(name || author || note) syncMeta(s.n, { name, author, note }, rich);
+  else { try { localStorage.removeItem(META_KEY(s.n)); } catch(e) {} }
+  render();
+  toast('已保存城市信息：' + (name || DEFAULT_NAME) + (author ? ' · 作者 ' + author : '') + (note ? ' · 备注已记录' : ''));
+}
+
+/* ---------- 进入 / 导出 / 导入 / 删除 / 恢复 ---------- */
+function enterWorld(n){
+  location.href = 'world.html?preset=' + encodeURIComponent(preset) + '&slot=' + n + (keep.length ? '&' + keep.join('&') : '');
+}
+
+function downloadText(filename, text){
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch(e) {} }, 5000);
+}
+
+function exportSlot(s){
+  if(!s || s.empty) return;
+  let out = s.raw;
+  if(!s.corrupt && s.data && typeof s.data === 'object'){
+    const merged = Object.assign({}, s.data);
+    for(const k of ['name','author','note']){ if(!merged[k] && s.meta && s.meta[k]) merged[k] = s.meta[k]; }
+    out = JSON.stringify(merged);
+  }
+  const base = s.corrupt ? 'corrupt' : safeFileName(s.name);
+  const fname = 'bcity-save-' + String(s.n).padStart(2, '0') + '-' + base + '.json';
+  try {
+    downloadText(fname, out);
+    toast('已导出存档 0' + s.n + (s.corrupt ? '（原始数据）' : '「' + s.name + '」') + ' → ' + fname);
+  } catch(e){ toast('导出失败：' + String(e && e.message || e)); }
+}
+function exportBackup(e){
+  const raw = readRaw(e.key);
+  if(raw === null){ toast('该备份已不存在'); render(); return; }
+  const fname = 'bcity-backup-' + preset + '-' + (e.slot || '?') + '-' + stampOf(e.ts || Date.now()) + '.json';
+  try { downloadText(fname, raw); toast('已导出备份 → ' + fname); } catch(err){ toast('导出失败：' + String(err && err.message || err)); }
+}
+
+function pickImport(n){
+  importTarget = n;
+  fileInput.value = '';
+  fileInput.click();
+}
+fileInput.addEventListener('change', async () => {
+  const f = fileInput.files && fileInput.files[0];
+  if(!f) return;
+  let raw = '';
+  try { raw = await f.text(); } catch(e){ toast('读取文件失败'); return; }
+  fileInput.value = '';
+  await importFromRaw(importTarget, raw, f.name);
+});
+
+async function importFromRaw(n, raw, filename){
+  raw = String(raw || '').replace(/^\uFEFF/, '');
+  let data = null, err = null;
+  try {
+    data = JSON.parse(raw);
+    if(!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('不是存档对象');
+  } catch(e){ err = String(e && e.message || e); data = null; }
+  if(err || !data){
+    await alertDialog({ title:'导入失败', body:(filename || '所选文件') + ' 不是有效的 Bcity 存档：' + (err || '内容为空') + '。\n不会改动任何存档位。' });
+    return;
+  }
+  const known = ['land','roads','prep','time','buildings','pois','amenities','metro'];
+  if(!known.some(k => k in data)){
+    await alertDialog({ title:'导入失败', body:(filename || '所选文件') + ' 缺少城市数据（land / roads / prep / time / buildings）。\n不会改动任何存档位。' });
+    return;
+  }
+  const cur = readSlot(n);
+  if(!cur.empty){
+    const curName = cur.corrupt ? '损坏的存档' : '「' + cur.name + '」';
+    const ok = await confirmDialog({
+      title: '导入到存档 0' + n,
+      body: '导入 ' + (filename || '所选文件') + ' 将覆盖存档 0' + n + ' 的' + curName + '。\n覆盖前会自动把当前存档备份到本机（bcity-backup-…），可稍后在「本机自动备份」恢复。继续？',
+      okText: '备份并导入', danger: true
+    });
+    if(!ok) return;
+    const b = backupSlotData(cur, '导入前自动备份');
+    if(!b.ok){ toast('自动备份失败，已取消导入'); return; }
+  }
+  try { localStorage.setItem(NEW_KEY(n), raw); }
+  catch(e){ toast('导入失败：本地存储空间不足'); return; }
+  if(n === 1){ for(const k of slotKeys(1)){ if(k !== NEW_KEY(1)){ try { localStorage.removeItem(k); } catch(e) {} } } }
+  const meta = { name: cleanText(data.name, 30), author: cleanText(data.author, 24), note: cleanText(data.note, 120) };
+  if(meta.name || meta.author || meta.note) syncMeta(n, meta, isRich(data));
+  else { try { localStorage.removeItem(META_KEY(n)); } catch(e) {} }
+  render();
+  toast('已导入存档 0' + n + (meta.name ? '「' + meta.name + '」' : '（未命名，使用默认名）') + ' ← ' + (filename || '文件'));
+}
+
+async function deleteSlot(s){
+  if(!s || s.empty) return;
+  const label = s.corrupt ? ('损坏的存档 0' + s.n) : ('存档 0' + s.n + '「' + s.name + '」');
+  const ok = await confirmDialog({
+    title: '删除存档 0' + s.n,
+    body: '确定删除' + label + '？\n删除前会自动备份到本机（bcity-backup-' + preset + '-' + s.n + '-…），之后可在「本机自动备份」恢复或导出。',
+    okText: '备份并删除', danger: true
+  });
+  if(!ok) return;
+  const b = backupSlotData(s, '删除前自动备份');
+  if(!b.ok){ toast('自动备份失败，已取消删除（没有改动存档）'); return; }
+  for(const k of slotKeys(s.n)){ try { localStorage.removeItem(k); } catch(e) {} }
+  try { localStorage.removeItem(META_KEY(s.n)); } catch(e) {}
+  render();
+  toast('已删除' + label + '；旧档已备份（' + b.key + '）');
+}
+
+async function rebuildCorrupt(s){
+  const ok = await confirmDialog({
+    title: '重建存档 0' + s.n,
+    body: '存档 0' + s.n + ' 的数据无法解析，无法进入。\n将先把原始数据备份到本机（bcity-backup-' + preset + '-' + s.n + '-…），然后从自然地形新建城市。原始数据仍保留在「本机自动备份」中，可导出或恢复。继续？',
+    okText: '备份并重建', danger: true
+  });
+  if(!ok) return;
+  const b = backupSlotData(s, '损坏档重建前备份');
+  if(!b.ok){ toast('自动备份失败，已取消重建'); return; }
+  for(const k of slotKeys(s.n)){ try { localStorage.removeItem(k); } catch(e) {} }
+  try { localStorage.removeItem(META_KEY(s.n)); } catch(e) {}
+  toast('已备份损坏档（' + b.key + '），正在新建城市…');
+  setTimeout(() => enterWorld(s.n), 450);
+}
+
+async function restoreBackup(e){
+  const raw = readRaw(e.key);
+  if(raw === null){ toast('该备份已不存在'); render(); return; }
+  const n = Math.min(3, Math.max(1, Number(e.slot) || 1));
+  const cur = readSlot(n);
+  const ok = await confirmDialog({
+    title: '恢复备份到存档 0' + n,
+    body: '将把 ' + fmtDateTime(e.ts) + ' 的备份「' + (e.name || '未命名') + '」恢复到存档 0' + n + '。' + (cur.empty ? '' : '\n当前存档「' + cur.name + '」会先自动备份到本机。') + '\n继续？',
+    okText: '恢复备份', danger: false
+  });
+  if(!ok) return;
+  if(!cur.empty){
+    const b = backupSlotData(cur, '恢复备份前自动备份');
+    if(!b.ok){ toast('自动备份当前存档失败，已取消恢复'); return; }
+  }
+  try { localStorage.setItem(NEW_KEY(n), raw); }
+  catch(err){ toast('恢复失败：本地存储空间不足'); return; }
+  if(n === 1){ for(const k of slotKeys(1)){ if(k !== NEW_KEY(1)){ try { localStorage.removeItem(k); } catch(err) {} } } }
+  let data = null;
+  try { data = JSON.parse(raw); } catch(err){ data = null; }
+  try { localStorage.removeItem(META_KEY(n)); } catch(err) {}
+  if(data && typeof data === 'object' && !Array.isArray(data)){
+    const meta = { name: cleanText(data.name, 30), author: cleanText(data.author, 24), note: cleanText(data.note, 120) };
+    if(meta.name || meta.author || meta.note) syncMeta(n, meta, isRich(data));
+  }
+  render();
+  toast('已恢复备份到存档 0' + n + (e.name ? '「' + e.name + '」' : ''));
+}
+
+/* ---------- 启动 ---------- */
+render();
+</script>
+</body>
+</html>

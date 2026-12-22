@@ -1,0 +1,38 @@
+import { chromium } from 'playwright';import { readFileSync, writeFileSync } from 'node:fs';const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BASE01=JSON.parse(readFileSync('00_总揽/验收/整地道路地形修复-v221/restart/restart-v221-baseline.json','utf8')).state.raw;
+const b=await chromium.connectOverCDP('http://127.0.0.1:9222');const p=b.contexts()[0].pages().slice(-1)[0];const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+const clean=async()=>p.evaluate(({raw})=>{for(const k of Object.keys(localStorage)){if(/^bcity-(world|meta|backup)-jianghui-[23](-|$)/.test(k)||k==='bcity-guide-min'||k.startsWith('bcity-starter-celebrated')||k==='bcity-tutorial-done'||k==='bcity-report'||k==='bcity-adv-tools'||k==='bcity-metro-cover')localStorage.removeItem(k);}localStorage.setItem('bcity-world-jianghui-1',raw);},{raw:BASE01});
+const load=async(slot,extra='')=>{await p.goto('http://127.0.0.1:47801/visual-prototype/index.html?single=1',{waitUntil:'domcontentloaded'});await clean();await p.goto(`http://127.0.0.1:47801/visual-prototype/world.html?preset=jianghui&slot=${slot}&single=1&hi=1&notutorial=1${extra}`,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__bcityBoot&&window.__bcityBoot.completed&&window.__bcityWorldView,null,{timeout:40000}).catch(()=>{});await sleep(1500);};
+const cam=async()=>{const c=await p.evaluate(()=>window.__bcityWorldView.camera());return(x,y)=>({x:(x-c.x)*c.scale+c.W/2,y:(y-c.y)*c.scale+c.H/2});};
+const dragW=async(sp,a,b2,wait=800)=>{const A=sp(a[0],a[1]),B=sp(b2[0],b2[1]);await p.mouse.move(A.x,A.y);await sleep(60);await p.mouse.down();await sleep(50);for(let k=1;k<=7;k++){await p.mouse.move(A.x+(B.x-A.x)*k/7,A.y+(B.y-A.y)*k/7);await sleep(20);}await sleep(60);await p.mouse.up();await sleep(wait);};
+const pollBuild=async(ms=7000)=>{const t0=Date.now();let first=null,ten=null;while(Date.now()-t0<ms){const n=await p.evaluate(()=>{try{return window.__bcityBuildings.all().length;}catch(e){return 0;}});const el=Date.now()-t0;if(n>0&&first==null)first=el;if(n>=10&&ten==null){ten=el;break;}await sleep(100);}return{firstMs:first,tenMs:ten,count:await p.evaluate(()=>window.__bcityBuildings.all().length)};};
+const out={errs};
+// ============ OLD CONTROL ============
+await load(3,'&block=0');
+await p.evaluate(()=>window.__bcityRoadDebug.view(2910,2910,.5));await sleep(800);
+let sp=await cam();
+const t0=Date.now();
+await p.locator('[data-tool="road"]').click();await sleep(250);await dragW(sp,[2540,2460],[3260,2460],700);
+await p.locator('[data-tool="zone"]').click();await sleep(250);await p.locator('#zoneBar [data-zone="res"]').click();await sleep(200);
+await p.locator('#zoneRect').click();await sleep(200);await dragW(sp,[2560,2500],[3240,2600],900);
+await p.screenshot({path:'/tmp/v222/old-01-zoned.png'});
+await p.locator('#timePlay').click();
+const oldPoll=await pollBuild(7000);await sleep(1200);await p.screenshot({path:'/tmp/v222/old-02-grown.png'});
+const oldState=await p.evaluate(()=>{const raw=JSON.parse(localStorage.getItem('bcity-world-jianghui-3')||'{}');const land=raw.land||[];const z=land.filter(([k,v])=>v.zoneId);return{mode:window.__bcityWorldView.zoneMode(),tick:window.__bcityTime.tick,playing:window.__bcityTime.playing,speed:window.__bcityTime.speed,zoned:z.length,prep:raw.prep?.length,bld:window.__bcityBuildings.all().length,pop:document.getElementById('sPop')?.textContent,zones:window.__bcityWorldView.blocks().length,guide:document.getElementById('guideCard')?.innerText?.slice(0,140),tier:document.getElementById('tierName')?.textContent};});
+out.old={actions:5,poll:oldPoll,state:oldState,elapsedMs:Date.now()-t0};
+// ============ NEW BLOCK FLOW ============
+await load(2,'');
+await p.evaluate(()=>window.__bcityRoadDebug.view(2910,2910,.5));await sleep(800);
+sp=await cam();
+const t1=Date.now();
+await p.locator('[data-tool="road"]').click();await sleep(250);
+for(const [a,b2] of [[[2540,2460],[3260,2460]],[[3340,2500],[3340,3300]],[[3300,3340],[2500,3340]],[[2460,3300],[2460,2500]]])await dragW(sp,a,b2,750);
+await p.locator('[data-tool="zone"]').click();await sleep(300);
+const q=sp(2910,2910);await p.mouse.move(q.x,q.y);await sleep(450);await p.mouse.click(q.x,q.y);await sleep(550);
+await p.screenshot({path:'/tmp/v222/new-01-bubble.png'});
+await p.locator('#blockBubble [data-btype="res"]').click();
+const newPoll=await pollBuild(7000);await sleep(800);await p.screenshot({path:'/tmp/v222/new-02-grown.png'});
+const newState=await p.evaluate(()=>{const raw=JSON.parse(localStorage.getItem('bcity-world-jianghui-2')||'{}');const land=raw.land||[];const z=land.filter(([k,v])=>v.zoneId);return{mode:window.__bcityWorldView.zoneMode(),tick:window.__bcityTime.tick,playing:window.__bcityTime.playing,speed:window.__bcityTime.speed,zoned:z.length,prep:raw.prep?.length,bld:window.__bcityBuildings.all().length,pop:document.getElementById('sPop')?.textContent,blocks:window.__bcityBlocks.blocks().map(b=>({cells:b.cells.length,label:b.label,comms:b.comms})),comm:window.__bcityCommunities?.list?.()?.map(c=>({name:c.name,cells:c.cells.length})),guide:document.getElementById('guideCard')?.innerText?.slice(0,220),tier:document.getElementById('tierName')?.textContent,checks:window.__bcityBuildings.checks().ok};});
+out.new={actions:6,poll:newPoll,state:newState,elapsedMs:Date.now()-t1};
+out.errs=errs;writeFileSync('/tmp/v222/eval-proto.json',JSON.stringify(out,null,1));
+console.log(JSON.stringify(out,null,1).slice(0,3200));await b.close();

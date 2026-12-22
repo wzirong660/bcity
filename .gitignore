@@ -1,0 +1,29 @@
+.DS_Store
+node_modules/
+tools/cache/
+tools/pw-browsers/
+tools/out/
+*.zip
+*.log
+
+
+# Build outputs
+dist/
+
+
+# 未跟踪实验原型（审查 #8）
+visual-prototype/proto/
+
+# 公开仓：桌面构建产物 / 离线 DEM / 参考底图 / 含参考描边的 v221 海报 / 本地工作区
+poster/
+desktop/web/
+desktop/dem/
+desktop/dist/
+desktop/node_modules/
+desktop/icon.icns
+visual-prototype/assets/target-yichang-5km.png
+visual-prototype/assets/concept-target.png
+docs/target-yichang-5km.png
+.env
+.env.*
+!.env.example

@@ -1,0 +1,434 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#f7f0dc;font-family:"PingFang SC","Hiragino Sans GB",system-ui,sans-serif;color:#172018}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;z-index:0}
+#preview{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+.top{position:fixed;left:14px;right:14px;top:12px;display:flex;align-items:center;gap:14px;z-index:5}
+.brand{display:flex;flex-direction:column;gap:2px;line-height:1.1;letter-spacing:.16em}
+.brand-name{font-size:12px;font-weight:700}
+.brand-sub{font-size:9px;font-weight:500;letter-spacing:.06em;color:#6e6a5e}
+.stats{display:flex;gap:12px;margin-left:auto}
+.stats div{display:flex;flex-direction:column;min-width:46px}
+.stats span{font-size:8px;color:#6d7a70;letter-spacing:.08em}
+.stats b{font-size:11px;font-variant-numeric:tabular-nums}
+.top select,.top button{pointer-events:auto;border:1px solid #d8dfd1;background:rgba(255,253,247,.94);border-radius:9px;padding:6px 9px;font:inherit;font-size:10px;color:#172018;cursor:pointer}
+.report{position:fixed;right:14px;top:74px;bottom:84px;width:320px;overflow:auto;background:rgba(251,249,242,.985);border:1px solid #d8dfd1;border-radius:15px;padding:14px;z-index:5;box-shadow:0 16px 44px rgba(25,45,30,.15)}
+.kicker{font-size:8px;letter-spacing:.16em;color:#2f7f4a;font-weight:700}
+h2{font-size:20px;margin:7px 0 6px;letter-spacing:-.03em}
+.muted{font-size:10px;line-height:1.65;color:#6d7a70;margin:0 0 10px}
+.rows{display:grid;gap:6px;border-top:1px solid #e1dac9;border-bottom:1px solid #e1dac9;padding:9px 0}
+.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:9.8px;color:#6d7a70;line-height:1.5;flex-wrap:nowrap}
+.rows span{white-space:nowrap;flex:0 0 auto}
+.rows b{color:#172018;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-weight:600;flex:0 1 auto;min-width:0}
+.overview{margin-top:10px;border-top:1px solid #e1dac9;padding-top:9px}
+.ov-head{font-size:8px;letter-spacing:.16em;color:#6d7a70;font-weight:700;margin-bottom:7px}
+.overview .rows{border:0;padding:0}
+.tier{margin-top:11px;border:1px solid #e1dac9;border-radius:11px;padding:9px;background:#fffdf7}
+.tier-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:9.5px;color:#6d7a70}
+.tier-head b{font-size:11px;color:#172018;letter-spacing:.02em}
+.tier-desc{font-size:9.5px;line-height:1.55;color:#6d7a70;margin:5px 0 0}
+.dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:3px;align-items:center;background:rgba(251,249,242,.985);border:1px solid #d8dfd1;border-radius:14px;padding:5px;box-shadow:0 14px 40px rgba(25,45,30,.18);z-index:5}
+.tool,.use{border:0;background:transparent;border-radius:8px;padding:7px 11px;font:inherit;font-size:10px;color:#6d7a70;cursor:pointer;white-space:nowrap}
+.tool.on,.use.on{background:#172018;color:#fff}
+.act{border:0;background:transparent;border-radius:8px;padding:7px 10px;font:inherit;font-size:10px;color:#6d7a70;cursor:pointer;white-space:nowrap}
+.act:hover:not(:disabled){color:#172018;background:rgba(23,32,24,.06)}
+.act:disabled{color:#b6bfb3;cursor:default}
+.act.on{background:#172018;color:#fff;border-radius:8px}
+.act.on:hover:not(:disabled){background:#172018;color:#fff}
+.sep{width:1px;height:22px;background:#e1dac9;margin:0 4px}
+.tip{position:fixed;left:16px;bottom:18px;font-size:9px;color:#7a8478;z-index:4}
+@media(max-width:900px){.report{display:none}.stats{gap:7px}}
+.toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#172018;color:#fff;border-radius:999px;padding:8px 14px;font-size:10px;opacity:0;pointer-events:none;transition:.2s;z-index:9}
+.toast.on{opacity:1}
+/* v206：工具子栏（整地/道路/画区）出现时，toast 上移，避免盖住按钮 */
+body:has(.roadbar.on) .toast{bottom:112px}
+.report-toggle{position:absolute;right:9px;top:9px;z-index:2;border:1px solid #d8dfd1;background:#fffdf7;border-radius:8px;width:25px;height:25px;font:inherit;font-size:16px;line-height:1;color:#6d7a70;cursor:pointer}
+.report-toggle:hover{color:#172018}
+.report.collapsed{width:82px;height:42px;padding:0;bottom:auto;overflow:hidden}
+.report.collapsed>:not(.report-toggle){display:none}
+.report.collapsed .report-toggle{position:static;width:100%;height:100%;border:0;border-radius:15px;font-size:10px;font-weight:600;letter-spacing:.04em;background:transparent;color:#3d5a47}
+@media(max-width:900px){.report-toggle{display:none}}
+.loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;display:none;align-items:center;gap:10px;pointer-events:none;background:rgba(251,249,242,.96);border:1px solid #d8dfd1;border-radius:999px;padding:10px 16px;font-size:11px;color:#4c5a50;box-shadow:0 14px 40px rgba(25,45,30,.14)}
+.loading.on{display:flex}
+.loading i{width:12px;height:12px;border:1.5px solid #d8dfd1;border-top-color:#2f7f4a;border-radius:50%;animation:spin .8s linear infinite}
+.boot{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#f7f0dc;pointer-events:none;opacity:1;transition:opacity .3s ease}
+.boot.done{opacity:0}
+.boot.hidden{display:none}
+.boot-card{width:340px;max-width:calc(100vw - 40px);background:rgba(251,249,242,.97);border:1px solid #d8dfd1;border-radius:18px;padding:22px 22px 18px;box-shadow:0 24px 70px rgba(25,45,30,.16);pointer-events:none}
+.boot-brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.boot-brand b{font-size:13px;letter-spacing:.18em}
+.boot-brand span{font-size:9px;color:#6d7a70;letter-spacing:.08em}
+.boot-title{font-size:20px;letter-spacing:-.03em;margin:17px 0 13px}
+.boot-steps{display:grid;gap:7px;border-top:1px solid #e1dac9;border-bottom:1px solid #e1dac9;padding:12px 0}
+.boot-steps>div{display:flex;align-items:center;gap:9px;font-size:10px;color:#6d7a70}
+.boot-steps>div>i{width:7px;height:7px;border-radius:50%;background:#d8dfd1;flex:0 0 auto}
+.boot-steps>div>span{flex:1}
+.boot-steps>div>em{font-style:normal;font-size:9px;color:#a5ada2;min-width:42px;text-align:right}
+.boot-steps>div.active{color:#172018}
+.boot-steps>div.active>i{background:#d6a84b;box-shadow:0 0 0 3px rgba(214,168,75,.15)}
+.boot-steps>div.done>i{background:#2f7f4a}
+.boot-steps>div.done>em{color:#2f7f4a}
+.boot-steps>div.fail>i{background:#c94d3e}
+.boot-steps>div.fail>em{color:#c94d3e}
+.boot-track{height:3px;border-radius:999px;background:#e1dac9;overflow:hidden;margin:14px 0 9px}
+.boot-track>i{display:block;height:100%;width:0;background:#2f7f4a;transition:width .2s ease}
+.boot-msg{font-size:9.5px;line-height:1.5;color:#6d7a70;min-height:15px}
+.boot-actions{display:flex;gap:7px;margin-top:10px;pointer-events:auto}
+.boot-actions[hidden]{display:none}
+.boot-actions button,.boot-retry-chip{border:1px solid #d8dfd1;background:#fffdf7;border-radius:8px;padding:6px 10px;font:inherit;font-size:9.5px;color:#172018;cursor:pointer;pointer-events:auto}
+.boot-actions button:first-child{background:#172018;color:#fff;border-color:#172018}
+.boot-retry-chip{position:fixed;left:14px;bottom:18px;z-index:45;box-shadow:0 8px 24px rgba(25,45,30,.14)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.zoomctl{position:fixed;right:18px;bottom:80px;z-index:6;display:flex;flex-direction:column;gap:4px;transition:right .18s ease}
+body.report-open .zoomctl{right:348px}
+.zoomctl button{width:30px;height:30px;border:1px solid #d8dfd1;background:rgba(251,249,242,.95);border-radius:9px;color:#172018;font:inherit;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(25,45,30,.10)}
+.zoomctl button:hover{background:#fff}
+/* v210：缩放按钮中文化（全图/城市/回城），普通玩家不用猜图标 */
+.zoomctl button.wide{width:auto;min-width:38px;padding:0 7px;font-size:10px;font-weight:600;letter-spacing:.5px}
+#prepBar .prep-lab{padding:0 3px 0 5px;color:#8a958a}
+@media(max-width:900px){.zoomctl{right:10px;bottom:78px}}
+.slot-tag{font-size:9px;letter-spacing:.12em;color:#657267;border:1px solid #d8dfd1;border-radius:999px;padding:4px 8px;background:rgba(251,249,242,.75)}
+.scalebar{position:fixed;right:18px;bottom:18px;z-index:4;display:flex;align-items:center;gap:6px;font-size:9px;color:#4c5a50}
+.scalebar i{display:block;height:6px;width:100px;border-left:1.5px solid #4c5a50;border-right:1.5px solid #4c5a50;border-bottom:1.5px solid #4c5a50}
+/* v207：当前视野标签（街区/城市/总览/200km 世界） */
+.viewscope{position:fixed;right:18px;bottom:44px;z-index:4;font-size:9px;line-height:1;color:#4c5a50;background:rgba(251,249,242,.92);border:1px solid #d8dfd1;border-radius:999px;padding:5px 9px;pointer-events:none;white-space:nowrap}
+body.clean .viewscope{display:none}
+.dbg{position:fixed;left:16px;bottom:60px;z-index:4;display:none;font:10px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#3d5a47;background:rgba(251,249,242,.88);border:1px solid #e1dac9;border-radius:8px;padding:6px 8px;white-space:pre;pointer-events:none}
+
+.roadbar{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);display:none;gap:3px;align-items:center;background:rgba(251,249,242,.985);border:1px solid #d8dfd1;border-radius:12px;padding:4px;z-index:6;box-shadow:0 10px 30px rgba(25,45,30,.14)}
+.roadbar.on{display:flex}
+.roadbar button{border:0;background:transparent;border-radius:7px;padding:6px 9px;font:inherit;font-size:10px;color:#6d7a70;cursor:pointer;white-space:nowrap}
+.roadbar button.on{background:#172018;color:#fff}
+.roadbar .sep{width:1px;height:18px;background:#e1dac9;margin:0 3px}
+.prep-lab{font-size:10px;color:#6d7a70;padding:0 5px;white-space:nowrap}
+#prepRadius{font-style:normal;font-size:10px;color:#172018;padding:0 7px;min-width:46px;text-align:right}
+#prepBudget{font-style:normal;font-size:10px;color:#516154;padding:0 7px 0 4px;white-space:nowrap;border-left:1px solid #e1dac9;margin-left:2px}
+#prepBudget.near{color:#9a4a3a;font-weight:600}
+
+
+/* E6a 操作光标：显示当前工具的实际作用范围 */
+#toolCursor{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6;display:none;transform:translate(-50%,-50%)}
+#toolCursor .ring{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);border:1.5px dashed rgba(47,127,74,.95);border-radius:50%;background:rgba(47,127,74,.06);box-shadow:0 0 0 1px rgba(255,255,255,.7) inset}
+#toolCursor.rect .ring{border-radius:7px}
+#toolCursor .cross{position:absolute;left:50%;top:50%;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,254,248,.95);border:1.5px solid rgba(47,127,74,.95)}
+#toolCursor .lab{position:absolute;left:50%;top:calc(50% + 12px);transform:translateX(-50%);white-space:nowrap;background:rgba(255,253,247,.92);border:1px solid rgba(47,61,44,.12);border-radius:6px;padding:2px 6px;font:10px/1.4 "PingFang SC",system-ui,sans-serif;color:#2f3d2c;box-shadow:0 3px 10px rgba(20,35,24,.08)}
+#toolCursor.bad .ring{border-color:rgba(190,70,52,.95);background:rgba(190,70,52,.08)}
+#toolCursor.bad .cross{border-color:rgba(190,70,52,.95)}
+#world.cursor-none{cursor:none}
+
+
+/* E9 起步 2km 上手提示（不是任务/目标） */
+.tutorial{position:fixed;left:18px;bottom:74px;z-index:7;width:min(300px,calc(100vw - 36px));background:rgba(255,253,247,.97);border:1px solid rgba(47,93,58,.18);border-radius:13px;padding:13px 14px 11px;box-shadow:0 12px 32px rgba(20,35,24,.16);font-family:"PingFang SC",system-ui,sans-serif;color:#1c241c;transition:opacity .18s ease,transform .18s ease}
+.tutorial.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.tut-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.tut-kicker{font-size:9px;letter-spacing:.14em;color:#2f7f4a;font-weight:700}
+.tut-step{font-size:9px;color:#8a8577}
+.tutorial h3{font-size:14px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.tutorial p{font-size:11px;line-height:1.65;color:#5d6458;margin:0 0 9px}
+.tut-foot{display:flex;align-items:center;gap:7px;border-top:1px solid rgba(47,93,58,.09);padding-top:8px}
+.tut-note{font-size:8.5px;color:#9a9588;flex:1;line-height:1.3}
+.tutorial button{border:0;border-radius:7px;padding:5px 9px;font:11px "PingFang SC",system-ui,sans-serif;cursor:pointer}
+#tutSkip{background:transparent;color:#8a8577}
+#tutNext{background:#2f5d3a;color:#fff}
+#tutNext:hover{background:#254a2f}
+
+/* E11 数据呈现：报告数据区 + 图层图例（数据色阶见 ART_PALETTE_LOCK 的 data 家族） */
+.data{margin-top:11px;border-top:1px solid #e1dac9;padding-top:9px}
+.data .rows{border:0;padding:0}
+.lvbar{display:flex;align-items:flex-end;gap:4px;height:30px;margin:6px 0 4px}
+.lvbar i{flex:1;height:100%;background:#f8f3e6;border-radius:2px;position:relative;overflow:hidden}
+.lvbar i b{position:absolute;left:0;bottom:0;width:100%;height:0;border-radius:2px}
+.lvleg{display:flex;font-size:8px;color:#8a8577}
+.lvleg span{flex:1;text-align:center;white-space:nowrap}
+.layerrow{display:flex;align-items:center;gap:4px;margin-top:8px}
+.layerrow>span{font-size:9px;color:#6d7a70;margin-right:2px}
+.lay{border:1px solid #d8dfd1;background:transparent;border-radius:6px;padding:3px 7px;font:inherit;font-size:9px;color:#6d7a70;cursor:pointer}
+.lay.on{background:#172018;color:#fff;border-color:#172018}
+.src{margin-top:6px;font-size:8px;color:#8a8577;line-height:1.4}
+.legend{position:fixed;left:16px;top:44px;z-index:6;display:none;width:196px;background:rgba(251,249,242,.985);border:1px solid #d8dfd1;border-radius:10px;padding:8px 10px;box-shadow:0 10px 26px rgba(25,45,30,.12)}
+.legend.on{display:block}
+.lg-title{font-size:9px;font-weight:700;color:#172018;letter-spacing:.04em;margin-bottom:5px}
+.lg-body{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:8px;color:#4c5a50}
+.lg-item{display:inline-flex;align-items:center;gap:3px}
+.lg-sw{width:12px;height:8px;border-radius:2px;display:inline-block}
+.lg-dot{width:5px;height:5px;border-radius:50%;background:#172018;display:inline-block}
+.lg-src{margin-top:5px;font-size:8px;color:#8a8577}
+
+/* D3 时间控制：默认暂停；播放/倍速/时间显示 */
+.time-ctl{display:flex;align-items:center;gap:2px;border:1px solid #d8dfd1;background:rgba(255,253,247,.94);border-radius:9px;padding:2px;white-space:nowrap}
+.time-ctl>button{width:25px;height:24px;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;font-size:11px!important;line-height:1;color:#172018;cursor:pointer}
+.time-ctl>button:hover{background:rgba(23,32,24,.06)!important}
+.time-ctl>button:disabled{color:#b6bfb3;cursor:default;background:transparent!important}
+.time-speeds{display:flex;align-items:center;gap:1px;border-left:1px solid #e1dac9;border-right:1px solid #e1dac9;padding:0 2px}
+.time-speeds button{padding:3px 5px!important;border:0!important;border-radius:5px!important;background:transparent!important;font-size:8.5px!important;line-height:1.2;color:#6d7a70;cursor:pointer}
+.time-speeds button:hover{background:rgba(23,32,24,.06)!important;color:#172018}
+.time-speeds button.on{background:#172018!important;color:#fff!important}
+.time-speeds button:disabled{color:#b6bfb3;cursor:default;background:transparent!important}
+#timeLabel{font-size:9px;color:#4c5a50;padding:0 6px 0 4px;font-variant-numeric:tabular-nums}
+@media(max-width:1100px){#timeLabel{display:none}.time-speeds button{padding:3px 4px!important}}
+@media(max-width:900px){.time-ctl{display:none}}
+
+
+/* A5 地图海报模式：只留左上标题 + 右下比例尺；编辑控件全部收起（?clean=1 / ?poster=1） */
+body.clean .top{left:22px;top:18px;right:auto}
+body.clean .top .slot-tag,body.clean .top .stats,body.clean .top .time-ctl,
+body.clean .top select,body.clean .top button,
+body.clean .report,body.clean .dock,body.clean .roadbar,body.clean .zoomctl,
+body.clean .tip,body.clean .legend,body.clean .dbg,body.clean .tutorial,
+body.clean .toast,body.clean #loading,body.clean #toolCursor,body.clean .pl-fab,body.clean .pl-panel{display:none!important}
+body.clean .brand-name{font-size:13px}
+body.clean .scalebar{bottom:20px;right:22px}
+
+/* E12 画区：密度/清区/网格条 */
+#zoneInfo{font-style:normal;font-size:10px;color:#172018;padding:0 7px;white-space:nowrap}
+
+/* E18 规则反馈/建筑 hover */
+.reason{position:fixed;left:16px;top:62px;z-index:8;width:min(310px,calc(100vw - 32px));background:rgba(255,253,247,.97);border:1px solid rgba(47,93,58,.18);border-radius:11px;padding:9px 11px 8px;box-shadow:0 8px 24px rgba(20,35,24,.12);font-family:"PingFang SC",system-ui,sans-serif;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+.reason.on{opacity:1;transform:none;pointer-events:auto}
+.reason-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reason-head b{font-size:11px;color:#2f3d2c;letter-spacing:.02em}
+#reasonClose{border:0;background:transparent;color:#8a8577;font:14px/1 system-ui;cursor:pointer;padding:0 2px}
+.reason p{font-size:10px;line-height:1.55;color:#5d6458;margin:4px 0 0}
+.reason-first{display:none;font-size:9px;color:#9a6b2f;margin-top:4px;padding-top:4px;border-top:1px solid rgba(47,93,58,.08)}
+.cellhint{position:fixed;z-index:7;display:none;pointer-events:none;transform:translate(14px,14px);background:rgba(255,253,247,.96);border:1px solid rgba(47,93,58,.18);border-radius:8px;padding:5px 8px;font-family:"PingFang SC",system-ui,sans-serif;box-shadow:0 4px 14px rgba(20,35,24,.1);max-width:240px}
+.cellhint.on{display:block}
+.cellhint b{display:block;font-size:10px;line-height:1.3;color:#2f3d2c}
+.cellhint span{display:block;font-size:9px;line-height:1.4;color:#7a8478;margin-top:1px}
+.cellhint.ok{border-color:rgba(47,127,74,.35)}
+.cellhint.bad{border-color:rgba(190,70,52,.4)}
+body.clean .reason,body.clean .cellhint{display:none!important}
+
+/* E19 整地确认浮动按钮 */
+.prep-confirm{position:fixed;z-index:8;display:none;transform:translateX(-50%);border:1px solid rgba(47,93,58,.22);background:#2f5d3a;color:#fff;border-radius:8px;padding:6px 12px;font:11px "PingFang SC",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(20,35,24,.18)}
+.prep-confirm.on{display:block}
+.prep-confirm:hover{background:#254a2f}
+body.clean .prep-confirm{display:none!important}
+
+.road-hint{font-size:9px;color:#8a948a;padding:0 6px;white-space:nowrap}
+
+/* 城市名水印（DOM 叠加层；5km/海报） */
+.city-watermark{position:fixed;left:0;top:0;z-index:3;pointer-events:none;user-select:none;color:rgb(86,80,68);white-space:nowrap;line-height:1;display:none;font-family:"Songti SC","STSong",serif}
+.city-watermark .wm-cn{display:block;font-weight:300;font-size:25px;letter-spacing:2px}
+.city-watermark .wm-en{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:8px;letter-spacing:2.2px;margin:5px 0 0 3px;opacity:.85}
+.city-watermark.poster .wm-cn{font-size:30px}
+.city-watermark.poster .wm-en{font-size:9px;margin-top:3px}
+
+/* v211：点已有路/整好地后的“下一步”小气泡（普通玩家不用记先选路型/切画区） */
+.ctx-bubble{position:fixed;z-index:12;display:none;min-width:196px;max-width:248px;padding:9px 10px 8px;background:rgba(252,250,244,.985);border:1px solid #cfd8c8;border-radius:12px;box-shadow:0 12px 34px rgba(25,40,25,.20);font:11px "PingFang SC",system-ui,sans-serif;color:#172018}
+.ctx-bubble.on{display:block}
+.cb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cb-head b{font-size:11px;font-weight:700;color:#1d2a1f;white-space:nowrap}
+.cb-x{border:0;background:transparent;color:#8a8577;font:15px/1 system-ui;cursor:pointer;padding:0 2px;border-radius:5px}
+.cb-x:hover{background:#f0ede3;color:#172018}
+.cb-sub{font-size:9.5px;color:#6d7a70;margin:0 0 6px}
+.cb-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.cb-btn{border:1px solid #cdd7c8;background:#fffdf7;color:#1f3525;border-radius:8px;padding:5px 9px;font:10.5px "PingFang SC",system-ui,sans-serif;font-weight:600;cursor:pointer;white-space:nowrap}
+.cb-btn:hover{background:#f1f7ec;border-color:#9db896}
+.cb-btn.ghost{font-weight:500;color:#516154;background:transparent}
+.cb-btn.disabled,.cb-btn:disabled{opacity:.42;cursor:not-allowed;background:#f4f2ea}
+.cb-note{font-size:9px;color:#7a7566;margin-top:6px;line-height:1.45}
+.cb-link{border:0;background:transparent;color:#2f6b3f;font:9.5px "PingFang SC",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0 2px}
+
+/* ===== v212：普通玩家层 · 起步清单（左下，城市顾问上方） ===== */
+.guide{position:fixed;left:16px;bottom:96px;z-index:7;width:min(296px,calc(100vw - 32px));font:11px "PingFang SC",system-ui,sans-serif;color:#172018;transition:opacity .16s ease,transform .16s ease}
+.guide.hidden{display:none}
+.guide .g-card{background:rgba(255,253,247,.975);border:1px solid rgba(47,93,58,.18);border-radius:13px;padding:11px 12px 10px;box-shadow:0 12px 32px rgba(20,35,24,.16)}
+.guide.min{width:auto;max-width:min(310px,calc(100vw - 32px))}
+.guide.min .g-card{padding:7px 12px;border-radius:999px;cursor:pointer;display:flex;align-items:center}
+.guide.min .g-card:hover{background:#fff}
+.g-kicker{font-size:8.5px;letter-spacing:.1em;color:#7a8478;font-weight:700;white-space:nowrap}
+.g-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.g-title{font-size:11.5px;font-weight:700;color:#172018;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-count{font-size:9px;color:#5d6b5f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-min{border:0;background:transparent;color:#7a8478;font:14px/1 system-ui;cursor:pointer;padding:0 3px;border-radius:5px;flex:0 0 auto}
+.g-min:hover{background:#f0ede3;color:#172018}
+.g-bars{display:flex;gap:3px;margin:0 0 7px}
+.g-bars i{display:block;height:3px;flex:1;border-radius:2px;background:#e9e4d6;transition:background .2s ease}
+.g-bars i.on{background:#2f5d3a}
+.g-rows{display:flex;flex-direction:column;gap:1px}
+.g-row{display:flex;align-items:center;gap:7px;padding:4px 4px;border-radius:8px;font-size:10.5px;color:#8a9186;line-height:1.35;transition:background .2s ease,color .2s ease}
+.g-row.done{color:#4d5b50}
+.g-row.cur{background:#f4f1e5;color:#172018;font-weight:600;flex-wrap:wrap;padding:6px 7px;row-gap:5px}
+.g-mark{width:14px;height:14px;border-radius:50%;border:1.3px solid #c9d2c4;display:inline-flex;align-items:center;justify-content:center;font-size:8px;flex:0 0 14px;color:#a0a89c;background:transparent}
+.g-row.done .g-mark{background:#2f5d3a;border-color:#2f5d3a;color:#fff;font-size:8px}
+.g-row.cur .g-mark{border-color:#2f5d3a;background:#fffdf7;color:#2f5d3a;font-weight:700}
+.g-label{flex:1;min-width:0}
+.g-acts{display:flex;gap:5px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.g-btn{border:1px solid #2f5d3a;background:#2f5d3a;color:#fff;border-radius:999px;padding:4px 10px;font:10px "PingFang SC",system-ui,sans-serif;font-weight:600;cursor:pointer;white-space:nowrap}
+.g-btn:hover{background:#284f32}
+.g-link{border:0;background:transparent;color:#2f6b3f;font:9.5px "PingFang SC",system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:0 1px;white-space:nowrap}
+.g-note{font-size:9px;color:#8a9286;margin-top:7px;line-height:1.45}
+.g-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.g-chip{border:1px solid #cdd7c8;background:#fffdf7;color:#1f3525;border-radius:999px;padding:5px 9px;font:10px "PingFang SC",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.g-chip:hover{background:#f1f7ec;border-color:#9db896}
+.g-done-note{font-size:10.5px;color:#4d5b50;line-height:1.55;margin:2px 0 2px}
+.g-why{font-size:9px;color:#7a8478;margin-top:6px;line-height:1.45}
+.g-pill{display:flex;align-items:center;gap:7px;width:100%}
+.g-pill b{font-size:10px;font-weight:700;color:#1f3525;white-space:nowrap}
+.g-pill span{font-size:9px;color:#6d7a70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-dot{width:7px;height:7px;border-radius:50%;background:#b06a4e;flex:0 0 7px}
+.g-dot.done{background:#2f5d3a}
+body.clean .guide{display:none!important}
+body:has(.adv.on) .guide{opacity:0;pointer-events:none}
+#growthTag.pulse{animation:gtPulse .75s ease}
+@keyframes gtPulse{0%{transform:scale(1)}35%{transform:scale(1.2);background:rgba(47,107,74,.24)}100%{transform:scale(1)}}
+@media(max-width:900px){.guide{left:10px;bottom:86px;width:min(270px,calc(100vw - 20px))}}
+
+/* ===== v213：设施覆盖气泡/信息 ===== */
+.cb-info{font-size:10px;line-height:1.62;color:#4d5b50;margin:5px 0 2px}
+.cb-info b{color:#172018;font-weight:600}
+.cb-info .warn{color:#a05a20;font-weight:600}
+.cb-info .ok{color:#2f6b4a;font-weight:600}
+.cb-info .sub{color:#7a8478}
+
+/* ===== v214：进阶玩家层（一）· 规划师视角（安静入口 + 只读抽屉） ===== */
+.pl-entry{border:1px solid #d8dfd1;background:rgba(255,253,247,.72);border-radius:8px;padding:6px 9px;font:10px "PingFang SC",system-ui,sans-serif;color:#526456;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.pl-entry:hover{background:#fff;color:#172018;border-color:#b9c8b6}
+.pl-entry.on{background:#2f5d3a;border-color:#2f5d3a;color:#fff}
+.planner{position:fixed;right:10px;top:62px;bottom:72px;width:min(398px,calc(100vw - 20px));z-index:11;background:rgba(251,249,242,.988);border:1px solid #cfd8c8;border-radius:15px;box-shadow:0 16px 44px rgba(25,40,25,.2);display:none;overflow:auto;padding:0 14px 14px;font:11px "PingFang SC",system-ui,sans-serif;color:#172018;scrollbar-width:thin}
+.planner.on{display:block}
+.pl-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:8px;padding:12px 0 8px;background:linear-gradient(rgba(251,249,242,.995) 86%,rgba(251,249,242,0))}
+.pl-head .kicker{font-size:8px;letter-spacing:.12em;color:#7a8478;font-weight:700}
+.pl-head h3{font-size:13.5px;margin:2px 0 0;font-weight:700;letter-spacing:-.01em}
+.pl-head-r{margin-left:auto;display:flex;align-items:center;gap:7px;padding-top:2px}
+.pl-ro{font-size:8.5px;color:#7a8478;border:1px solid #dfe5d9;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.pl-x{border:0;background:transparent;font:18px/1 system-ui;color:#7a8478;cursor:pointer;padding:0 3px;border-radius:6px}
+.pl-x:hover{background:#f0ede3;color:#172018}
+.pl-sec{border-top:1px solid #e7e1d2;padding:9px 0 4px}
+.pl-sec:first-child{border-top:0;padding-top:2px}
+.pl-sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.pl-sec-h b{font-size:10px;font-weight:700;letter-spacing:.05em;color:#2f4a38}
+.pl-sec-h span{font-size:8.5px;color:#8a9286;margin-left:auto;white-space:nowrap}
+.pl-checks{display:flex;flex-direction:column;gap:2px}
+.pl-check{display:flex;align-items:flex-start;gap:7px;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:9px;padding:5px 6px;font:inherit;color:inherit;cursor:default}
+.pl-check[data-alayer]{cursor:pointer}
+.pl-check[data-alayer]:hover{background:#f4f1e5;border-color:#e5dfcd}
+.pl-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;margin-top:4px;background:#9aa79d}
+.pl-check.ok .pl-dot{background:#3f8a5d}
+.pl-check.warn .pl-dot{background:#cf8a3a}
+.pl-check.bad .pl-dot{background:#c0564a}
+.pl-check.info .pl-dot{background:#8b9aa0}
+.pl-check-main{flex:1;min-width:0}
+.pl-check-t{font-size:10.5px;font-weight:600;line-height:1.42;color:#1c2a1f}
+.pl-check-d{font-size:9px;line-height:1.52;color:#7b8379;margin-top:1px}
+.pl-check-go{font-size:8.5px;color:#2f6b4a;white-space:nowrap;margin-top:3px;flex:0 0 auto}
+.pl-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pl-chip{border:1px solid #cdd7c8;background:#fffdf7;border-radius:999px;padding:5px 9px;font:10px "PingFang SC",system-ui,sans-serif;color:#1f3525;cursor:pointer;white-space:nowrap}
+.pl-chip:hover{background:#f1f7ec;border-color:#9db896}
+.pl-chip.on{background:#2f5d3a;border-color:#2f5d3a;color:#fff}
+.pl-note{font-size:8.5px;color:#8a9286;line-height:1.55;margin-top:6px}
+.pl-deltas{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.pl-delta{border:1px solid #e7e1d2;border-radius:9px;padding:5px 7px;background:#fffdf7}
+.pl-delta .l{font-size:8.5px;color:#7b8379;display:flex;justify-content:space-between;gap:6px}
+.pl-delta .v{font-size:11px;font-weight:700;color:#172018;margin-top:2px;font-variant-numeric:tabular-nums}
+.pl-delta .d{font-size:8.5px;color:#7b8379;margin-left:5px;font-weight:600}
+.pl-delta .d.good{color:#2f6b4a}.pl-delta .d.bad{color:#a35a3a}.pl-delta .d.flat{color:#8a9286}
+.pl-groups{display:flex;flex-direction:column;gap:7px}
+.pl-group-h{font-size:8.5px;letter-spacing:.08em;color:#7a8478;font-weight:700;margin-bottom:2px}
+.pl-row{display:grid;grid-template-columns:86px 1fr;gap:8px;padding:3px 0;border-top:1px dashed #eee8da;font-size:9.5px;line-height:1.5}
+.pl-row:first-of-type{border-top:0}
+.pl-row .k{color:#7b8379}
+.pl-row .v{color:#1c2a1f;font-weight:500;font-variant-numeric:tabular-nums;word-break:break-word}
+.pl-row .v small{display:block;font-weight:400;color:#8a9286;font-size:8.5px;line-height:1.45}
+.pl-empty{font-size:9.5px;color:#8a9286;line-height:1.6;border:1px dashed #d8dfd1;border-radius:9px;padding:8px 9px;margin-top:3px}
+body.clean .planner,body.clean .pl-entry{display:none!important}
+@media(max-width:900px){.planner{left:10px;right:10px;width:auto;top:56px;bottom:64px}.pl-entry{padding:5px 7px}}
+
+/* ===== v215：进阶规划工具（模式开关/气泡附加项）与单格读数 ===== */
+.pl-tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+.probe{position:fixed;z-index:9;display:none;pointer-events:none;width:228px;background:rgba(251,249,242,.988);border:1px solid #cfd8c8;border-radius:10px;padding:7px 9px;box-shadow:0 10px 26px rgba(25,45,30,.16);font:9.5px "PingFang SC",system-ui,sans-serif;color:#26352a}
+.probe.on{display:block}
+.pr-h{display:flex;justify-content:space-between;gap:8px;font-size:8.5px;color:#7a8478;margin-bottom:3px}
+.pr-h b{color:#1f3525;font-size:9.5px;letter-spacing:.02em}
+.pr-r{display:flex;gap:8px;line-height:1.55;border-top:1px dashed #eee8da;padding:2px 0}
+.pr-r span{flex:0 0 58px;color:#7a8478}
+.pr-r b{font-weight:500;color:#1c2a1f;word-break:break-word}
+body.clean .probe{display:none!important}
+
+/* ===== v216：画区按钮颜色点（住宅暖橙/商业蓝/公园绿/学校金/医院红）+ 区名色 ===== */
+#zoneBar [data-zone]::before,#prepBubble [data-zone]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:-.5px;background:#b9c4b4;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+#zoneBar [data-zone="res"]::before,#prepBubble [data-zone="res"]::before{background:#e08b5c}
+#zoneBar [data-zone="com"]::before,#prepBubble [data-zone="com"]::before{background:#5a8fb5}
+#zoneBar [data-zone="park"]::before,#prepBubble [data-zone="park"]::before{background:#8fb86a}
+#zoneBar [data-zone="school"]::before,#prepBubble [data-zone="school"]::before{background:#d6a84b}
+#zoneBar [data-zone="hospital"]::before,#prepBubble [data-zone="hospital"]::before{background:#c94d4d}
+
+/* ===== v218：独立地铁系统面板（右侧；地铁工具激活时替代报告的位置） ===== */
+.metro-panel{position:fixed;right:14px;top:74px;bottom:84px;width:334px;z-index:10;background:rgba(251,249,242,.988);border:1px solid #cfd8c8;border-radius:15px;box-shadow:0 16px 44px rgba(25,40,25,.2);display:none;overflow:auto;padding:0 13px 13px;font:11px "PingFang SC",system-ui,sans-serif;color:#172018;scrollbar-width:thin}
+.metro-panel.on{display:block}
+body.metro-mode .report{display:none}
+body.clean .metro-panel{display:none!important}
+.mp-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:8px;padding:11px 0 8px;background:linear-gradient(rgba(251,249,242,.995) 86%,rgba(251,249,242,0))}
+.mp-kicker{font-size:8px;letter-spacing:.12em;color:#7a8478;font-weight:700}
+.mp-head h3{font-size:13.5px;margin:2px 0 0;font-weight:700;letter-spacing:-.01em}
+.mp-head-r{margin-left:auto;display:flex;align-items:center;gap:7px;padding-top:2px}
+.mp-ro{font-size:8.5px;color:#7a8478;border:1px solid #dfe5d9;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.mp-close{border:0;background:transparent;font:18px/1 system-ui;color:#7a8478;cursor:pointer;padding:0 3px;border-radius:6px}
+.mp-close:hover{background:#f0ede3;color:#172018}
+.mp-sum{border:1px solid #e4e9de;background:#fbfaf4;border-radius:10px;padding:6px 8px;margin:2px 0 6px}
+.mp-sumrow{display:flex;flex-direction:column;gap:2px}
+.mp-sumrow b{font-size:11px;letter-spacing:.01em;color:#172018}
+.mp-sumrow span{font-size:9px;color:#6d7a70}
+.mp-mode{border:1px solid #e1e8db;background:#f6f3e8;border-radius:9px;padding:6px 8px;margin:0 0 6px;font-size:9px;line-height:1.55;color:#4a594c}
+.mp-mode b{display:block;font-size:10px;color:#1f3525;margin-bottom:1px}
+.mp-sec{border-top:1px solid #e7e1d2;padding:8px 0 3px}
+.mp-sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
+.mp-sec-h b{font-size:10px;font-weight:700;letter-spacing:.04em;color:#2f4a38}
+.mp-sec-h span{font-size:8.5px;color:#8a9286;margin-left:auto;white-space:nowrap}
+.mp-lines{display:flex;flex-direction:column;gap:3px}
+.mp-line{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:9px;padding:5px 6px;font:inherit;color:inherit;cursor:pointer}
+.mp-line:hover{background:#f4f1e5}
+.mp-line.on{background:#f1eee2;border-color:#dcd6c3}
+.mp-swatch{width:7px;height:18px;border-radius:3px;flex:0 0 7px}
+.mp-badge{font-size:9px;font-weight:700;letter-spacing:.03em;color:#1f3525;flex:0 0 auto}
+.mp-line-nm{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.mp-line-meta{font-size:8.5px;color:#7b8379;white-space:nowrap}
+.mp-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mp-btn{border:1px solid #cdd7c8;background:#fffdf7;border-radius:999px;padding:5px 9px;font:10px "PingFang SC",system-ui,sans-serif;color:#1f3525;cursor:pointer;white-space:nowrap}
+.mp-btn:hover{background:#f1f7ec;border-color:#9db896}
+.mp-btn.on,.mp-btn.ghost.on{background:#2f5d3a;border-color:#2f5d3a;color:#fff}
+.mp-btn.ghost{background:transparent}
+.mp-btn.danger{color:#9c4a3c;border-color:#e2c9c2;background:#fffaf8}
+.mp-btn.danger:hover{background:#fbeee9;border-color:#d8b4aa}
+.mp-name-row{display:flex;gap:5px;margin-bottom:6px}
+.mp-inp,.mp-st-inp{border:1px solid #d8dfd1;background:#fffdf7;border-radius:8px;padding:5px 7px;font:10px "PingFang SC",system-ui,sans-serif;color:#172018;min-width:0}
+.mp-inp{flex:1}
+.mp-colors{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 3px}
+.mp-color{width:18px;height:18px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.mp-color.on{border-color:#2f5d3a;box-shadow:0 0 0 1px #fff,inset 0 0 0 1px rgba(0,0,0,.08)}
+.mp-stations{display:flex;flex-direction:column;gap:2px}
+.mp-st{display:flex;align-items:center;gap:5px;padding:2px 0}
+.mp-st-no{width:15px;text-align:center;font-size:8.5px;color:#7a8478;flex:0 0 15px}
+.mp-st-inp{flex:1;padding:4px 6px}
+.mp-st-auto{flex:1;font-size:9.5px;color:#5e6a60;padding:3px 0}
+.mp-st-kind{font-size:8px;border:1px solid #dfe5d9;border-radius:999px;padding:1px 5px;color:#7a8478;flex:0 0 auto}
+.mp-st-kind.k-manual{color:#2f6b4a;border-color:#c6d6c1;background:#f3f8f0}
+.mp-st-kind.k-named{color:#6b5a35;border-color:#e2d7bd;background:#fbf7ec}
+.mp-st-x{border:0;background:transparent;color:#a08f88;font:14px/1 system-ui;cursor:pointer;padding:0 3px;border-radius:5px}
+.mp-st-x:hover{background:#f7e6e0;color:#9c4a3c}
+.mp-note{font-size:8.5px;color:#8a9286;line-height:1.55;margin-top:5px}
+.mp-foot{border-top:1px solid #e7e1d2;margin-top:8px;padding-top:7px}
+@media(max-width:900px){.metro-panel{left:10px;right:10px;width:auto;top:58px;bottom:64px}}
+
+/* v222：街区设区气泡 / 光标 / 目标卡 */
+#blockBubble{max-width:292px;min-width:252px}
+#blockBubble .cb-lab{font-size:9px;color:#7a7566;align-self:center;margin-right:1px}
+.cb-btn.on{border-color:#7fa273;background:#eef5e9;color:#1c3a24;box-shadow:0 0 0 1px rgba(127,162,115,.35) inset}
+#toolCursor.block .ring{display:none}
+#toolCursor.block .cross{width:7px;height:7px;background:rgba(47,127,74,.92);border-color:#fffdf7}
+#toolCursor.block .lab{background:rgba(255,253,247,.98);border-color:rgba(47,93,58,.28);font-weight:600;color:#1f3d2b}
+.g-tier{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin:5px 0 6px;font-size:9px;color:#7b8277}
+.g-tier span{padding:2px 5px;border-radius:999px;background:#f2efe5}
+.g-tier span.cur{background:#254734;color:#fbf8ef;font-weight:600}
+.g-tier span.done{background:#e7f0de;color:#2d5b38}
+.g-tier i{font-style:normal;color:#b3b1a4}
+.g-goal-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed rgba(120,130,110,.16);font-size:10px;color:#3b4a3d}
+.g-goal-row:first-of-type{border-top:0}
+.g-goal-row .gm{width:13px;text-align:center;color:#9aa093;font-size:10px}
+.g-goal-row.done .gm{color:#2f7f4a}
+.g-goal-row .gl{flex:1;min-width:0;line-height:1.35}
+.g-goal-row .gp{font-size:9px;color:#7d8377;white-space:nowrap}
+.g-goal-row .gb{border:1px solid #cdd7c8;background:#fffdf7;color:#1f3525;border-radius:7px;padding:3px 7px;font:9.5px "PingFang SC",system-ui,sans-serif;font-weight:600;cursor:pointer;white-space:nowrap}
+.g-goal-row .gb:hover{background:#f1f7ec;border-color:#9db896}
+.g-goal-row.done .gb{display:none}
+.g-target{margin:5px 0 2px;font-size:9.5px;color:#6d7a70}
+.g-target b{color:#234a34}

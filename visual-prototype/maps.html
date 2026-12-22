@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bcity · 选择地图</title>
+<link rel="stylesheet" href="flow.css">
+<style>
+/* v197 范围：非 single 时仅江汇可进入，其余 5 个起点为后续规划预览（禁用 + 视觉弱化） */
+.map-card{position:relative}
+.map-card .card-badge{position:absolute;top:9px;right:9px;z-index:1;font-size:8.5px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;color:#f7f4ea;background:#1f4d36;box-shadow:0 2px 8px rgba(20,35,25,.18)}
+.map-card .card-badge.soon-badge{background:rgba(64,72,64,.82)}
+.map-card.is-soon{cursor:not-allowed;background:#f6f3ea;border-color:#e5dfd2;filter:saturate(.6);opacity:.82}
+.map-card.is-soon:hover{transform:none;box-shadow:none;border-color:#e5dfd2}
+.map-card.is-soon img{opacity:.7}
+.map-card.is-soon .map-body .city{color:#8a9085}
+.map-card.is-soon .map-body h2{color:#5f675e}
+.map-card.is-soon .map-body p,.map-card.is-soon .map-body .tags span{color:#8f948a}
+.map-card.is-soon:focus{outline:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">BCITY</a>
+  <span>START A NEW CITY</span>
+  <nav class="steps"><span><b>01</b> 地图</span><span>02 存档</span><span>03 城市</span></nav>
+  <a class="back" id="backStart" href="index.html">← 开始界面</a>
+</header>
+<main class="wrap">
+  <div class="kicker">01 / SELECT A PLACE</div>
+  <h1>选一块真实的地。</h1>
+  <p class="lead" id="lead">当前开放：江汇（宜昌）5km 起点（可缩放查看 200km 世界）；其余五个起点为后续规划预览。</p>
+  <div class="map-grid" id="grid"></div>
+  <p class="note">地形来自真实 DEM；城市从自然地形开始，不预置道路和建筑。没有通关，没有失败。</p>
+</main>
+<footer class="footer"><span>BCITY · 200 KM REAL DEM</span><span>MAP → SAVE → CITY</span></footer>
+<script>
+const MAPS = [
+  {key:'jianghui',city:'宜昌',name:'江汇 · 山城',desc:'两江交汇，山脊与谷地。城市顺着江湾和台地展开。',tags:['江 / 河','丘陵','河谷'],img:'assets/jianghui.png'},
+  {key:'rand1',city:'重庆',name:'两江 · 山城',desc:'两江回湾，东侧高山。城市只能沿谷地和江岸生长。',tags:['两江','山地','台地'],img:'assets/rand1.png'},
+  {key:'rand2',city:'武汉',name:'江湾 · 丘陵',desc:'长江大湾，缓丘与水网。适合做沿江带状城市。',tags:['长江','丘陵','湖'],img:'assets/rand2.png'},
+  {key:'rand3',city:'上海',name:'水网 · 平原',desc:'低平水网，适合大体量平原城市。桥和堤决定骨架。',tags:['平原','水网','江'],img:'assets/rand3.png'},
+  {key:'rand4',city:'杭州',name:'湖城 · 丘陵',desc:'湖面与低丘，西岸平地适合起步，湖是城市中心。',tags:['湖','低丘','湖岸'],img:'assets/rand4.png'},
+  {key:'rand5',city:'南京',name:'江岸 · 台地',desc:'江岸台地，北侧丘陵。城市沿台地边缘和江岸展开。',tags:['长江','台地','丘陵'],img:'assets/rand5.png'}
+];
+const q=new URLSearchParams(location.search);
+const single=q.has('single');
+const hi=q.has('hi');
+if(single||hi) document.getElementById('backStart').href='index.html?'+[single?'single=1':'',hi?'hi=1':''].filter(Boolean).join('&');
+const grid = document.getElementById('grid');
+if(single){
+  document.body.classList.add('single'); grid.classList.add('single');
+  document.getElementById('lead').textContent='当前开放：江汇（宜昌）5km 起点，可缩放查看 200km 世界。选择它，再决定新建还是继续。其他起点后续开放。';
+}
+const OPEN_KEY='jianghui';
+(single?MAPS.filter(m=>m.key===OPEN_KEY):MAPS).forEach(m=>{
+  // v197 范围：single 模式仅江汇且保持原行为；非 single 模式只有江汇可点击，其余 5 卡为后续规划预览（禁用）
+  const open=single||m.key===OPEN_KEY;
+  const b=document.createElement('button');b.type='button';
+  b.className='map-card'+(open?'':' is-soon');
+  b.dataset.key=m.key;b.dataset.open=open?'1':'0';
+  const badge=open?(single?'':'<span class="card-badge open-badge">当前开放</span>'):'<span class="card-badge soon-badge">后续开放</span>';
+  b.innerHTML=`<img src="${m.img}" alt=""><div class="map-body">${badge}<div class="city">${m.city}</div><h2>${m.name}</h2><p>${m.desc}</p><div class="tags">${m.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>`;
+  if(open){
+    b.onclick=()=>location.href='saves.html?preset='+m.key+[single?'single=1':'',hi?'hi=1':''].map(x=>x?'&'+x:'').join('');
+  }else{
+    b.disabled=true;b.setAttribute('aria-disabled','true');b.tabIndex=-1;
+    b.title='后续开放：本轮仅开放江汇（宜昌）5km 起点';
+    b.setAttribute('aria-label',m.name+'（'+m.city+'）· 后续开放');
+  }
+  grid.appendChild(b);
+});
+</script>
+</body>
+</html>
