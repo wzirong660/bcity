@@ -1,0 +1,45 @@
+{
+ "when": "2026-12-22",
+ "head": "d80b7470",
+ "policy": "v224：当前版本主证据 accept/restart/audit 绑定当前 HEAD；历史 17 份 fixture 仍为 producedHead:370d185c + stamped:true，不计新鲜；longrun/bigcity 为 Q30/Q13/Q14 基线证据（带 head/versions）。",
+ "currentEvidence": {
+  "accept/accept-v224.json": {
+   "head": "d80b7470",
+   "versions": {
+    "js": "world.js?v=224",
+    "css": "world.css?v=58",
+    "head": "d80b7470"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v224-after.json": {
+   "head": "d80b7470",
+   "versions": {
+    "js": "world.js?v=224",
+    "css": "world.css?v=58",
+    "head": "d80b7470"
+   },
+   "summary": "None/9 PASS"
+  },
+  "audit/audit-v224.json": {
+   "head": "d80b7470",
+   "versions": {
+    "js": "world.js?v=224",
+    "css": "world.css?v=58",
+    "head": "d80b7470"
+   },
+   "summary": "22/22 PASS"
+  }
+ },
+ "longrun": {
+  "head": "d80b7470",
+  "versions": {
+   "js": "world.js?v=224",
+   "css": "world.css?v=58",
+   "head": "d80b7470"
+  }
+ },
+ "bigcity": {
+  "when": "2026-12-22T12:22:10.590Z"
+ }
+}

@@ -1,3 +1,16 @@
+## v224 · 2026-12-22（长局/大城基线 + 性能三件 + Electron 加固；不加新玩法）
+
+> 目标（v223 审查回应 §5 第一步）：先跑 10h + 大城基线（Q30/F-19/F-25/Q13/Q14），再做性能三件（buildingChecks 缓存 / 地形层复用 / HUD 统计缓存）与 Electron 加固（Q37/Q38）；不新增玩法。详见 `docs/V224_LONGRUN_PERF.md`。
+
+- **10h 长局基线（Q30）**：新档 9 街区（6 住宅/2 商业/1 复合体=441 格/6.35km²）+学校医院+2 大道；`__bcityTime.step()` 逐 tick 快进 1800+360 tick。**F-19 实锤**：tick 180（1 设计小时/15 年）即长满 189 栋/63,767 人/15,370 岗，候选 206、active 189、blocked 54、placeable 0；**tick 180→2160 共 9 个设计小时完全静止**（楼栋/人口/就业/财政全部不变）；根因线索：`capN=frontLen/(46|36)` 候选封顶 + 无补种；F-25 本场景 +30.7（收 87.9/支 57.2；建完 −27.1）；存档 720→949KB / journal 25→34 / 内存 78–112MB；0 pageerror / checks ok。
+- **Q13 buildingChecks**：按 land/road/terrain/center/building 状态缓存 + 240m 网格空间哈希；真实 189 栋冷 7.9–9.7→**1.8–2.8ms**、热 0–0.1ms；合成 1000 栋冷 **141→7.9–12.3ms**、热 0–0.1ms。
+- **Q14 地形层**：`renderTerrainLayer` 复用 ImageData + 320×180 高程网格（elev/shade/contour），坡向晕渲改网格邻格差分（1 次/px 采样，替代 5 次/px）；elev 层平移 p95 **24.9→9.0–9.2ms**（1000 合成 9.4–16.7ms，over33 0）。
+- **Q20 HUD 统计**：`roadStats` 按 roadRevision、`comClusters` 按 landRevision 缓存；pan/zone hover 9.0–9.3ms。
+- **Q37 Electron/CSP**：`sandbox:true`；`devTools` 仅 `!app.isPackaged || BCITY_ALLOW_DEVTOOLS=1`；外链仅项目仓库；`will-navigate` 仅本地同源；4 页 CSP（'self' + Terrarium S3 + worker/blob + inline 兼容）；App 重建、0 console error。
+- **Q38**：`safeJoin` realpath；端口占用不换 origin；去 `ACAO:*`；`/first?reset=1` 仅导航（fetch 403）。
+- **验证**：`accept-v224` 37/37、`restart-v224` 9/9、`audit-v224` 22/22、`ci` 16/16；01 rawNorm `64c73dc7799ccd3f` 不变；证据 `00_总揽/验收/长局性能与加固-v224/`（longrun/bigcity/accept/restart/audit/脚本/截图）。
+- **未修/保留**：F-19 候选补种/密度（v225 第一优先）、F-24/F-25 文案/F-27；Q8/Q16/Q17/Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39 剩余。自然 10h 上限 189 栋（6.35km²）；1000 栋为合成压力测试。
+
 ## v223 · 2026-12-22（独立审查修复版；不加新玩法）
 
 > 触发：独立审查交付（v221 审查包，Q0–Q41）发现 3 条 P0：规则判定读视觉 DEM（Q0）、坏档覆盖好档（Q1）、证据戳绕过门禁（Q2），以及幽灵路/输入状态机/01 无代码级保护/临幕菜单/写钩子/证据绑定等 P1。v222 已发（街区设区），本版只修不加。逐条回应见 `docs/REVIEW_RESPONSE_V223.md`。

@@ -6,6 +6,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [`V224_LONGRUN_PERF.md`](V224_LONGRUN_PERF.md) | **v224**：10h 长局基线（F-19 实锤：tick180 长满、9h 静止）、性能三件（Q13/Q14/Q20）、Electron/CSP 加固（Q37/Q38）、未修项与 v225 路线（当前生效） |
 | [`REVIEW_RESPONSE_V223.md`](REVIEW_RESPONSE_V223.md) | **v223**：独立审查 Q0–Q41 逐条回应、修复证据、保留项与 v224 路线（当前生效） |
 | [`BLOCK_ZONING_V222.md`](BLOCK_ZONING_V222.md) | **v222**：街区设区/复合体/深街区/目标卡/快节奏的设计、规则、原型自评、边界、函数清单 |
 | [`PREP_ROAD_TERRAIN_V221.md`](PREP_ROAD_TERRAIN_V221.md) | v221：整地跟手、道路近似直线+圆角、T 地形图层与 16m 真实高程 |

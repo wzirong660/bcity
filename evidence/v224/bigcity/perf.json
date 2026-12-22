@@ -1,0 +1,100 @@
+{
+ "when": "2026-12-22T12:22:10.590Z",
+ "source": "v224 10h longrun final-save (real 189 栋/441 格) + synthetic clones to 1000",
+ "cases": {
+  "B189-real": {
+   "pan": {
+    "rafP50": 8.3,
+    "rafP95": 9,
+    "max": 9.400000000000091,
+    "over33": 0,
+    "lt": [],
+    "n": 154
+   },
+   "zoneHover": {
+    "rafP50": 8.3,
+    "rafP95": 9.2,
+    "max": 9.400000000000546,
+    "over33": 0,
+    "lt": [],
+    "n": 181
+   },
+   "elevPan": {
+    "rafP50": 8.3,
+    "rafP95": 9.2,
+    "max": 16.800000000000182,
+    "over33": 0,
+    "lt": [],
+    "n": 150
+   },
+   "checks": {
+    "times": [
+     2.8,
+     0,
+     0,
+     0
+    ],
+    "cold": 2.8,
+    "warm": [
+     0,
+     0,
+     0
+    ],
+    "viol": {}
+   },
+   "bld": 189,
+   "zones": 441,
+   "memory": 74911931
+  },
+  "B1000-synthetic": {
+   "pan": {
+    "rafP50": 8.3,
+    "rafP95": 9,
+    "max": 9.399999999999636,
+    "over33": 0,
+    "lt": [],
+    "n": 160
+   },
+   "zoneHover": {
+    "rafP50": 8.3,
+    "rafP95": 9.1,
+    "max": 9.300000000001091,
+    "over33": 0,
+    "lt": [],
+    "n": 181
+   },
+   "elevPan": {
+    "rafP50": 8.3,
+    "rafP95": 16.7,
+    "max": 25.30000000000109,
+    "over33": 0,
+    "lt": [],
+    "n": 148
+   },
+   "checks": {
+    "times": [
+     7.9,
+     0,
+     0,
+     0
+    ],
+    "cold": 7.9,
+    "warm": [
+     0,
+     0,
+     0
+    ],
+    "viol": {
+     "outsideZone": 188,
+     "road": 74,
+     "overlap": 247,
+     "perCell": 166
+    }
+   },
+   "bld": 189,
+   "zones": 441,
+   "memory": 86525965
+  }
+ },
+ "errs": []
+}

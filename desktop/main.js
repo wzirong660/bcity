@@ -171,8 +171,17 @@ async function loadSampleCity(win) {
 }
 
 function safeJoin(root, rel) {
+  // v224（审查 Q38）：normalize+前缀之外，再用 realpath 防符号链接逃逸；不存在的文件仍返回规范路径（调用方 404）。
   const p = path.normalize(path.join(root, rel));
-  return p.startsWith(path.normalize(root + path.sep)) ? p : null;
+  const nr = path.normalize(root + path.sep);
+  if (!p.startsWith(nr)) return null;
+  let rr = path.normalize(root);
+  try { rr = fs.realpathSync(root); } catch (e) {}
+  try {
+    const real = fs.realpathSync(p);
+    const rrSep = rr.endsWith(path.sep) ? rr : rr + path.sep;
+    return (real === rr || real.startsWith(rrSep)) ? real : null;
+  } catch (e) { return p; }
 }
 
 function startServer() {
@@ -368,10 +377,21 @@ async function createWindow() {
     width: 1600, height: 980, minWidth: 1200, minHeight: 760,
     backgroundColor: '#F7F0DC', title: 'Bcity · 江汇',
     show: false,
-    webPreferences: { partition: 'persist:bcity', contextIsolation: true, nodeIntegration: false, devTools: true, backgroundThrottling: false }
+    webPreferences: { partition: 'persist:bcity', contextIsolation: true, nodeIntegration: false, sandbox: true, devTools: (process.env.BCITY_ALLOW_DEVTOOLS === '1' || !app.isPackaged), backgroundThrottling: false }
   });
   Menu.setApplicationMenu(buildMenu(win));
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  // v224（审查 Q37）：外部链接只放行项目仓库；页面导航只允许本地同源；其它一律拒绝。
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https:\/\/github\.com\/wzirong660\/bcity(?:[/?#]|$)/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (ev, url) => {
+    try {
+      const u = new URL(url);
+      const local = (u.protocol === 'http:' && (u.hostname === '127.0.0.1' || u.hostname === 'localhost') && Number(u.port || 80) === Number(port));
+      if (!local) ev.preventDefault();
+    } catch (e) { ev.preventDefault(); }
+  });
   win.once('ready-to-show', () => { win.show(); });
   win.webContents.on('did-finish-load', () => {
     win.webContents.insertCSS('#preset{display:none!important} body{-webkit-user-select:none;user-select:none}').catch(()=>{});
@@ -468,6 +488,6 @@ if (process.env.BCITY_MAIN_TEST === '1') {
   module.exports.__test = {
     fileMenu, buildMenu, loadSampleCity, importSave, exportSave, backupSlot, readSlotState,
     cityNameFrom, safeFileName, currentSlot, flash, scheduleFlash, slotKeys, metaKey, DEFAULT_CITY,
-    startServer,
+    startServer, safeJoin,
   };
 }

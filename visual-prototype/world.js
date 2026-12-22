@@ -1730,21 +1730,33 @@ function terrainVisualFlood(ev,wd){
   return (1-low)*(1-near);
 }
 // 图层是“视觉 LOD”：用同一份 z11 DEM/水遮罩的连续采样，平滑可读；数据层 terrainAt 仍是 120m 网格
+let terrImg=null,terrElevGrid=null; // v224：复用 overlay 的 ImageData/高程网格（terrOverlay 在原声明处）
 function renderTerrainLayer(){
+  // v224（审查 Q14）：复用 ImageData + 高程/晕渲共用一张 320×180 高程网格（每 px 1 次视觉 DEM 采样，替代 elev 的 5 次/px）。
   if(!terrainLayer||!waterMask)return;
-  if(!terrOverlay){terrOverlay=document.createElement("canvas");terrOverlay.width=320;terrOverlay.height=180;}
-  const OW=320,OH=180,c2=terrOverlay.getContext("2d");
-  const img=c2.createImageData(OW,OH);
+  const OW=320,OH=180;
+  if(!terrOverlay){terrOverlay=document.createElement("canvas");terrOverlay.width=OW;terrOverlay.height=OH;}
+  const c2=terrOverlay.getContext("2d");
+  if(!terrImg)terrImg=c2.createImageData(OW,OH);
+  const img=terrImg;
   const hw=W/2/cam.scale,hh=H/2/cam.scale;
   const x0=cam.x-hw,y0=cam.y-hh,sx=(2*hw)/OW,sy=(2*hh)/OH;
-  const elevGrid=terrainLayer==="contour"?new Float32Array(OW*OH):null;
+  const gridLayer=(terrainLayer==="elev"||terrainLayer==="contour"||terrainLayer==="shade");
+  if(gridLayer){
+    if(!terrElevGrid)terrElevGrid=new Float32Array(OW*OH);
+    for(let py=0;py<OH;py++)for(let px=0;px<OW;px++){
+      const e=terrainVisualElev(x0+(px+.5)*sx,y0+(py+.5)*sy);
+      terrElevGrid[py*OW+px]=e===null?NaN:e;
+    }
+  }
+  const stepPx=Math.max(1,Math.round(60/sx)),stepPy=Math.max(1,Math.round(60/sy));
+  const gAt=(px,py)=>terrElevGrid[Math.max(0,Math.min(OH-1,py))*OW+Math.max(0,Math.min(OW-1,px))];
   for(let py=0;py<OH;py++)for(let px=0;px<OW;px++){
     const wx=x0+(px+.5)*sx,wy=y0+(py+.5)*sy;
     let r=0,g=0,b=0,a=0;
     if(terrainLayer==="elev"||terrainLayer==="contour"){
-      const e=terrainVisualElev(wx,wy);
-      if(elevGrid)elevGrid[py*OW+px]=e===null?NaN:e;
-      if(e!==null){
+      const e=terrElevGrid[py*OW+px];
+      if(Number.isFinite(e)){
         if(waterAt(wx,wy)){r=127;g=175;b=196;a=212;}
         else{
           if(e<30){r=243;g=236;b=208;}
@@ -1756,10 +1768,10 @@ function renderTerrainLayer(){
           else {r=102;g=128;b=79;}
           a=228;
           if(terrainLayer==="elev"){
-            // 真实坡向晕渲（西北光）：山脊/沟谷有立体感，不再靠 100m 色带
-            const d=60,ex=terrainVisualElev(wx+d,wy),wxv=terrainVisualElev(wx-d,wy),ny=terrainVisualElev(wx,wy+d),sy=terrainVisualElev(wx,wy-d);
-            if(ex!==null&&wxv!==null&&ny!==null&&sy!==null){
-              const gx=(ex-wxv)/(2*d),gy=(ny-sy)/(2*d);
+            // 真实坡向晕渲（西北光）：用网格邻格差分（≈60m 步长），不再每 px 重采 4 次 DEM
+            const ex=gAt(px+stepPx,py),wxv=gAt(px-stepPx,py),ny=gAt(px,py+stepPy),syv=gAt(px,py-stepPy);
+            if(Number.isFinite(ex)&&Number.isFinite(wxv)&&Number.isFinite(ny)&&Number.isFinite(syv)){
+              const gx=(ex-wxv)/(2*sx*stepPx),gy=(ny-syv)/(2*sy*stepPy);
               const sh=Math.max(.78,Math.min(1.16,.96+1.9*(-gx-gy)));
               r=Math.min(255,r*sh)|0;g=Math.min(255,g*sh)|0;b=Math.min(255,b*sh)|0;
             }
@@ -1768,7 +1780,7 @@ function renderTerrainLayer(){
       }
     }else if(terrainLayer==="slope"){
       const s2=terrainVisualSlope(wx,wy);
-      if(s2!==null&&!waterAt(wx,wy)){ if(s2<=.02){r=246;g=242;b=228;a=150;} else if(s2<=.08){r=246;g=226;b=160;a=200;} else if(s2<=.20){r=239;g=191;b=106;a=210;} else if(s2<=.35){r=229;g=154;b=82;a=215;} else if(s2<=.50){r=208;g=111;b=74;a=220;} else {r=168;g=73;b=63;a=225;} }
+      if(s2!==null&&!waterAt(wx,wy)){ if(s2<=.02){r=246;g=242;b=228;a=150;} else if(s2<=.08){r=246;g=226;b=160;a=200;} else if(s2<=.20){r=239;g=191;b=106;a=210;} else if(s2<=.35){r=229;g=154;b=82;a=215;} else if(s2<=.50){r=208;g=111;b=74;a=222;} else {r=168;g=79;b=58;a=232;} }
     }else if(terrainLayer==="water"){
       const d=waterDistMeters(wx,wy);
       if(waterAt(wx,wy)){r=127;g=175;b=196;a=200;}
@@ -1780,20 +1792,22 @@ function renderTerrainLayer(){
       const f=terrainVisualFlood(terrainVisualElev(wx,wy),waterDistMeters(wx,wy));
       if(f>.15){ if(f<.35){r=246;g=226;b=150;a=180;} else if(f<.55){r=240;g=185;b=100;a=200;} else if(f<.75){r=224;g=126;b=80;a=210;} else {r=190;g=80;b=62;a=225;} }
     }else if(terrainLayer==="shade"){
-      const e=terrainVisualElev(wx,wy);
-      if(e!==null&&!waterAt(wx,wy)){
-        const d=60,zx=(terrainVisualElev(wx+d,wy)??e)-(terrainVisualElev(wx-d,wy)??e);
-        const zy=(terrainVisualElev(wx,wy+d)??e)-(terrainVisualElev(wx,wy-d)??e);
-        const sh=Math.max(.18,Math.min(.95,.52+2.4*(-zx-zy)/(2*d)));
-        r=(sh*255)|0;g=(sh*250)|0;b=(sh*236)|0;a=205;
+      const e=terrElevGrid[py*OW+px];
+      if(Number.isFinite(e)&&!waterAt(wx,wy)){
+        const ex=gAt(px+stepPx,py),wxv=gAt(px-stepPx,py),ny=gAt(px,py+stepPy),syv=gAt(px,py-stepPy);
+        if(Number.isFinite(ex)&&Number.isFinite(wxv)&&Number.isFinite(ny)&&Number.isFinite(syv)){
+          const gx=(ex-wxv)/(2*sx*stepPx),gy=(ny-syv)/(2*sy*stepPy);
+          const sh=Math.max(.18,Math.min(.95,.52+2.4*(-gx-gy)));
+          r=(sh*255)|0;g=(sh*250)|0;b=(sh*236)|0;a=205;
+        }
       }
     }
     const i=(py*OW+px)*4;img.data[i]=r;img.data[i+1]=g;img.data[i+2]=b;img.data[i+3]=a;
   }
   if(terrainLayer==="contour"){
     for(let py=0;py<OH;py++)for(let px=0;px<OW;px++){
-      const e=elevGrid[py*OW+px];if(!isFinite(e))continue;
-      const L=px>0?elevGrid[py*OW+px-1]:e,U=py>0?elevGrid[(py-1)*OW+px]:e;
+      const e=terrElevGrid[py*OW+px];if(!isFinite(e))continue;
+      const L=px>0?terrElevGrid[py*OW+px-1]:e,U=py>0?terrElevGrid[(py-1)*OW+px]:e;
       const band=Math.floor(e/50);
       if((isFinite(L)&&Math.floor(L/50)!==band)||(isFinite(U)&&Math.floor(U/50)!==band)){
         const i=(py*OW+px)*4;img.data[i]=124;img.data[i+1]=111;img.data[i+2]=94;img.data[i+3]=150;
@@ -5752,15 +5766,23 @@ function drawBuildings(){
   }
   ctx.globalAlpha=1;
 }
+let checksCache=null,checksCacheKey="";
 function buildingChecks(){
-  const list=getBuildings(),checks={outsideZone:[],road:[],terrain:[],overlap:[],publicMix:[],frontage:[],perCell:[],centerCap:[],landmark:[],scale:[]},placed=[],cellCount=new Map();
+  // v224（审查 Q13）：按当前状态缓存 + 重叠检查走空间哈希，避免每次悬停/移动做 O(B²) 全量。
+  const list=getBuildings();
+  const ckKey=[landRevision,roadRevision,terrainVer||0,centerRev||0,buildingCacheKey||"",list.length,list[0]?.id||"",list[list.length-1]?.id||"",explicitCenters.length,GROWTH&&growthState?(growthState.activeIds?growthState.activeIds.size:0):0,blockCache?(blockCache.rev||0):0].join("|");
+  if(checksCache&&checksCacheKey===ckKey)return checksCache;
+  const checks={outsideZone:[],road:[],terrain:[],overlap:[],publicMix:[],frontage:[],perCell:[],centerCap:[],landmark:[],scale:[]},placed=[],cellCount=new Map();
+  const OV_G=240,ovGrid=new Map();
+  const ovKeys=f=>{const hw=((f.w||0)/2)+10,hh=((f.h||0)/2)+10,ks=[];const x0=Math.floor((f.x-hw)/OV_G),x1=Math.floor((f.x+hw)/OV_G),y0=Math.floor((f.y-hh)/OV_G),y1=Math.floor((f.y+hh)/OV_G);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ks.push(x+","+y);return ks;};
   for(const b of list){
     const v=land.get(b.cell);
     if(!v||v.zoneId!==b.zoneId||v.zoneType!==b.type)checks.outsideZone.push(b.id);
     if(!footprintInZone(b.footprint,b.zoneId))checks.outsideZone.push(b.id);
     if(!footprintTerrainOk(b.footprint))checks.terrain.push(b.id);
     if(roadClearanceOf(b.footprint,true)<18)checks.road.push(b.id);
-    if(footprintOverlap(b.footprint,placed))checks.overlap.push(b.id);
+    const ok=ovKeys(b.footprint);let near=null;for(const k of ok){const arr=ovGrid.get(k);if(arr){if(!near)near=[];for(const p of arr)if(!near.includes(p))near.push(p);}}
+    if(near&&footprintOverlap(b.footprint,near))checks.overlap.push(b.id);
     if((b.type==="school"&&v.zoneType!=="school")||(b.type==="hospital"&&v.zoneType!=="hospital"))checks.publicMix.push(b.id);
     const hit=nearestRoadSeg(b.footprint.x,b.footprint.y,true);
     if((!hit||hit.d>150)&&!blockAccessAt(b.footprint.x,b.footprint.y))checks.frontage.push(b.id);
@@ -5770,12 +5792,13 @@ function buildingChecks(){
     if(b.landmark&&(!LANDMARK_FORMS.includes(String(b.curve||""))||b.level<2))checks.landmark.push(b.id);
     if(!buildingScaleOk(b.footprint,b.level,!!b.landmark))checks.scale.push(b.id);
     if(b.heightM&&b.widthM&&b.heightM/b.widthM>(b.landmark?7.01:8.01))checks.scale.push(b.id);
-    placed.push(b);
+    placed.push(b);for(const k of ok){let arr=ovGrid.get(k);if(!arr)ovGrid.set(k,arr=[]);arr.push(b);}
   }
   const landmarkCount=list.filter(b=>b.landmark).length;
   if(landmarkCount>3)checks.landmark.push("count:"+landmarkCount);
   const ok=!checks.outsideZone.length&&!checks.road.length&&!checks.terrain.length&&!checks.overlap.length&&!checks.publicMix.length&&!checks.frontage.length&&!checks.perCell.length&&!checks.centerCap.length&&!checks.landmark.length&&!checks.scale.length;
-  return {ok,checks,stats:buildingStats()};
+  checksCache={ok,checks,stats:buildingStats()};checksCacheKey=ckKey;
+  return checksCache;
 }
 // E18：候选格建筑可行性（只读；与 C15 生成规则同一组检查）
 function buildingProbeAtCell(k){
@@ -8318,7 +8341,9 @@ const TIERS={
   village:{name:"聚落",desc:"住宅 + 主街 + 整地；还没有公共服务"},
   empty:{name:"空地",desc:"还没有整地 / 道路 / 住宅"}
 };
+let roadStatsCache=null,roadStatsRev=-1;
 function roadStats(){
+  if(roadStatsCache&&roadStatsRev===roadRevision)return roadStatsCache;
   const levels=new Set();let km=0,regional=false;
   for(const r of roads){
     levels.add(r.level);
@@ -8329,7 +8354,7 @@ function roadStats(){
       if(i)km+=Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y)/1000;
     }
   }
-  return{km,levels,regional};
+  roadStatsCache={km,levels,regional};roadStatsRev=roadRevision;return roadStatsCache;
 }
 function metroStats(){
   let km=0,lines=0;
@@ -8340,8 +8365,10 @@ function metroStats(){
   }
   return{km,lines};
 }
+let comClustersCache=0,comClustersRev=-1;
 function comClusters(){
   // 商业用地连通片（4 邻接），只数够大的片；用于“多中心”的描述
+  if(comClustersRev===landRevision)return comClustersCache;
   const seen=new Set();let n=0;
   for(const k of land.keys()){
     if(seen.has(k))continue;
@@ -8359,7 +8386,7 @@ function comClusters(){
     }
     if(size>=TIER_CLUSTER_MIN)n++;
   }
-  return n;
+  comClustersCache=n;comClustersRev=landRevision;return n;
 }
 function cityTier(s){
   const built=s.prepKm2>0||s.roadKm>0||s.resKm2>0||s.comKm2>0||s.parkKm2>0||s.schools>0||s.hospitals>0||s.metroLines>0;

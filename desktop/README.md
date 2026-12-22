@@ -16,6 +16,11 @@ desktop/
   dem/               离线 DEM 瓦片（.gitignore；不随仓库分发）
 ```
 
+## 安全与调试（v224）
+
+- 正式包 `sandbox:true` + `devTools` 默认关；本地验收/CDP 调试需 `BCITY_ALLOW_DEVTOOLS=1` 启动。
+- 外链仅放行项目仓库；页面导航仅本地同源；4 页 CSP；`safeJoin` realpath；`/first?reset=1` 仅导航；端口占用不换 origin。
+
 ## 运行（开发）
 
 需要 Node.js 18+、macOS。
