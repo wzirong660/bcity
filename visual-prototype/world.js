@@ -4381,20 +4381,12 @@ function reconcileGrowthActive(validateSaved){
     else mDropped++; // 编辑后已压到路/被改区/地形/限高不再成立的旧楼：移除，保证 checks ok
   }
   // 建筑落位可能跨相邻格（footprintInZone 只要求落在同区格内），所以按 3×3 邻域索引已建建筑
-  const activeByCell=new Map();
-  for(const a of active){
-    const [ai,aj]=String(a.cell||"").split(",").map(Number);
-    if(!Number.isFinite(ai)||!Number.isFinite(aj))continue;
-    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
-      const k=(ai+di)+","+(aj+dj);let arr=activeByCell.get(k);if(!arr)activeByCell.set(k,arr=[]);arr.push(a);
-    }
-  }
+  const activeGrid=new Map();for(const a of active)placedGridAdd(activeGrid,a.footprint);
   const blocked=new Set();
   for(const c of cands){
     if(used.has(c.id)){blocked.add(c.id);continue;}
     if(!growthCandidateValidCached(c)){blocked.add(c.id);continue;}
-    const near=activeByCell.get(String(c.cell||""));
-    if(near&&footprintOverlap(c.footprint,near)){blocked.add(c.id);continue;}
+    if(footprintOverlapGrid(c.footprint,activeGrid,1.5)){blocked.add(c.id);continue;}
   }
   growthState.active=active;
   growthState.activeIds=ids;
@@ -4474,16 +4466,10 @@ function growthPlacementInfo(){
   const cands=Array.isArray(st.candidates)?st.candidates:[];
   const active=Array.isArray(st.active)?st.active:[];
   if(_gpCache&&_gpCache.st===st&&_gpCache.cands===st.candidates&&_gpCache.active===st.active&&_gpCache.actLen===active.length&&_gpCache.tv===tv&&_gpCache.lr===landRevision&&_gpCache.rr===roadRevision&&_gpCache.bl===st.blockedIds)return _gpCache.info;
-  const activeCells=new Map(),activeByCell=new Map();
-  for(const b of active){
-    activeCells.set(b.cell,(activeCells.get(b.cell)||0)+1);
-    const [ai,aj]=String(b.cell||"").split(",").map(Number);
-    if(!Number.isFinite(ai)||!Number.isFinite(aj))continue;
-    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
-      const k=(ai+di)+","+(aj+dj);let arr=activeByCell.get(k);if(!arr)activeByCell.set(k,arr=[]);arr.push(b);
-    }
-  }
-  const overlaps=b=>{const near=activeByCell.get(b.cell);return !!(near&&footprintOverlap(b.footprint,near));};
+  const activeCells=new Map(),activeGrid=new Map();
+  for(const b of active){activeCells.set(b.cell,(activeCells.get(b.cell)||0)+1);placedGridAdd(activeGrid,b.footprint);}
+  // v227：重叠判定用 fpBounds 空间网格（旧 3×3 格子对旋转/大进深楼可能漏检；与生成器同一套 SAT/网格）
+  const overlaps=b=>footprintOverlapGrid(b.footprint,activeGrid,1.5);
   let valid=0,placeable=0,emptyPlaceable=0;
   for(const b of cands){
     if(!growthCandidateValidCached(b))continue;
@@ -4542,17 +4528,11 @@ function growthTick(tick){
     }
   }catch(e){}
   const picker=(window.__bcityGrowth&&typeof window.__bcityGrowth.select==="function")?window.__bcityGrowth:GROWTH_FALLBACK_PICKER;
-  const activeCells=new Map(),activeByCell=new Map();
-  for(const b of growthState.active){
-    activeCells.set(b.cell,(activeCells.get(b.cell)||0)+1);
-    const [ai,aj]=String(b.cell||"").split(",").map(Number);
-    if(!Number.isFinite(ai)||!Number.isFinite(aj))continue;
-    for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
-      const k=(ai+di)+","+(aj+dj);let arr=activeByCell.get(k);if(!arr)activeByCell.set(k,arr=[]);arr.push(b);
-    }
-  }
-  // 旧档兼容：候选若与已建建筑重叠（旧生成器/连通性变化导致落位差异；可跨相邻格），一律不再长，保证 C15 overlap 不回归
-  const overlapsActive=b=>{const near=activeByCell.get(b.cell);return !!(near&&footprintOverlap(b.footprint,near));};
+  const activeCells=new Map(),activeGrid=new Map();
+  for(const b of growthState.active){activeCells.set(b.cell,(activeCells.get(b.cell)||0)+1);placedGridAdd(activeGrid,b.footprint);}
+  // 旧档兼容：候选若与已建建筑重叠（旧生成器/连通性变化/大旋转楼跨两格），一律不再长，保证 C15 overlap 不回归
+  // v227：由 3×3 格子改为 fpBounds 空间网格，覆盖旋转/异形/超一格的大楼
+  const overlapsActive=b=>footprintOverlapGrid(b.footprint,activeGrid,1.5);
   const pool=growthState.candidates
     .filter(b=>!growthState.activeIds.has(b.id)&&!(growthState.blockedIds&&growthState.blockedIds.has(b.id))&&growthInView(b))
     // P0：activeCells.get(cell) 为空（空置格）时必须按 0 计；原写法 undefined < n 恒为 false，空置格永远进不了 pool
@@ -5656,17 +5636,17 @@ function buildingChecks(){
   const list=getBuildings();
   const ckKey=[landRevision,roadRevision,terrainVer||0,centerRev||0,buildingCacheKey||"",list.length,list[0]?.id||"",list[list.length-1]?.id||"",explicitCenters.length,GROWTH&&growthState?(growthState.activeIds?growthState.activeIds.size:0):0,blockCache?(blockCache.rev||0):0].join("|");
   if(checksCache&&checksCacheKey===ckKey)return checksCache;
-  const checks={outsideZone:[],road:[],terrain:[],overlap:[],publicMix:[],frontage:[],perCell:[],centerCap:[],landmark:[],scale:[]},placed=[],cellCount=new Map();
-  const OV_G=240,ovGrid=new Map();
-  const ovKeys=f=>{const hw=((f.w||0)/2)+10,hh=((f.h||0)/2)+10,ks=[];const x0=Math.floor((f.x-hw)/OV_G),x1=Math.floor((f.x+hw)/OV_G),y0=Math.floor((f.y-hh)/OV_G),y1=Math.floor((f.y+hh)/OV_G);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ks.push(x+","+y);return ks;};
+  const checks={outsideZone:[],road:[],terrain:[],overlap:[],publicMix:[],frontage:[],perCell:[],centerCap:[],landmark:[],scale:[]},cellCount=new Map();
+  // v227（用户反馈“建筑重叠没改完”）：重叠检查改用 fpBounds（含旋转/异形/多矩形）空间网格；
+  // 旧版用 f.w/f.h 做键，斜向长条楼（如 40×120 旋转 45°）会漏检。
+  const ovGrid=new Map();
   for(const b of list){
     const v=land.get(b.cell);
     if(!v||v.zoneId!==b.zoneId||v.zoneType!==b.type)checks.outsideZone.push(b.id);
     if(!footprintInZone(b.footprint,b.zoneId))checks.outsideZone.push(b.id);
     if(!footprintTerrainOk(b.footprint))checks.terrain.push(b.id);
     if(roadClearanceOf(b.footprint,true)<18)checks.road.push(b.id);
-    const ok=ovKeys(b.footprint);let near=null;for(const k of ok){const arr=ovGrid.get(k);if(arr){if(!near)near=[];for(const p of arr)if(!near.includes(p))near.push(p);}}
-    if(near&&footprintOverlap(b.footprint,near))checks.overlap.push(b.id);
+    if(footprintOverlapGrid(b.footprint,ovGrid,1.5))checks.overlap.push(b.id);
     if((b.type==="school"&&v.zoneType!=="school")||(b.type==="hospital"&&v.zoneType!=="hospital"))checks.publicMix.push(b.id);
     const hit=nearestRoadSeg(b.footprint.x,b.footprint.y,true);
     if((!hit||hit.d>150)&&!blockAccessAt(b.footprint.x,b.footprint.y))checks.frontage.push(b.id);
@@ -5676,7 +5656,7 @@ function buildingChecks(){
     if(b.landmark&&(!LANDMARK_FORMS.includes(String(b.curve||""))||b.level<2))checks.landmark.push(b.id);
     if(!buildingScaleOk(b.footprint,b.level,!!b.landmark))checks.scale.push(b.id);
     if(b.heightM&&b.widthM&&b.heightM/b.widthM>(b.landmark?7.01:8.01))checks.scale.push(b.id);
-    placed.push(b);for(const k of ok){let arr=ovGrid.get(k);if(!arr)ovGrid.set(k,arr=[]);arr.push(b);}
+    placedGridAdd(ovGrid,b.footprint);
   }
   const landmarkCount=list.filter(b=>b.landmark).length;
   if(landmarkCount>3)checks.landmark.push("count:"+landmarkCount);
@@ -5711,7 +5691,7 @@ function buildingProbeAtCell(k){
   return {ok:false,reason,type,level};
 }
 window.__bcityCommunities={list:()=>resCommunityList(),labels:()=>window.__bcityCommunityLabels||{drawn:0,bodies:[]}};
-window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{if(!DBG_API)return false;zoneBuildCache.clear();return true;},rebuild:()=>{if(!DBG_API)return null;buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim"}:null,grow:(tick)=>DBG_API?growthTick(tick):null,diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{if(!DBG_API)return null;growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
+window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,overlapScan:(gap=1.5)=>{const arr=getBuildings(),pairs=[];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(footprintOverlap(arr[i].footprint,[arr[j]],gap))pairs.push([arr[i].id,arr[j].id]);return{pairs,gap,n:arr.length};},checks:()=>buildingChecks(),cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{if(!DBG_API)return false;zoneBuildCache.clear();return true;},rebuild:()=>{if(!DBG_API)return null;buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim"}:null,grow:(tick)=>DBG_API?growthTick(tick):null,diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{if(!DBG_API)return null;growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
 // A5-M2：建筑层独立开关（只影响绘制，不影响 building 数据/生长）
 {
   const bar=document.getElementById("bldgBar"),btn=document.getElementById("bldgToggle");

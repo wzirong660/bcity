@@ -1,0 +1,513 @@
+{
+ "when": "2026-12-22",
+ "method": "brute SAT gap=1.5 over all building pairs (Python mirror of fpRects/satOverlap)",
+ "savesScanned": 84,
+ "savesWithOverlap": 0,
+ "totalOverlapPairs": 0,
+ "rows": [
+  {
+   "file": "整地补完-v208/restart/restart-v208-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿修复-2026-12-17/restart-v196-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿修复-2026-12-17/save-slot01-用户新编辑-备份130150.json",
+   "n": 85,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿修复-2026-12-17/save-slot01-用户新编辑-2026-12-17-1228.json",
+   "n": 85,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "建筑不叠与多样-v217/restart/restart-v217-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/restart-baseline-save01.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/fixture-main-import-A.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/fixture-main-import-noname.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/阶段2-截图/restart-baseline-save01.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/阶段2-截图/fixture-main-import-A.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "审查收口-2026-12-16/阶段2-截图/fixture-main-import-noname.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "傻瓜修路-v205/restart/restart-v205-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "道路连接优化-2026-12-20/restart/restart-v201-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "建筑重叠加固-v227/evidence/final-save.json",
+   "n": 189,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "建筑重叠加固-v227/restart/restart-v227-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "道路补完-v209/restart/restart-v209-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "街区设区与成长目标-v222/restart/restart-v222-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿诊断-2026-12-17/repaired-slot3-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿诊断-2026-12-17/save-slot01-用户新编辑-备份130150.json",
+   "n": 85,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "卡顿诊断-2026-12-17/save-slot01-用户新编辑-2026-12-17-1228.json",
+   "n": 85,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "200km视野-v203/restart/restart-v203-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "道路主次-v202/restart/restart-v202-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "住宅商业区分-v216/restart/restart-v216-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "一步画区与升级气泡-v211/restart/restart-v211-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "缩放顺手-v207/restart/restart-v207-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "整地道路地形修复-v221/restart/restart-v221-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "交通P0-v200/app01-drift-50roads-before-restore.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "交通P0-v200/restart/restart-v200-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v6-v1末次-2026-12-18.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v7-v2骨架封顶-2026-12-18.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v5-修复生长-2026-12-17.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v2.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v4-优化后.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v3-命名.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台.json",
+   "n": 210,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v9-v199生命周期-2026-12-18.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v8-v198建成度-2026-12-18.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家新档-2026-12-16/save-slot01-江湾云台-v1.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "建筑规模与层级-v220/restart/restart-v220-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "独立审查修复-v223/restart/restart-v223-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "独立地铁系统-v218/restart/restart-v218-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "长局性能与加固-v224/longrun/final-save.json",
+   "n": 189,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "长局性能与加固-v224/restart/restart-v224-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "普通玩家层-v213/restart/restart-v213-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "saveux-2026-12-16/fixture-main-import-A.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "saveux-2026-12-16/fixture-main-import-noname.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "saveux-2026-12-16/fixture-import-B-覆盖测试城.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "saveux-2026-12-16/fixture-import-A-导入测试城.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "saveux-2026-12-16/export-slot01-江湾云台.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "进阶玩家层-v214/restart/restart-v214-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "普通玩家层-v212/restart/restart-v212-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "骨架封顶-2026-12-18/restart-v197-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "进阶玩家层-v215/restart/restart-v215-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "整地优化-v206/restart/restart-v206-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "Q8平滑命中-v226/evidence/final-save.json",
+   "n": 189,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "Q8平滑命中-v226/restart/restart-v226-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "v224-长局与大城基线/10h-G1/final-save.json",
+   "n": 189,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "直觉打磨-v210/restart/restart-v210-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-pre-fix/G1-v197-prefix/final-save.json",
+   "n": 8,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/门禁-v199/restart-v199-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G6/final-save.json",
+   "n": 258,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G1/final-save.json",
+   "n": 170,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G8/final-save.json",
+   "n": 351,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G9/final-save.json",
+   "n": 39,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G7/final-save.json",
+   "n": 73,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G2/final-save.json",
+   "n": 254,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G5/final-save.json",
+   "n": 85,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G4/final-save.json",
+   "n": 340,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G3/final-save.json",
+   "n": 266,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs-v198-full/G10/final-save.json",
+   "n": 178,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G6/final-save.json",
+   "n": 261,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G1/final-save.json",
+   "n": 170,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G8/final-save.json",
+   "n": 345,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G9/final-save.json",
+   "n": 39,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G7/final-save.json",
+   "n": 84,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G2/final-save.json",
+   "n": 255,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G5/final-save.json",
+   "n": 77,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G4/final-save.json",
+   "n": 325,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G3/final-save.json",
+   "n": 267,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "玩家10组-10h生命周期-2026-12-18/runs/G10/final-save.json",
+   "n": 157,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "建筑形态真实描边-v219/restart/restart-v219-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "清理与证据-v225/evidence/final-save.json",
+   "n": 189,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "清理与证据-v225/restart/restart-v225-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  },
+  {
+   "file": "交互体检-2026-12-20/restart/restart-v204-baseline-raw.json",
+   "n": 155,
+   "overlapGap1_5": 0,
+   "examples": []
+  }
+ ]
+}

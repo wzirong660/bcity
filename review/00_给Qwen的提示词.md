@@ -1,15 +1,23 @@
-# 给 Qwen 的复审提示词（v226，整段复制）
+# 给 Qwen 的复审提示词（v227，整段复制）
 
-> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/09_Q8平滑命中与DEM_v226.md`、`review/08_清理与证据_v225.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
+> 用法：把下面整段复制给 Qwen；仓库地址 <https://github.com/wzirong660/bcity>（公开）。建议先读 `review/README.md`、`review/10_建筑重叠加固_v227.md`、`review/09_Q8平滑命中与DEM_v226.md`、`review/07_长局性能与加固_v224.md` 与 `review/06_独立审查回应_v223.md`，再按 `review/` 顺序读；代码在仓库根，可按行号/函数名跳读。
 
 ---
 
-你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v226** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
+你是资深**游戏产品 / 前端架构 / 模拟系统 / 测试 / 开源工程**审查专家。请对 **Bcity v227** 做**复审**（仓库：<https://github.com/wzirong660/bcity>）。这不是让你“帮忙夸”，而是请你：
 1. **验证上一轮独立审查（v221 包，Q0–Q41）的修复是否真的成立**；
 2. 找 v223 修复引入的新问题/回归；
 3. 对未修项与下一版路线给可执行建议。
 
-## 〇、v226 最新变化（先看 review/09）
+## 〇、v227 最新变化（先看 review/10）
+
+- **回应用户「建筑重叠没改完」**：复现 v224 真实漏检——`buildingChecks` 用 `f.w/f.h` 空间键，旋转长条楼 40×120@45° A(2840,2600)/B(2910,2530) SAT 真实重叠但 v226 `checks.overlap=[]`；`reconcileGrowthActive/growthPlacementInfo/growthTick` 3×3 邻格也漏跨格大楼。
+- **修复**：四处重叠判定统一改用 `fpBounds`+250m 网格+SAT；旋转对现捕获（`['tB']`）；`activeByCell` 0 处、`footprintOverlapGrid` 7 处；只读 `overlapScan`。10h 189/01 155/工作区 84 份存档全量 SAT → 0 重叠。
+- **1000 栋洁净压力**：v224 重叠克隆（视觉误导）→ v227 城外环带 120m 格+SAT 避让，1000 栋/0 重叠；性能 189 冷 1.8ms、洁净 1000 冷 4.0ms、elev 16.5/9.4ms。
+- **验证**：accept 37/37、restart 9/9、audit 27/27、ci 16/16；门禁 7/7 新鲜 @`646ae498`；01 不变；0 错。
+- **若真实游玩仍见叠楼**：请发截图/存档/位置（当前 84 份存档 0 实际重叠；也可能旧缓存/02-03 存档被验收清理/视觉贴近）。
+
+## 〇b、v226 变化（review/09）
 
 - **Q8 完成**：旧档弯道命中/吸附/重叠/拆除统一按 `roadSmoothPts`；命中映射回 raw 段索引插节点，raw 控制点不迁移/不重写；`__bcityRoadDebug.hit/smooth/raw` 只读。旧档 8 点阶梯：平滑距 raw 34.4m、平滑命中 0.03m、气泡可开、新路起点吸附 0.03m、旧 raw 8→9 仅 +1。
 - **离线 DEM z15 CORS**：Q8 放大 1.2 暴露 334 条 CORS error（v223 去全局 ACAO 后 `/dem` 重定向 `<img crossorigin>` 被拦）→ 仅 `/dem/` 恢复 `ACAO:*`（API 无 ACAO）；audit 新增检查通过。

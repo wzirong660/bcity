@@ -6,6 +6,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [`V227_OVERLAP_FIX.md`](V227_OVERLAP_FIX.md) | **v227**：建筑重叠检查补全（`fpBounds`+250m 网格+SAT 替换 w/h 键与 3×3 格）；旋转长条漏检复现/修复；84 存档 0 重叠；1000 栋洁净压力测试（当前生效） |
 | [`V226_Q8_SMOOTH_HIT.md`](V226_Q8_SMOOTH_HIT.md) | **v226**：Q8 旧档弯道命中/吸附统一走平滑线（raw 不迁移）+ 离线 DEM z15 CORS 修复（当前生效） |
 | [`V225_DEADCODE_EVIDENCE.md`](V225_DEADCODE_EVIDENCE.md) | **v225**：Q17 死代码清理（-159 行）、Q16 e16-prep-current + c14 重跑 FAIL 记录、Q8 owner 说明（当前生效） |
 | [`V224_LONGRUN_PERF.md`](V224_LONGRUN_PERF.md) | **v224**：10h 长局基线（F-19 实锤：tick180 长满、9h 静止）、性能三件（Q13/Q14/Q20）、Electron/CSP 加固（Q37/Q38）、未修项与 v225 路线（当前生效） |

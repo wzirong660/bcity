@@ -1,3 +1,15 @@
+## v227 · 2026-12-22（建筑重叠检查补全 + 1000 栋洁净压力测试；回应用户「重叠没改完」）
+
+> 详见 `docs/V227_OVERLAP_FIX.md`。
+
+- **真实缺口（v224 引入）**：`buildingChecks` 重叠空间键用 `f.w/f.h`，旋转长条/异形/大进深楼会漏检；生长/协调/placeable 的 3×3 邻格门禁会漏跨格大楼。复现：40×120 转 45° 两栋 A(2840,2600)/B(2910,2530) SAT 真实重叠，v226 `checks.overlap=[]`。
+- **修复**：`buildingChecks`、`reconcileGrowthActive`、`growthPlacementInfo`、`growthTick` 全部改用生成器同款 **`fpBounds` + 250m 网格 + SAT**（`placedGridAdd`/`footprintOverlapGrid`）；新增只读 `__bcityBuildings.overlapScan(gap)`。v227 中旋转对 `checks.overlap=['tB']`、`overlapScan=[['tA','tB']]`；`activeByCell` 0 处、`footprintOverlapGrid` 7 处。
+- **数据核查**：10h 189 栋、01 155 栋、工作区 **84 份存档**全量 SAT（gap1.5）→ **0 对重叠**；增量建街/加小区/改密度/升路/撤销重做/重载/斜向旋转楼 0 重叠。
+- **1000 栋压力测试去重叠**：原 v224 用重叠克隆（视觉误导）；v227 将 811 克隆排入城外环带（120m 格、逐栋 SAT 避让）→ `total 1000 / overlapScan 0 / checks.overlap 0`；性能：189 冷 1.8ms/热 0、洁净 1000 冷 4.0ms/热 0、pan p95 9.5、zone 9.8、elev 16.5(1000)/9.4(189)。
+- **版本**：`world.js?v=227`、`world.css?v=61`；`world.js` 12,891 行 / 653 函数 / 59 API；无玩法/规则/存档变化；01 不变。
+- **验证**：accept 37/37、restart 9/9、audit **27/27**（+Q227；Q13/Q14 改洁净 1000）、ci 16/16；门禁当前 **7/7** 新鲜 @46d941c1；q8/e16 按 v227 重生成 4/4；01 rawNorm `64c73dc7799ccd3f`；0 console error（排除故意 403）。
+- **仍未修**：F-19（10h 静止/候选补种）、F-24 + c14、F-25 文案、F-27；Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39。
+
 ## v226 · 2026-12-22（Q8 旧档弯道命中/吸附统一走平滑线 + 离线 DEM z15 CORS 修复；不加玩法）
 
 > v224 计划「旧档/证据（Q8/Q16/Q17）」收尾；详见 `docs/V226_Q8_SMOOTH_HIT.md`。

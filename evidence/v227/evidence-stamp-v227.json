@@ -1,0 +1,70 @@
+{
+ "when": "2026-12-22",
+ "codeHead": "46d941c1",
+ "policy": "v227：当前证据 7 件（accept/restart/audit/overlap/bigcity/q8/e16）绑定当前 HEAD；历史 17 份 fixture 仍 stamped-stale；e16 旧 obsolete；c14 写 rerunV224(FAIL→F-24)。",
+ "currentEvidence": {
+  "accept/accept-v227.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v227-after.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "None/9 PASS"
+  },
+  "audit/audit-v227.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "27/27 PASS"
+  },
+  "overlap/manifest.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "ok"
+  },
+  "bigcity/perf.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "ok"
+  },
+  "q8/manifest.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "ok"
+  },
+  "E_界面与输入/art/e16-prep-current/manifest.json": {
+   "head": "46d941c1",
+   "versions": {
+    "js": "world.js?v=227",
+    "css": "world.css?v=61",
+    "head": "46d941c1"
+   },
+   "summary": "ok"
+  }
+ }
+}

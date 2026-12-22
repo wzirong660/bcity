@@ -1,0 +1,116 @@
+{
+  "head": "e252dbb4",
+  "versions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+  },
+  "task": "E16 整地确认方式 C",
+  "createdAt": "2026-12-17T19:41:50.092Z",
+  "url": "http://127.0.0.1:8812/visual-prototype/world.html?preset=jianghui&slot=3&notutorial=1&scale=0.32&cx=2500&cy=2500",
+  "results": [
+    {
+      "name": "找到自动整地平地",
+      "ok": true,
+      "detail": "2500,2500"
+    },
+    {
+      "name": "自动整地：画完先进入预览（未确认）",
+      "ok": true,
+      "detail": "{\"editRect\":true}"
+    },
+    {
+      "name": "自动整地 Enter：仍留在整地工具",
+      "ok": true,
+      "detail": "{\"tool\":\"prepare\"}"
+    },
+    {
+      "name": "自动整地 Enter：prep +1",
+      "ok": true,
+      "detail": "prep 0→1"
+    },
+    {
+      "name": "确认后笔刷立即隐藏",
+      "ok": true,
+      "detail": "{\"editRect\":false,\"brush\":false,\"mx\":-1}"
+    },
+    {
+      "name": "不移动：不会绘制/生成新块",
+      "ok": true,
+      "detail": "prep=1 brush=false"
+    },
+    {
+      "name": "移动后笔刷恢复",
+      "ok": true,
+      "detail": "{\"brush\":true,\"mx\":920,\"label\":\"自动整地 · 拖角/旋转 · 回车确认\"}"
+    },
+    {
+      "name": "笔刷「小」松手：prep +1、笔刷隐藏",
+      "ok": true,
+      "detail": "{\"prep\":2,\"brush\":false,\"tool\":\"prepare\"}"
+    },
+    {
+      "name": "笔刷「小」移动后恢复",
+      "ok": true,
+      "detail": "{\"brush\":true}"
+    },
+    {
+      "name": "笔刷「中」松手：prep +1、笔刷隐藏",
+      "ok": true,
+      "detail": "{\"prep\":3,\"brush\":false,\"tool\":\"prepare\"}"
+    },
+    {
+      "name": "笔刷「中」移动后恢复",
+      "ok": true,
+      "detail": "{\"brush\":true}"
+    },
+    {
+      "name": "笔刷「大」松手：prep +1、笔刷隐藏",
+      "ok": true,
+      "detail": "{\"prep\":4,\"brush\":false,\"tool\":\"prepare\"}"
+    },
+    {
+      "name": "笔刷「大」移动后恢复",
+      "ok": true,
+      "detail": "{\"brush\":true}"
+    },
+    {
+      "name": "确认后可继续整下一块（工具不变）",
+      "ok": true,
+      "detail": "prep 4→5"
+    },
+    {
+      "name": "0 pageerror / console error",
+      "ok": true,
+      "detail": "0 error"
+    },
+    {
+      "name": "check.py 6/6",
+      "ok": true,
+      "detail": "未提供日志"
+    }
+  ],
+  "frames": [
+    "01-auto-preview.png",
+    "02-after-confirm-no-move.png",
+    "03-after-move.png"
+  ],
+  "errors": [],
+  "checkPy": "PASS 6/6",
+  "final": {
+    "tool": "cursor",
+    "prepSize": 2,
+    "prep": 5,
+    "editRect": false,
+    "mx": -1,
+    "my": -1,
+    "brush": false,
+    "brushLabel": "整地 · 406m",
+    "tip": "拖拽平移 · 滚轮缩放 · 选择工具编辑"
+  },
+  "producedHead": "370d185c",
+  "stamped": true,
+  "stampNote": "v221→v222 期间仅对齐版本戳，未重跑（见 00_总揽/验收/*/evidence-stamp.json）；v223 起不再作为当前版本新鲜度证据（producedHead 为最后一次真实运行）",
+  "obsolete": true,
+  "obsoleteNote": "E16「整地确认方式 C（确认按钮/确认后隐藏笔刷）」已在 v206 被「拖框/点一下→自动成块」取代；v225 起用 e16-prep-current 验证现行整地流程。旧 manifest 保留为历史，不再重跑。"
+}
