@@ -5,6 +5,8 @@
 - 性质：**唯一开发者需求事实源**
 - 其他文档与本文冲突时，以本文为准。
 
+> **v229 增量（2026-12-23，F-19 长局复活）**：新街区城在候选耗尽后按 157 tick/波补种/加密候选（最多 16 波，保留既有 active/候选；不清零重载波次）；新街区城目标容量 = 基础候选容量 × 1.8（加密预留，避免补种稀释 built 导致人口崩）；01 与旧存档 target=base 口径不变、不写新键；`growthSnapshot` 新街区城写 `targetCapacity/targetFactor/wave`。F-19 回归：10h tick180 256 栋/45,732 人 → tick2160 382 栋/65,677 人（+93%/+44%），13 波，重载保留并续长，perf 0 长任务。F-19b（builtRatio=1 后密度升级/用地扩容）未做；**ESLint 182 errors/226 warnings 为下一项（Q1 硬门禁）**。详见 `docs/V229_F19_LONGRUN.md`。
+>
 > **v228 增量（2026-12-22，校园独立用地 + 01 清理）**：学校/医院放置必须在附近自动选 2×2 格（240×240m）空地，从原用地切出 school/hospital 区（不压楼不压路）；街区标签「·含学校/·含医院」；gen4 长 2 校园楼+场地；院区收进 240m；撤销还原；不删原有建筑。01 展示档 v2：云台小学/江汇医院独立校园（0 楼移除），道路 47→43 去重（贴行 0），155 栋/22 标签/checks/0 重叠保持；sim/rawNorm/seed 更新（owner 反馈覆盖旧 01 raw 不变红线）。F-19/F-24 仍 open。详见 `docs/V228_CAMPUS_01V2.md`。
 >
 > **v227 增量（2026-12-22，建筑重叠加固）**：`buildingChecks` 重叠检查、`reconcileGrowthActive`、`growthPlacementInfo`、`growthTick` 的生长重叠门禁统一改用 `fpBounds`（旋转/异形真实包围盒）+ 250m 网格 + SAT（生成器同款）；修复 v224 用 `f.w/f.h` 键漏检旋转长条楼、以及 3×3 邻格漏跨格大楼；新增只读 `__bcityBuildings.overlapScan`；1000 栋压力测试改为 0 重叠洁净克隆；无玩法/规则/存档变化；F-19/F-24 仍 open。详见 `docs/V227_OVERLAP_FIX.md`。

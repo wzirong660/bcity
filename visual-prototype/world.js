@@ -3401,7 +3401,12 @@ let buildingCache=null,buildingCacheKey="",buildingSeq=0,buildingStatsCache=null
 let zoneBuildCache=new Map(); // B 线：按 zone 的建筑生成缓存（增量 rebuild）
 let buildingVisible=BUILDINGS; // A5-M2：建筑层独立开关，只影响绘制
 let growthState=null;
-let growthPickedTotal=0,growthToastAt=0,growthHintAt=0,growthHintKey=""; // P0-1：本次生长出的新楼计数（用于 HUD「新楼 +N」/存档恢复）；growthHintAt/growthHintKey=细区/长满轻提示节流（同一满格状态只提示一次）
+let growthPickedTotal=0,growthToastAt=0,growthHintAt=0,growthHintKey="";
+// v229（F-19 长局复活）：候选长满后按小时级补种/加密——每约 0.87 设计小时（157 tick）在 placeable 耗尽时，
+// 用新 wave seed 重新生成一批候选（保留已建/已有候选，重映射 id；不改存档结构；重载后按 tick 重新计时）。
+const GROWTH_WAVE_INTERVAL=157, GROWTH_WAVE_MAX=16;
+let growthWave=0,growthNextWaveTick=180,growthWavesAdded=0,growthWaveLog=[];
+function resetGrowthWaves(tick,startWave=0){growthWave=Math.max(0,Math.min(GROWTH_WAVE_MAX,Math.floor(Number(startWave)||0)));growthWavesAdded=0;growthWaveLog=[];growthNextWaveTick=tick>=0?tick+GROWTH_WAVE_INTERVAL:180;} // P0-1：本次生长出的新楼计数（用于 HUD「新楼 +N」/存档恢复）；growthHintAt/growthHintKey=细区/长满轻提示节流（同一满格状态只提示一次）
 let growthDemRetryTimer=0,growthDemRetry=0; // P0：DEM/地形后到时的候选补刷新（非 boot 模式/重载也能自动恢复 rGrow 与锚点）
 // W1：depth 权重生成 seed（同 seed 复现；?seed= 便于复现/测试）
 let buildingSeedOverride=0;
@@ -4219,6 +4224,10 @@ function initGrowth(key){
   const all=generateBuildings();
   // 首片只从合法候选里选（中心/限高导致的异常候选不进 active，避免一开局 checks 就红）
   const active=firstGrowthActive(all.filter(growthCandidateValidCached));
+  // v229（F-19）：新街区城把“加密预留”计入目标容量（基础候选容量 × 1.8；实测 10h 加密后已建容量≈1.83×基础），
+  // 使人口/就业/财政随补种加密持续增长，而不是基础候选长满后立刻顶到上限；01（旧画区）与已有存档 target=base，口径不变。
+  const baseCap0=all.reduce((s,b)=>s+(Number(b.capacity)||0),0);
+  const targetFactor0=(GROWTH_MODE===2&&blockModeOn())?1.8:1;
   growthState={
     key,
     candidates:all,
@@ -4232,10 +4241,14 @@ function initGrowth(key){
     lastPicked:[],
     restored:false,
     stale:false,
+    baseFullCapacity:baseCap0,
+    targetFactor:targetFactor0,
+    targetCapacity:baseCap0*targetFactor0,
   };
   growthLocked=false;
   growthPickedTotal=0;
   growthDemRetry=0;
+  resetGrowthWaves(-1);
   buildingCache=active;
   buildingStatsCache=null;
   updateGrowthTag();
@@ -4339,6 +4352,16 @@ function refreshGrowthCandidates(key){
   growthState.key=key;
   growthState.candidates=generateBuildings();
   growthState.stale=false;
+  const baseCapR=growthState.candidates.reduce((s,b)=>s+(Number(b&&b.capacity)||0),0);
+  let tfR=Number(growthState.targetFactor);
+  if(!Number.isFinite(tfR)||tfR<1)tfR=1;
+  tfR=Math.min(2.5,tfR);
+  growthState.baseFullCapacity=baseCapR;
+  growthState.targetFactor=tfR;
+  growthState.targetCapacity=baseCapR*tfR;
+  // F-19：保留当前波次（重载后 refresh 不得把已保存/已进行的波次清零；旧种子重放会空转）；下一波按当前 tick 重新计时
+  resetGrowthWaves(growthState.tick,growthWave); // 候选重算（编辑/DEM 后到）后继续补种；已建楼栋保留
+  growthState.reconcile=growthState.reconcile||null;
   growthState.terrainVer=(typeof terrainVer!=="undefined"?terrainVer:0);
   // DEM/地形后到：候选仍为空但已有分区 → 安排短延迟重试（非 boot 模式/重载打开旧档时也能自动恢复 rGrow/锚点）
   if(growthState.candidates.length)growthDemRetry=0;
@@ -4504,8 +4527,14 @@ function growthPickerIsLocal(){return !!(window.__bcityGrowth&&window.__bcityGro
 // 逐格 ratio 会把“155 栋集中在 70 格”的 01 城压成 0.147；统一建成度更符合“已建/候选容量比”的直觉。
 function growthBuiltRatio(){
   if(!GROWTH||!growthState)return null;
+  // v229（F-19）：分母固定为“基础候选容量”（首波候选，补种前的基数）；补种/加密候选只增加已建，
+  // 不稀释建成度——否则 sim 的 built=Σ已建/Σ候选 会随补种骤降，出现“楼越多、人口/就业越少”的反常。
   let full=0,built=0;
-  for(const b of growthState.candidates||[]){if(b)full+=Number(b.capacity)||0;}
+  const target=Number(growthState.targetCapacity);
+  const baseline=Number(growthState.baseFullCapacity);
+  if(Number.isFinite(target)&&target>0)full=target;
+  else if(Number.isFinite(baseline)&&baseline>0)full=baseline;
+  else for(const b of growthState.candidates||[]){if(b)full+=Number(b.capacity)||0;}
   for(const b of growthState.active||[]){if(b)built+=Number(b.capacity)||0;}
   if(!(full>0))return null;
   return Math.max(0,Math.min(1,built/full));
@@ -4551,6 +4580,48 @@ function updateGrowthTag(){
   el.dataset.v=txt;el.textContent=txt;
   el.title="已长出的新楼（规则建筑）"+(growthPickerIsLocal()?" · 本地生长": " · sim 生长")+"；暂停时保留，继续播放会继续长";
 }
+// v229（F-19 长局复活）：placeable 耗尽且到达补种时刻时，换一个 wave seed 重新生成候选（加密/补种）。
+// 已建 active、既有候选、blockedIds 全部保留；只追加新候选并重映射 id；不改存档结构（重载后按 tick 重新计时）。
+function growthWaveCapacity(){
+  let cap=0;
+  for(const [k,v] of land){const t=v&&(v.zoneType||v.use||v.type);if(t==="res"||t==="com"||t==="park"||t==="school"||t==="hospital")cap+=Math.max(1,Math.min(3,Math.floor(Number(v.depth||v.level||1))||1));}
+  return Math.min(900,cap);
+}
+function replenishGrowthCandidates(tick){
+  if(!GROWTH||!growthState)return 0;
+  if(growthWave>=GROWTH_WAVE_MAX)return 0;
+  if(tick<growthNextWaveTick)return 0;
+  let gi=null;try{gi=growthPlacementInfo();}catch(e){}
+  if(gi&&gi.placeable>2){growthNextWaveTick=tick+30;return 0;} // 还有可落位候选，先让它长完再补
+  if(!growthState.active.length)return 0;
+  if(growthState.active.length>=growthWaveCapacity())return 0; // 地块等级容量（每格 max(1,level)）满了才算真长满
+  const baseSeed=buildingSeedValue()>>>0;
+  const waveIndex=growthWave+1;
+  const waveSeed=((baseSeed+Math.imul(waveIndex,2654435761))>>>0)||1;
+  const cacheSnap=new Map(zoneBuildCache),seqBefore=buildingSeq,prevOverride=buildingSeedOverride;
+  let rawCands=[];const t0=performance.now();
+  try{buildingSeedOverride=waveSeed;rawCands=generateBuildings();}catch(e){rawCands=[];}
+  finally{buildingSeedOverride=prevOverride;zoneBuildCache.clear();for(const [k,v] of cacheSnap)zoneBuildCache.set(k,v);buildingSeq=seqBefore;}
+  let maxSeq=0;
+  for(const b of growthState.active)maxSeq=Math.max(maxSeq,parseInt(String(b.id).slice(1))||0);
+  for(const b of growthState.candidates)maxSeq=Math.max(maxSeq,parseInt(String(b.id).slice(1))||0);
+  let added=0;
+  for(const c of rawCands){
+    if(!c||!c.id||!c.cell||!c.footprint||!Array.isArray(c.footprint.rects))continue;
+    c.id="b"+(++maxSeq);
+    if(Object.prototype.hasOwnProperty.call(c,"_cv"))delete c._cv;
+    growthState.candidates.push(c);added++;
+  }
+  growthWave=waveIndex;
+  growthNextWaveTick=tick+GROWTH_WAVE_INTERVAL;
+  if(added){
+    growthWavesAdded+=added;
+    growthWaveLog.push({wave:waveIndex,tick,seed:waveSeed,added,ms:+(performance.now()-t0).toFixed(1),active:growthState.active.length,pending:growthState.candidates.length});
+    if(growthWaveLog.length>24)growthWaveLog.shift();
+    _gpCache=null;growthHintKey="";buildingStatsCache=null;
+  }
+  return added;
+}
 function growthTick(tick){
   if(!GROWTH)return [];
   getBuildings();
@@ -4582,6 +4653,8 @@ function growthTick(tick){
       growthState.terrainVer=tv;
     }
   }catch(e){}
+  // v229（F-19）：候选长满/耗尽时按小时级补种/加密（placeable>2 时顺延）；10h 长局不再 tick180 后静止
+  try{if(n>=0)replenishGrowthCandidates(n);}catch(e){}
   const picker=(window.__bcityGrowth&&typeof window.__bcityGrowth.select==="function")?window.__bcityGrowth:GROWTH_FALLBACK_PICKER;
   const activeCells=new Map(),activeGrid=new Map();
   for(const b of growthState.active){activeCells.set(b.cell,(activeCells.get(b.cell)||0)+1);placedGridAdd(activeGrid,b.footprint);}
@@ -4650,7 +4723,12 @@ function growthTick(tick){
           const hintKey=gi.candidates+"|"+gi.active+"|"+gi.valid;
           if(hintKey!==growthHintKey){
             let msg="";
-            if(gi.active>0){msg="本区候选已长满/暂无可落位（候选 "+gi.candidates+"）";}
+            if(gi.active>0){
+              const waiting=growthWave<GROWTH_WAVE_MAX&&gi.active<growthWaveCapacity();
+              msg=waiting
+                ?("本区候选已长满/暂无可落位（候选 "+gi.candidates+"）；约 "+Math.max(0,growthNextWaveTick-n)+" tick 后补种/加密新一批")
+                :("本区候选已长满/暂无可落位（候选 "+gi.candidates+"）");
+            }
             else if(gi.valid===0&&growthZonesTerrainReady()){
               msg="暂无楼可落位：候选 "+gi.candidates+" 栋、0 栋合规（区太窄/离路不足/地形受限）；加宽区或降低密度";
             }
@@ -4751,6 +4829,8 @@ function growthSnapshot(){
     activeIds:[...growthState.activeIds],
     lastPicked:growthState.lastPicked.slice(),
     pickedTotal:growthPickedTotal,
+    ...(Number(growthState.targetFactor)>1?{targetCapacity:Math.round(Number(growthState.targetCapacity)||0),targetFactor:+Number(growthState.targetFactor).toFixed(3)}:{}),
+    ...(growthWave>0?{wave:growthWave}:{}), // F-19：重载后从下一波继续补种（01/旧档 wave=0 不写此键）
   };
 }
 function restoreGrowthSave(snap,buildings){
@@ -4768,6 +4848,15 @@ function restoreGrowthSave(snap,buildings){
   if(!active.length&&zoneStats().count>0)active=firstGrowthActive(base.filter(growthCandidateValidCached));
   const seed=Number.isFinite(Number(snap.seed))?(Number(snap.seed)>>>0):defaultGrowthSeed();
   const tick=Number.isFinite(Number(snap.tick))?Math.max(-1,Math.floor(Number(snap.tick))):-1;
+  // v229（F-19）：新街区城存档带 targetCapacity/targetFactor（加密预留）与 wave；旧档/01 无这些键 → target=base、wave=0，口径不变。
+  // 注意：读档瞬间 DEM/候选可能尚未就绪（baseCapS 可能为 0），因此优先按 targetFactor 恢复，targetCapacity 兜底；
+  // 之后 refreshGrowthCandidates 会用真实 baseCapR×targetFactor 重算。
+  const baseCapS=base.reduce((s,b)=>s+(Number(b&&b.capacity)||0),0);
+  let targetCapS=baseCapS,tfS=1;
+  {const sf=Number(snap.targetFactor),tc=Number(snap.targetCapacity);
+    if(Number.isFinite(sf)&&sf>=1){tfS=Math.min(2.5,sf);targetCapS=(Number.isFinite(tc)&&tc>0)?tc:(baseCapS>0?baseCapS*tfS:0);}
+    else if(Number.isFinite(tc)&&tc>0&&baseCapS>0){tfS=Math.max(1,Math.min(2.5,tc/baseCapS));targetCapS=baseCapS*tfS;}}
+  const savedWave=Math.max(0,Math.min(GROWTH_WAVE_MAX,Math.floor(Number(snap.wave)||0)));
   growthState={
     key,candidates:base,active,
     activeIds:new Set(active.map(b=>b.id)),
@@ -4777,9 +4866,13 @@ function restoreGrowthSave(snap,buildings){
     lastPicked:Array.isArray(snap.lastPicked)?snap.lastPicked.map(String):[],
     restored:true,
     stale:false,
+    baseFullCapacity:baseCapS,
+    targetFactor:tfS,
+    targetCapacity:targetCapS,
   };
   growthLocked=true;
   growthPickedTotal=Number.isFinite(Number(snap.pickedTotal))?Math.max(0,Math.floor(Number(snap.pickedTotal))):0;
+  resetGrowthWaves(tick,savedWave); // F-19：重载后保留已补种波次，并按当前 tick 重新计时（已建含加密楼保留；reconcile 兜住未匹配的加密楼）
   growthState.blockedIds=new Set();
   reconcileGrowthActive(false); // DEM/道路图未就绪时不做几何合法性剔除；后续 refresh/tick 再校验
   updateGrowthTag();
@@ -5746,7 +5839,7 @@ function buildingProbeAtCell(k){
   return {ok:false,reason,type,level};
 }
 window.__bcityCommunities={list:()=>resCommunityList(),labels:()=>window.__bcityCommunityLabels||{drawn:0,bodies:[]}};
-window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,overlapScan:(gap=1.5)=>{const arr=getBuildings(),pairs=[];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(footprintOverlap(arr[i].footprint,[arr[j]],gap))pairs.push([arr[i].id,arr[j].id]);return{pairs,gap,n:arr.length};},checks:()=>buildingChecks(),cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{if(!DBG_API)return false;zoneBuildCache.clear();return true;},rebuild:()=>{if(!DBG_API)return null;buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim"}:null,grow:(tick)=>DBG_API?growthTick(tick):null,diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{if(!DBG_API)return null;growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
+window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,overlapScan:(gap=1.5)=>{const arr=getBuildings(),pairs=[];for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++)if(footprintOverlap(arr[i].footprint,[arr[j]],gap))pairs.push([arr[i].id,arr[j].id]);return{pairs,gap,n:arr.length};},checks:()=>buildingChecks(),cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{if(!DBG_API)return false;zoneBuildCache.clear();return true;},rebuild:()=>{if(!DBG_API)return null;buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim",wave:growthWave,nextWaveTick:growthNextWaveTick,waveAdded:growthWavesAdded,waveMax:GROWTH_WAVE_MAX,waveInterval:GROWTH_WAVE_INTERVAL,waveLog:growthWaveLog.slice(),capacity:growthWaveCapacity(),baseFull:growthState.baseFullCapacity||0,target:Math.round(Number(growthState.targetCapacity)||0),targetFactor:growthState.targetFactor||1}:null,grow:(tick)=>DBG_API?growthTick(tick):null,diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{if(!DBG_API)return null;growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
 // A5-M2：建筑层独立开关（只影响绘制，不影响 building 数据/生长）
 {
   const bar=document.getElementById("bldgBar"),btn=document.getElementById("bldgToggle");

@@ -1,0 +1,376 @@
+{
+ "head": "81473f11",
+ "versions": {
+  "js": "world.js?v=229",
+  "css": "world.css?v=63",
+  "head": "81473f11"
+ },
+ "when": "2026-12-22T17:24:31.862Z",
+ "cases": {
+  "grown": {
+   "tag": "grown",
+   "bld": 22,
+   "byType": {
+    "res": 22
+   },
+   "campusBuildings": [],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 57
+   },
+   "blocks": [
+    {
+     "label": "住宅区",
+     "cells": 57,
+     "res": 57,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 22
+    }
+   ],
+   "amenities": [],
+   "tick": 161
+  },
+  "schoolPlaced": {
+   "tag": "schoolPlaced",
+   "bld": 22,
+   "byType": {
+    "res": 22
+   },
+   "campusBuildings": [],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 53,
+    "school": 4
+   },
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 57,
+     "res": 53,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 22
+    }
+   ],
+   "amenities": [
+    {
+     "t": "school",
+     "x": 2880,
+     "y": 3000
+    }
+   ],
+   "tick": 161
+  },
+  "schoolToast": "已自动选到附近空地（偏移约 102m）· 已放好 学校（独立校园 240×240m） · 覆盖 800m · 容量 9,000 人（Ctrl+Z 撤销）",
+  "schoolCell": {
+   "x": 2880,
+   "y": 3000
+  },
+  "schoolPlot": {
+   "cells": [
+    {
+     "k": "23,24",
+     "zt": "school"
+    },
+    {
+     "k": "23,25",
+     "zt": "school"
+    },
+    {
+     "k": "24,24",
+     "zt": "school"
+    },
+    {
+     "k": "24,25",
+     "zt": "school"
+    }
+   ],
+   "inPlot": []
+  },
+  "schoolGrown": {
+   "tag": "schoolGrown",
+   "bld": 33,
+   "byType": {
+    "res": 31,
+    "school/campus": 2
+   },
+   "campusBuildings": [
+    {
+     "id": "b50",
+     "type": "school",
+     "role": "实验/教学楼",
+     "cell": "24,25",
+     "x": 2952,
+     "y": 3060,
+     "field": false
+    },
+    {
+     "id": "b49",
+     "type": "school",
+     "role": "教学楼",
+     "cell": "23,25",
+     "x": 2837,
+     "y": 3060,
+     "field": true
+    }
+   ],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 53,
+    "school": 4
+   },
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 57,
+     "res": 53,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 33
+    }
+   ],
+   "amenities": [
+    {
+     "t": "school",
+     "x": 2880,
+     "y": 3000
+    }
+   ],
+   "tick": 321
+  },
+  "hospitalPlaced": {
+   "tag": "hospitalPlaced",
+   "bld": 33,
+   "byType": {
+    "res": 31,
+    "school/campus": 2
+   },
+   "campusBuildings": [
+    {
+     "id": "b50",
+     "type": "school",
+     "role": "实验/教学楼",
+     "cell": "24,25",
+     "x": 2952,
+     "y": 3060,
+     "field": false
+    },
+    {
+     "id": "b49",
+     "type": "school",
+     "role": "教学楼",
+     "cell": "23,25",
+     "x": 2837,
+     "y": 3060,
+     "field": true
+    }
+   ],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 49,
+    "school": 4,
+    "hospital": 4
+   },
+   "blocks": [
+    {
+     "label": "住宅区·含学校·含医院",
+     "cells": 57,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 33
+    }
+   ],
+   "amenities": [
+    {
+     "t": "school",
+     "x": 2880,
+     "y": 3000
+    },
+    {
+     "t": "hospital",
+     "x": 2640,
+     "y": 3120
+    }
+   ],
+   "tick": 321
+  },
+  "hospitalToast": "已放好 医院（独立校园 240×240m） · 覆盖 1500m · 容量 30,000 人（Ctrl+Z 撤销）",
+  "hospitalGrown": {
+   "tag": "hospitalGrown",
+   "bld": 40,
+   "byType": {
+    "res": 36,
+    "school/campus": 2,
+    "hospital/campus": 2
+   },
+   "campusBuildings": [
+    {
+     "id": "b50",
+     "type": "school",
+     "role": "实验/教学楼",
+     "cell": "24,25",
+     "x": 2952,
+     "y": 3060,
+     "field": false
+    },
+    {
+     "id": "b49",
+     "type": "school",
+     "role": "教学楼",
+     "cell": "23,25",
+     "x": 2837,
+     "y": 3060,
+     "field": true
+    },
+    {
+     "id": "b76",
+     "type": "hospital",
+     "role": "住院/医技楼",
+     "cell": "21,26",
+     "x": 2580,
+     "y": 3197,
+     "field": false
+    },
+    {
+     "id": "b75",
+     "type": "hospital",
+     "role": "门诊综合楼",
+     "cell": "21,25",
+     "x": 2580,
+     "y": 3077,
+     "field": true
+    }
+   ],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 49,
+    "school": 4,
+    "hospital": 4
+   },
+   "blocks": [
+    {
+     "label": "住宅区·含学校·含医院",
+     "cells": 57,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 40
+    }
+   ],
+   "amenities": [
+    {
+     "t": "school",
+     "x": 2880,
+     "y": 3000
+    },
+    {
+     "t": "hospital",
+     "x": 2640,
+     "y": 3120
+    }
+   ],
+   "tick": 481
+  },
+  "afterUndoHospital": {
+   "tag": "afterUndoHospital",
+   "bld": 38,
+   "byType": {
+    "res": 36,
+    "school/campus": 2
+   },
+   "campusBuildings": [
+    {
+     "id": "b50",
+     "type": "school",
+     "role": "实验/教学楼",
+     "cell": "24,25",
+     "x": 2952,
+     "y": 3060,
+     "field": false
+    },
+    {
+     "id": "b49",
+     "type": "school",
+     "role": "教学楼",
+     "cell": "23,25",
+     "x": 2837,
+     "y": 3060,
+     "field": true
+    }
+   ],
+   "checks": true,
+   "viol": {},
+   "overlap": 0,
+   "zones": {
+    "res": 53,
+    "school": 4
+   },
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 57,
+     "res": 53,
+     "com": 0,
+     "park": 0,
+     "comms": [
+      "梧桐里"
+     ],
+     "hb": 38
+    }
+   ],
+   "amenities": [
+    {
+     "t": "school",
+     "x": 2880,
+     "y": 3000
+    }
+   ],
+   "tick": 481
+  }
+ },
+ "oks": {
+  "schoolPlotSeparate": true,
+  "schoolCarved": true,
+  "blockLabel": true,
+  "schoolCampusGrown": true,
+  "hospitalCampusGrown": true,
+  "noOverlapEverywhere": true,
+  "undoRestores": true,
+  "noErrs": true
+ },
+ "shots": [
+  "01-住宅街区-长楼.png",
+  "02-学校独立校园地块.png",
+  "03-学校医院独立校园-近景.png"
+ ],
+ "errs": [],
+ "cerrs": [],
+ "ok": true
+}

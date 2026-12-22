@@ -1,0 +1,3155 @@
+{
+ "head": "14ed3ffd",
+ "versions": {
+  "js": "world.js?v=228",
+  "css": "world.css?v=62",
+  "head": "14ed3ffd"
+ },
+ "startedAt": "2026-12-22T16:58:27.322Z",
+ "build": {
+  "roads": [
+   [
+    [
+     2520,
+     2460
+    ],
+    [
+     4380,
+     2460
+    ]
+   ],
+   [
+    [
+     1500,
+     2460
+    ],
+    [
+     2460,
+     2460
+    ]
+   ],
+   [
+    [
+     2520,
+     1500
+    ],
+    [
+     4380,
+     1500
+    ]
+   ],
+   [
+    [
+     1500,
+     1500
+    ],
+    [
+     2460,
+     1500
+    ]
+   ],
+   [
+    [
+     2520,
+     3420
+    ],
+    [
+     4380,
+     3420
+    ]
+   ],
+   [
+    [
+     1500,
+     3420
+    ],
+    [
+     2460,
+     3420
+    ]
+   ],
+   [
+    [
+     2520,
+     4380
+    ],
+    [
+     4380,
+     4380
+    ]
+   ],
+   [
+    [
+     1500,
+     4380
+    ],
+    [
+     2460,
+     4380
+    ]
+   ],
+   [
+    [
+     1500,
+     1540
+    ],
+    [
+     1500,
+     4340
+    ]
+   ],
+   [
+    [
+     2460,
+     1540
+    ],
+    [
+     2460,
+     4340
+    ]
+   ],
+   [
+    [
+     3420,
+     1540
+    ],
+    [
+     3420,
+     4340
+    ]
+   ],
+   [
+    [
+     4380,
+     1540
+    ],
+    [
+     4380,
+     4340
+    ]
+   ]
+  ],
+  "blocks": [
+   {
+    "type": "res",
+    "cx": 1980,
+    "cy": 1980
+   },
+   {
+    "type": "com",
+    "cx": 2940,
+    "cy": 1980
+   },
+   {
+    "type": "res",
+    "cx": 3900,
+    "cy": 1980
+   },
+   {
+    "type": "res",
+    "cx": 1980,
+    "cy": 2940
+   },
+   {
+    "type": "res",
+    "cx": 2940,
+    "cy": 2940
+   },
+   {
+    "type": "mixed",
+    "cx": 3900,
+    "cy": 2940
+   },
+   {
+    "type": "com",
+    "cx": 1980,
+    "cy": 3900
+   },
+   {
+    "type": "res",
+    "cx": 2940,
+    "cy": 3900
+   },
+   {
+    "type": "res",
+    "cx": 3900,
+    "cy": 3900
+   }
+  ],
+  "facilities": [
+   {
+    "kind": "school",
+    "x": 2100,
+    "y": 1630,
+    "total": 1
+   },
+   {
+    "kind": "hospital",
+    "x": 4000,
+    "y": 1630,
+    "total": 2
+   }
+  ],
+  "upgrades": [
+   [
+    3200,
+    2460,
+    "avenue"
+   ],
+   [
+    3200,
+    3420,
+    "avenue"
+   ]
+  ],
+  "finishedTick": 9,
+  "facilitiesFinal": [
+   {
+    "type": "school",
+    "x": 2040,
+    "y": 1680
+   },
+   {
+    "type": "hospital",
+    "x": 3960,
+    "y": 1680
+   }
+  ],
+  "roadsFinal": [
+   {
+    "level": "avenue",
+    "x0": 2520,
+    "y0": 2460,
+    "x1": 4380,
+    "y1": 2460
+   },
+   {
+    "level": "street",
+    "x0": 1500,
+    "y0": 2460,
+    "x1": 2460,
+    "y1": 2460
+   },
+   {
+    "level": "street",
+    "x0": 2460,
+    "y0": 2460,
+    "x1": 2520,
+    "y1": 2460
+   },
+   {
+    "level": "street",
+    "x0": 2520,
+    "y0": 1500,
+    "x1": 4380,
+    "y1": 1500
+   },
+   {
+    "level": "street",
+    "x0": 1500,
+    "y0": 1500,
+    "x1": 2460,
+    "y1": 1500
+   },
+   {
+    "level": "avenue",
+    "x0": 2520,
+    "y0": 3420,
+    "x1": 4380,
+    "y1": 3420
+   },
+   {
+    "level": "street",
+    "x0": 1500,
+    "y0": 3420,
+    "x1": 2460,
+    "y1": 3420
+   },
+   {
+    "level": "street",
+    "x0": 2520,
+    "y0": 4380,
+    "x1": 4380,
+    "y1": 4380
+   },
+   {
+    "level": "street",
+    "x0": 1500,
+    "y0": 4380,
+    "x1": 2460,
+    "y1": 4380
+   },
+   {
+    "level": "street",
+    "x0": 1500,
+    "y0": 1500,
+    "x1": 1500,
+    "y1": 4380
+   },
+   {
+    "level": "street",
+    "x0": 2460,
+    "y0": 1500,
+    "x1": 2460,
+    "y1": 4380
+   },
+   {
+    "level": "street",
+    "x0": 3420,
+    "y0": 1500,
+    "x1": 3420,
+    "y1": 4380
+   },
+   {
+    "level": "street",
+    "x0": 4380,
+    "y0": 1500,
+    "x1": 4380,
+    "y1": 4380
+   }
+  ]
+ },
+ "milestones": [
+  {
+   "tick": 9,
+   "bld": 54,
+   "cap": 2338,
+   "pop": 20149,
+   "jobs": 4827,
+   "builtCells": 433,
+   "builtRatio": 0.3,
+   "fiscal": {
+    "revenue": 28.42,
+    "cost": 57.16,
+    "balance": -28.74
+   },
+   "traffic": {
+    "avg": 0.027,
+    "max": 0.069,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 54,
+   "placeable": 163,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 47,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 10,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 9,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 6,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 3,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 4,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 5,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 0,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 4,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 3,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 6,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 2,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 2,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 0,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 0,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 10,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 9,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 6,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 3,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 4,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 12,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 6,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 2,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 2,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "起步",
+    "hour": 0.1
+   },
+   "journal": {
+    "entries": 25,
+    "reset": ""
+   },
+   "saveBytes": 751383,
+   "memory": 91161845,
+   "toast": "已升级为 大道 · 1.86 km（更宽 · Ctrl+Z 可撤销）",
+   "save": {
+    "ok": true,
+    "ms": 11,
+    "bytes": 780878
+   },
+   "tag": "build-end"
+  },
+  {
+   "tick": 180,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "成城",
+    "hour": 1
+   },
+   "journal": {
+    "entries": 26,
+    "reset": ""
+   },
+   "saveBytes": 780878,
+   "memory": 81205824,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 978121
+   },
+   "tag": "t180"
+  },
+  {
+   "tick": 360,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "成城",
+    "hour": 2
+   },
+   "journal": {
+    "entries": 27,
+    "reset": ""
+   },
+   "saveBytes": 978121,
+   "memory": 107934929,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 979774
+   },
+   "tag": "t360"
+  },
+  {
+   "tick": 720,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "都市",
+    "hour": 4
+   },
+   "journal": {
+    "entries": 28,
+    "reset": ""
+   },
+   "saveBytes": 979774,
+   "memory": 81182316,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 981427
+   },
+   "tag": "t720"
+  },
+  {
+   "tick": 1080,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "都市",
+    "hour": 6
+   },
+   "journal": {
+    "entries": 29,
+    "reset": ""
+   },
+   "saveBytes": 981427,
+   "memory": 81218365,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 13,
+    "bytes": 983087
+   },
+   "tag": "t1080"
+  },
+  {
+   "tick": 1260,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "成熟",
+    "hour": 7
+   },
+   "journal": {
+    "entries": 30,
+    "reset": ""
+   },
+   "saveBytes": 983087,
+   "memory": 106871123,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 984743
+   },
+   "tag": "t1260"
+  },
+  {
+   "tick": 1440,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "成熟",
+    "hour": 8
+   },
+   "journal": {
+    "entries": 31,
+    "reset": ""
+   },
+   "saveBytes": 984743,
+   "memory": 107580827,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 986399
+   },
+   "tag": "t1440"
+  },
+  {
+   "tick": 1620,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "成熟",
+    "hour": 9
+   },
+   "journal": {
+    "entries": 32,
+    "reset": ""
+   },
+   "saveBytes": 986399,
+   "memory": 107213811,
+   "toast": "本区候选已长满/暂无可落位（候选 213）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 988055
+   },
+   "tag": "t1620"
+  },
+  {
+   "tick": 1800,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "模拟/改革期",
+    "hour": 10
+   },
+   "journal": {
+    "entries": 33,
+    "reset": ""
+   },
+   "saveBytes": 988055,
+   "memory": 107015711,
+   "toast": "第 151 年 · 进入模拟/改革期：城市继续运行；可观察、微调或改革（无强制结束）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 989794
+   },
+   "tag": "h10-1800"
+  },
+  {
+   "tick": 2160,
+   "bld": 198,
+   "cap": 7612,
+   "pop": 62759,
+   "jobs": 15553,
+   "builtCells": 433,
+   "builtRatio": 0.955,
+   "fiscal": {
+    "revenue": 87.1,
+    "cost": 57.16,
+    "balance": 29.94
+   },
+   "traffic": {
+    "avg": 0.084,
+    "max": 0.159,
+    "roadKm": 22.86
+   },
+   "candidates": 213,
+   "active": 198,
+   "placeable": 0,
+   "valid": 213,
+   "blocked": 50,
+   "pickedTotal": 191,
+   "byZone": {
+    "z1": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z2": {
+     "type": "com",
+     "cand": 15,
+     "active": 14,
+     "valid": 15,
+     "inView": 15
+    },
+    "z3": {
+     "type": "res",
+     "cand": 21,
+     "active": 21,
+     "valid": 21,
+     "inView": 21
+    },
+    "z4": {
+     "type": "res",
+     "cand": 22,
+     "active": 19,
+     "valid": 22,
+     "inView": 22
+    },
+    "z5": {
+     "type": "res",
+     "cand": 21,
+     "active": 18,
+     "valid": 21,
+     "inView": 21
+    },
+    "z6": {
+     "type": "com",
+     "cand": 14,
+     "active": 14,
+     "valid": 14,
+     "inView": 14
+    },
+    "z7": {
+     "type": "park",
+     "cand": 1,
+     "active": 1,
+     "valid": 1,
+     "inView": 1
+    },
+    "z8": {
+     "type": "res",
+     "cand": 17,
+     "active": 17,
+     "valid": 17,
+     "inView": 17
+    },
+    "z9": {
+     "type": "res",
+     "cand": 17,
+     "active": 16,
+     "valid": 17,
+     "inView": 17
+    },
+    "z10": {
+     "type": "com",
+     "cand": 16,
+     "active": 16,
+     "valid": 16,
+     "inView": 16
+    },
+    "z11": {
+     "type": "res",
+     "cand": 22,
+     "active": 20,
+     "valid": 22,
+     "inView": 22
+    },
+    "z12": {
+     "type": "res",
+     "cand": 22,
+     "active": 17,
+     "valid": 22,
+     "inView": 22
+    },
+    "z13": {
+     "type": "school",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    },
+    "z14": {
+     "type": "hospital",
+     "cand": 2,
+     "active": 2,
+     "valid": 2,
+     "inView": 2
+    }
+   },
+   "checks": true,
+   "viol": {},
+   "simSource": "sim",
+   "simError": null,
+   "zones": 433,
+   "blocks": [
+    {
+     "label": "住宅区·含学校",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "梧桐里"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 14,
+     "comms": []
+    },
+    {
+     "label": "住宅区·含医院",
+     "cells": 49,
+     "res": 45,
+     "com": 0,
+     "park": 0,
+     "hb": 23,
+     "comms": [
+      "兰亭里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 19,
+     "comms": [
+      "江湾新村"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 18,
+     "comms": [
+      "云栖苑"
+     ]
+    },
+    {
+     "label": "复合体",
+     "cells": 49,
+     "res": 32,
+     "com": 15,
+     "park": 2,
+     "hb": 48,
+     "comms": [
+      "青禾家园",
+      "听泉小区"
+     ]
+    },
+    {
+     "label": "商业区",
+     "cells": 49,
+     "res": 0,
+     "com": 49,
+     "park": 0,
+     "hb": 16,
+     "comms": []
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 20,
+     "comms": [
+      "松风里"
+     ]
+    },
+    {
+     "label": "住宅区",
+     "cells": 49,
+     "res": 49,
+     "com": 0,
+     "park": 0,
+     "hb": 17,
+     "comms": [
+      "水岸人家"
+     ]
+    }
+   ],
+   "comms": [
+    {
+     "name": "梧桐里",
+     "cells": 45
+    },
+    {
+     "name": "兰亭里",
+     "cells": 45
+    },
+    {
+     "name": "江湾新村",
+     "cells": 49
+    },
+    {
+     "name": "云栖苑",
+     "cells": 49
+    },
+    {
+     "name": "青禾家园",
+     "cells": 16
+    },
+    {
+     "name": "听泉小区",
+     "cells": 16
+    },
+    {
+     "name": "松风里",
+     "cells": 49
+    },
+    {
+     "name": "水岸人家",
+     "cells": 49
+    }
+   ],
+   "tier": "小城",
+   "life": {
+    "phase": "模拟/改革期",
+    "hour": 12
+   },
+   "journal": {
+    "entries": 34,
+    "reset": ""
+   },
+   "saveBytes": 989794,
+   "memory": 102044724,
+   "toast": "第 151 年 · 进入模拟/改革期：城市继续运行；可观察、微调或改革（无强制结束）",
+   "save": {
+    "ok": true,
+    "ms": 14,
+    "bytes": 991450
+   },
+   "tag": "h12-2160"
+  }
+ ],
+ "perf": {
+  "pan": {
+   "rafP50": 8.3,
+   "rafP95": 9.3,
+   "max": 9.400000000001455,
+   "over33": 0,
+   "lt": [],
+   "n": 204
+  },
+  "zoneHover": {
+   "rafP50": 8.3,
+   "rafP95": 9.3,
+   "max": 9.400000000001455,
+   "over33": 0,
+   "lt": [],
+   "n": 204
+  },
+  "elevPan": {
+   "rafP50": 8.3,
+   "rafP95": 9.2,
+   "max": 9.30000000000291,
+   "over33": 0,
+   "lt": [],
+   "n": 191
+  },
+  "checks": {
+   "times": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 0
+  },
+  "bld": 198
+ },
+ "errs": [],
+ "finishedAt": "2026-12-22T16:59:29.186Z",
+ "finalSaveBytes": 991450
+}

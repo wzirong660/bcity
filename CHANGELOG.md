@@ -1,3 +1,15 @@
+## v229 · 2026-12-23（F-19 长局复活：候选补种/加密波次 + 新街区城目标容量；回应用户「10h tick180 后停止生长」）
+
+> 详见 `docs/V229_F19_LONGRUN.md`。
+
+- **复现**：v228 10h（同 v224 harness）tick180 198 栋/62,759 人后至 tick2160 静止（候选 213、placeable 0）。
+- **修复**：`replenishGrowthCandidates`（placeable≤2 且到 157 tick 波次时换 wave seed 重生成候选并追加；最多 16 波；缓存/序号快照还原；既有 active/候选保留）；`growthTick` 调用；提示「约 X tick 后补种/加密新一批」；新街区城 `targetCapacity=baseFull×1.8`（`growthBuiltRatio` 用稳定目标容量，避免补种稀释 built → 人口/就业崩）；`growthSnapshot` 写 `targetCapacity/targetFactor/wave`（仅新街区城；01/旧档不写）；`restoreGrowthSave` 按 factor 恢复（读档 base 未就绪也保留）；`refreshGrowthCandidates` 保留 wave 不清零。
+- **结果**：tick180 256 栋/45,732 人 → tick2160 382 栋/65,677 人/16,289 岗/财政 +33.96；13 波/+2,770 候选；tick180 后 bld/pop/jobs 逐里程碑增长；中途重载（tick720 328 栋/wave4）续长至 347 栋；终点重载一致；perf p95 9.2–9.3ms、longtask 0；0 错。
+- **兼容**：01 展示档不变（414/43/155/22/rawNorm `f305f103cf512785`；sim 56,174/14,959）；旧 block 存档（无 targetCapacity）口径不变；v224 10h final-save 加载口径不变。
+- **版本**：`world.js?v=229`、`world.css?v=63`；`world.js` 13,042 行。
+- **验证**：accept-v229 **37/37**、restart-v229 **9/9**、audit-v229 **29/29**（+Q229）、f19-v229 ok、campus/01-v2/q8/e16 按 v229 重生成、ci **16/16**；门禁当前 **8/8** 新鲜 @`81473f11`；0 console error（除故意 403）；App v229。
+- **边界/未修**：builtRatio→1 后人口贴合用地容量×入住率（≈65.7k/16.3k）；F-19b 密度升级/用地扩容未做；新街区城早期人口因 1.8× 预留低于 v228；**ESLint 182 errors/226 warnings 待清（下一项：Q1 硬门禁）**；F-24+c14、F-25、F-27；Q19/Q21/Q23/Q25/Q27/Q28/Q31/Q33/Q39；江湾小学/江汇一中仍在公园。
+
 ## v228 · 2026-12-22（学校/医院独立校园地块 + 01 展示档清理；回应用户「校医院叠住宅商业、01 道路重合」）
 
 > 详见 `docs/V228_CAMPUS_01V2.md`。

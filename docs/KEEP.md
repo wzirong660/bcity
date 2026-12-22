@@ -92,6 +92,8 @@
 
 > **v220（2026-12-21）小区 / 校园 / 商业业态**：新档 gen4：大住宅区里用「小区」模式画小小区（自动名字/边界/风格，低=洋房/中=小高层/高=高层）；学校/医院变校园（2 栋楼+操场/广场，总容量不变）；商业区混合商场/综合体/写字楼/商铺（占地 3–7 倍差、高度差明显）。01/gen2/gen3 不重排。详见 `docs/SCALE_LAYERS_V220.md`。
 
+> **v229 行为（2026-12-23，F-19 长局）**：新街区城候选耗尽后按 157 tick/波补种/加密（最多 16 波），10h 长局持续补种长楼；目标容量=基础候选×1.8（仅新街区城；01/旧档 target=base 不变，01 raw 不写新键）；重载保留 wave/target 并续长；`replenishGrowthCandidates` 不改存档结构（候选不落盘）；builtRatio→1 后人口贴合用地容量×入住率（F-19b 密度升级未做）；ESLint 182/226 下一项清到 Q1；详见 `docs/V229_F19_LONGRUN.md`。
+>
 > **v228 行为（2026-12-22，校园独立用地 + 01 v2）**：学校/医院必须占独立 240×240m（2×2 格）校园地块，不允许在 res/com/park 用地上直接叠院区；放置自动选空地、不压楼/路、切出 school/hospital 区；街区标签含学校/医院；撤销恢复；01 v2 固定为 43 路/155 栋/22 标签/414 地/rawNorm f305f103cf512785；旧 01 备份保留仅作迁移；F-19/F-24 仍 open；详见 `docs/V228_CAMPUS_01V2.md`。
 >
 > **v227 行为（2026-12-22，建筑重叠加固）**：所有建筑重叠判定（checks/生长/协调/placeable）走 `fpBounds` + `placedGridAdd`/`footprintOverlapGrid`（250m 网格 + SAT gap1.5），不得再用 `f.w/f.h` 或 3×3 邻格近似；`__bcityBuildings.overlapScan(gap)` 只读全量 SAT；1000 栋压力测试须 0 重叠；F-19/F-24 仍 open；详见 `docs/V227_OVERLAP_FIX.md`。

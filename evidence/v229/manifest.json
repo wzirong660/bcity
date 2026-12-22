@@ -1,0 +1,484 @@
+{
+ "head": "81473f11",
+ "versions": {
+  "js": "world.js?v=229",
+  "css": "world.css?v=63",
+  "head": "81473f11"
+ },
+ "when": "2026-12-22T17:35:18.834Z",
+ "ok": true,
+ "checks": {
+  "before_static_v228": true,
+  "after_growth_continues_10h": true,
+  "after_bld": "198→256→382",
+  "after_pop": "62759→45732→65677",
+  "after_jobs": "15553→11301→16289",
+  "after_fiscal": "29.94→6.54→33.96",
+  "waves": 13,
+  "waveAdded": 2770,
+  "candidates": 2983,
+  "target": 14360,
+  "baseFull": 7978,
+  "waveMax": 16,
+  "waveInterval": 157,
+  "allChecks_ok": true,
+  "perf_ok": true,
+  "perf": {
+   "pan": 8.8,
+   "zoneHover": 9,
+   "elevPan": 8.8,
+   "panLt": 0,
+   "zoneLt": 0,
+   "elevLt": 0
+  },
+  "final_reload_ok": true,
+  "final_reload": {
+   "bld": 382,
+   "pop": 65677,
+   "jobs": 16289,
+   "wave": 13,
+   "target": 14360,
+   "checks": true,
+   "journal": true
+  },
+  "mid_reload_ok": true,
+  "mid_reload": {
+   "before": {
+    "tick": 720,
+    "bld": 328,
+    "pop": 58097,
+    "target": 14360,
+    "wave": 4
+   },
+   "after": {
+    "tick": 1120,
+    "bld": 347,
+    "pop": 60278,
+    "target": 14360,
+    "wave": 6,
+    "waveAdded": 422
+   }
+  },
+  "errs": 0
+ },
+ "before": {
+  "versions": {
+   "js": "world.js?v=228",
+   "css": "world.css?v=62",
+   "head": "14ed3ffd"
+  },
+  "head": "14ed3ffd",
+  "milestones": [
+   {
+    "tick": 9,
+    "bld": 54,
+    "pop": 20149,
+    "jobs": 4827,
+    "bal": -28.74,
+    "cand": 213,
+    "active": 54,
+    "placeable": 163
+   },
+   {
+    "tick": 180,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 360,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 720,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 1080,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 1260,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 1440,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 1620,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 1800,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   },
+   {
+    "tick": 2160,
+    "bld": 198,
+    "pop": 62759,
+    "jobs": 15553,
+    "bal": 29.94,
+    "cand": 213,
+    "active": 198,
+    "placeable": 0
+   }
+  ]
+ },
+ "after": [
+  {
+   "tick": 9,
+   "bld": 54,
+   "pop": 11630,
+   "jobs": 2688,
+   "bal": -40.47,
+   "cand": 213,
+   "active": 54,
+   "placeable": 163,
+   "wave": 0,
+   "waveAdded": 0,
+   "target": 14360
+  },
+  {
+   "tick": 180,
+   "bld": 256,
+   "pop": 45732,
+   "jobs": 11301,
+   "bal": 6.54,
+   "cand": 421,
+   "active": 256,
+   "placeable": 0,
+   "wave": 1,
+   "waveAdded": 208,
+   "target": 14360
+  },
+  {
+   "tick": 360,
+   "bld": 296,
+   "pop": 51779,
+   "jobs": 12823,
+   "bal": 14.87,
+   "cand": 643,
+   "active": 296,
+   "placeable": 0,
+   "wave": 2,
+   "waveAdded": 430,
+   "target": 14360
+  },
+  {
+   "tick": 720,
+   "bld": 328,
+   "pop": 56490,
+   "jobs": 14004,
+   "bal": 21.35,
+   "cand": 1073,
+   "active": 328,
+   "placeable": 0,
+   "wave": 4,
+   "waveAdded": 860,
+   "target": 14360
+  },
+  {
+   "tick": 1080,
+   "bld": 347,
+   "pop": 59917,
+   "jobs": 14856,
+   "bal": 26.05,
+   "cand": 1495,
+   "active": 347,
+   "placeable": 0,
+   "wave": 6,
+   "waveAdded": 1282,
+   "target": 14360
+  },
+  {
+   "tick": 1260,
+   "bld": 353,
+   "pop": 60799,
+   "jobs": 15075,
+   "bal": 27.26,
+   "cand": 1708,
+   "active": 353,
+   "placeable": 0,
+   "wave": 7,
+   "waveAdded": 1495,
+   "target": 14360
+  },
+  {
+   "tick": 1440,
+   "bld": 365,
+   "pop": 63488,
+   "jobs": 15744,
+   "bal": 30.96,
+   "cand": 2131,
+   "active": 365,
+   "placeable": 0,
+   "wave": 9,
+   "waveAdded": 1918,
+   "target": 14360
+  },
+  {
+   "tick": 1620,
+   "bld": 373,
+   "pop": 64657,
+   "jobs": 16035,
+   "bal": 32.56,
+   "cand": 2337,
+   "active": 373,
+   "placeable": 0,
+   "wave": 10,
+   "waveAdded": 2124,
+   "target": 14360
+  },
+  {
+   "tick": 1800,
+   "bld": 377,
+   "pop": 65501,
+   "jobs": 16245,
+   "bal": 33.72,
+   "cand": 2554,
+   "active": 377,
+   "placeable": 0,
+   "wave": 11,
+   "waveAdded": 2341,
+   "target": 14360
+  },
+  {
+   "tick": 2160,
+   "bld": 382,
+   "pop": 65677,
+   "jobs": 16289,
+   "bal": 33.96,
+   "cand": 2983,
+   "active": 382,
+   "placeable": 0,
+   "wave": 13,
+   "waveAdded": 2770,
+   "target": 14360
+  }
+ ],
+ "waveLog": [
+  {
+   "wave": 1,
+   "tick": 166,
+   "seed": 3924578621,
+   "added": 208,
+   "ms": 33.6,
+   "active": 198,
+   "pending": 421
+  },
+  {
+   "wave": 2,
+   "tick": 323,
+   "seed": 2284047086,
+   "added": 222,
+   "ms": 26.1,
+   "active": 256,
+   "pending": 643
+  },
+  {
+   "wave": 3,
+   "tick": 480,
+   "seed": 643515551,
+   "added": 213,
+   "ms": 30.4,
+   "active": 296,
+   "pending": 856
+  },
+  {
+   "wave": 4,
+   "tick": 637,
+   "seed": 3297951312,
+   "added": 217,
+   "ms": 28.4,
+   "active": 317,
+   "pending": 1073
+  },
+  {
+   "wave": 5,
+   "tick": 794,
+   "seed": 1657419777,
+   "added": 210,
+   "ms": 29.7,
+   "active": 328,
+   "pending": 1283
+  },
+  {
+   "wave": 6,
+   "tick": 951,
+   "seed": 16888242,
+   "added": 212,
+   "ms": 28,
+   "active": 340,
+   "pending": 1495
+  },
+  {
+   "wave": 7,
+   "tick": 1108,
+   "seed": 2671324003,
+   "added": 213,
+   "ms": 32.5,
+   "active": 347,
+   "pending": 1708
+  },
+  {
+   "wave": 8,
+   "tick": 1265,
+   "seed": 1030792468,
+   "added": 210,
+   "ms": 35.4,
+   "active": 353,
+   "pending": 1918
+  },
+  {
+   "wave": 9,
+   "tick": 1422,
+   "seed": 3685228229,
+   "added": 213,
+   "ms": 35.3,
+   "active": 359,
+   "pending": 2131
+  },
+  {
+   "wave": 10,
+   "tick": 1579,
+   "seed": 2044696694,
+   "added": 206,
+   "ms": 37.3,
+   "active": 365,
+   "pending": 2337
+  },
+  {
+   "wave": 11,
+   "tick": 1736,
+   "seed": 404165159,
+   "added": 217,
+   "ms": 27.7,
+   "active": 373,
+   "pending": 2554
+  },
+  {
+   "wave": 12,
+   "tick": 1893,
+   "seed": 3058600920,
+   "added": 214,
+   "ms": 30.8,
+   "active": 377,
+   "pending": 2768
+  },
+  {
+   "wave": 13,
+   "tick": 2050,
+   "seed": 1418069385,
+   "added": 215,
+   "ms": 28.6,
+   "active": 380,
+   "pending": 2983
+  }
+ ],
+ "perf": {
+  "pan": 8.8,
+  "zoneHover": 9,
+  "elevPan": 8.8,
+  "panLt": 0,
+  "zoneLt": 0,
+  "elevLt": 0
+ },
+ "finalReload": {
+  "tag": "final-reload",
+  "tick": 2160,
+  "bld": 382,
+  "pop": 65677,
+  "jobs": 16289,
+  "fiscal": {
+   "revenue": 91.12,
+   "cost": 57.16,
+   "balance": 33.96
+  },
+  "checks": true,
+  "viol": {},
+  "overlap": 0,
+  "journal": true,
+  "st": {
+   "cand": 213,
+   "active": 382,
+   "wave": 13,
+   "target": 14360,
+   "baseFull": 7978,
+   "nextWave": 2317,
+   "waveAdded": 0,
+   "reconcile": {
+    "candidates": 213,
+    "exact": 194,
+    "near": 0,
+    "kept": 188,
+    "dropped": 0,
+    "blocked": 194
+   }
+  }
+ },
+ "midReload": {
+  "before": {
+   "tick": 720,
+   "bld": 328,
+   "pop": 58097,
+   "target": 14360,
+   "wave": 4
+  },
+  "after": {
+   "tick": 1120,
+   "bld": 347,
+   "pop": 60278,
+   "target": 14360,
+   "wave": 6,
+   "waveAdded": 422
+  }
+ },
+ "errs": []
+}

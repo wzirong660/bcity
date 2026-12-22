@@ -1,0 +1,594 @@
+{
+ "head": "81473f11",
+ "versions": {
+  "js": "world.js?v=229",
+  "css": "world.css?v=63",
+  "head": "81473f11"
+ },
+ "startedAt": "2026-12-22T17:36:27.343Z",
+ "results": [
+  {
+   "name": "Q11 新档零建成格：sim 单一权威（source=sim / error=null / pop=0），不降级 estimate",
+   "ok": true,
+   "detail": {
+    "source": "sim",
+    "error": null,
+    "pop": 0
+   },
+   "ms": 2,
+   "t0": 1797960920831,
+   "t1": 1797960920833
+  },
+  {
+   "name": "Q35/Q39 正式页面不注册写型调试钩子/临摹（__bcityTrace、__bcityR1.place、__bcityJournal.reset 均 undefined；BakeWorld 拒绝）",
+   "ok": true,
+   "detail": {
+    "trace": "undefined",
+    "r1place": "undefined",
+    "jreset": "undefined",
+    "bake": {
+     "error": "debug only: add ?debug=1"
+    }
+   },
+   "ms": 1,
+   "t0": 1797960920833,
+   "t1": 1797960920834
+  },
+  {
+   "name": "Q0 规则采样不变性：同一批 1764 点（120m 网格）在 cam.scale=0.18/0.6 下 canPrep 完全一致（旧版有 4 点不同）",
+   "ok": true,
+   "detail": {
+    "total": 1764,
+    "scaleDiffOld": 4,
+    "scaleDiffNew": 0,
+    "changedVsOld": 3,
+    "examples": [
+     {
+      "x": 4920,
+      "y": 2280,
+      "old": 0,
+      "now": 1
+     },
+     {
+      "x": 240,
+      "y": 4560,
+      "old": 0,
+      "now": 1
+     },
+     {
+      "x": 360,
+      "y": 4560,
+      "old": 0,
+      "now": 1
+     }
+    ]
+   },
+   "ms": 10960,
+   "t0": 1797960920834,
+   "t1": 1797960931794
+  },
+  {
+   "name": "Q39 ?debug=1 时才暴露写型/临摹钩子（trace/R1.place/journal.reset）",
+   "ok": true,
+   "detail": {
+    "trace": "object",
+    "r1place": "function",
+    "jreset": "function"
+   },
+   "ms": 3,
+   "t0": 1797960933535,
+   "t1": 1797960933538
+  },
+  {
+   "name": "Q35 正式包菜单已移除「临摹底图」；主进程不再暴露 trace 入口",
+   "ok": true,
+   "detail": {
+    "exists": true,
+    "len": 29333
+   },
+   "ms": 0,
+   "t0": 1797960933538,
+   "t1": 1797960933538
+  },
+  {
+   "name": "Q37 Electron/CSP 加固：sandbox、devTools 环境门禁、外链白名单、will-navigate、CSP 4 页",
+   "ok": true,
+   "detail": {
+    "mainLen": 29333,
+    "csp": [
+     "index.html",
+     "maps.html",
+     "saves.html",
+     "world.html"
+    ]
+   },
+   "ms": 2,
+   "t0": 1797960933538,
+   "t1": 1797960933540
+  },
+  {
+   "name": "Q38 加固：safeJoin realpath、端口不回退、去 ACAO",
+   "ok": true,
+   "detail": {
+    "realpath": true,
+    "noFallback": true,
+    "acaoLines": 1,
+    "acaoDemOnly": true
+   },
+   "ms": 0,
+   "t0": 1797960933540,
+   "t1": 1797960933540
+  },
+  {
+   "name": "Q1/Q5 坏档（截断 JSON）：识别损坏、禁用保存、关闭页面后原档字节不变、不写 buildingGen",
+   "ok": true,
+   "detail": {
+    "corrupt": true,
+    "toast": "存档可能损坏：已停止自动保存，原档不会被覆盖；请到存档页用备份/导出恢复",
+    "raw": "{\"land\":{}"
+   },
+   "ms": 0,
+   "t0": 1797960935762,
+   "t1": 1797960935762
+  },
+  {
+   "name": "Q1 坏档（land 非数组）：同样不覆盖、不写 buildingGen",
+   "ok": true,
+   "detail": {
+    "corrupt": true,
+    "raw": "{\"land\":{}}"
+   },
+   "ms": 0,
+   "t0": 1797960937997,
+   "t1": 1797960937997
+  },
+  {
+   "name": "Q4 legacy 回退键只在 01 槽启用：空槽 2 不复制 01 旧档（land=0），也不误报损坏",
+   "ok": true,
+   "detail": {
+    "land": 0,
+    "corrupt": false
+   },
+   "ms": 0,
+   "t0": 1797960939800,
+   "t1": 1797960939800
+  },
+  {
+   "name": "Q3 配额/写盘失败：toast 报「保存失败」而非「已保存」，lastOk=false、不产生半截存档",
+   "ok": true,
+   "detail": {
+    "toast": "保存失败：本地存储空间不足或被禁用（本次改动未写入）；请导出/清理旧备份",
+    "lastOk": false,
+    "raw": false
+   },
+   "ms": 0,
+   "t0": 1797960942022,
+   "t1": 1797960942022
+  },
+  {
+   "name": "Q6 幽灵路：autoConnect 成功但被 bridgeFloating 拒绝 → roads.length 回到入列前，无残段/无落盘",
+   "ok": true,
+   "detail": {
+    "n0": 1,
+    "n1": 1,
+    "res": null,
+    "list": [
+     {
+      "lvl": "street",
+      "x0": 2520,
+      "x1": 3120
+     }
+    ],
+    "toast": "桥必须两端接路，不能悬空（先画两岸接驳路）"
+   },
+   "ms": 4,
+   "t0": 1797960946633,
+   "t1": 1797960946637
+  },
+  {
+   "name": "Q18 快捷键守卫：点工具后 T 可切层；按钮聚焦时 T 不触发；整地下按 2 不改路型；Meta+T 不切层",
+   "ok": true,
+   "detail": {
+    "k1": {
+     "layer": "elev",
+     "active": "BODY"
+    },
+    "k2": {
+     "layer": "elev"
+    },
+    "k3": {
+     "roadOn": "street",
+     "tool": "prepare"
+    },
+    "k4": {
+     "layer": "elev"
+    }
+   },
+   "ms": 0,
+   "t0": 1797960950734,
+   "t1": 1797960950734
+  },
+  {
+   "name": "Q9 整地中 Esc：留在整地工具 + 提示「已取消整地 · 留在整地工具」+ 不落块、无 UGB 残留",
+   "ok": true,
+   "detail": {
+    "e1": {
+     "tool": "prepare",
+     "toast": "已取消整地 · 留在整地工具",
+     "prepBox": null
+    },
+    "e2": {
+     "tool": "prepare",
+     "prepN": 0
+    }
+   },
+   "ms": 0,
+   "t0": 1797960954626,
+   "t1": 1797960954626
+  },
+  {
+   "name": "Q10 指针捕获：拖到画布外松手后再回画布不粘滞绘制（land/undo 不变）",
+   "ok": true,
+   "detail": {
+    "c1": {
+     "zones": 31,
+     "undo": 1
+    },
+    "c2": {
+     "zones": 31,
+     "undo": 1
+    }
+   },
+   "ms": 0,
+   "t0": 1797960959401,
+   "t1": 1797960959401
+  },
+  {
+   "name": "Q36 存档 road.level 注入：白名单降级 street、脚本不执行",
+   "ok": true,
+   "detail": {
+    "pwn": 0,
+    "level": "street"
+   },
+   "ms": 3,
+   "t0": 1797960962143,
+   "t1": 1797960962146
+  },
+  {
+   "name": "Q12 01 展示档只读：代码级锁 + 保存按钮禁用 + saveWorld 拒绝 + 原档字节不变",
+   "ok": true,
+   "detail": {
+    "lock": {
+     "locked": true,
+     "saveDisabled": true,
+     "saveOk": false,
+     "toast": "01 展示档只读：改动不会保存；想编辑请到存档页复制到 02/03"
+    },
+    "rawSame": true
+   },
+   "ms": 0,
+   "t0": 1797960965744,
+   "t1": 1797960965744,
+   "shots": [
+    "shots/01-展示档只读锁.png"
+   ]
+  },
+  {
+   "name": "Q12 ?unlock=1 显式解锁：保存可用（用于迁移/验收），之后恢复 01 基线",
+   "ok": true,
+   "detail": {
+    "locked": false,
+    "saveOk": true,
+    "lastOk": true
+   },
+   "ms": 0,
+   "t0": 1797960968480,
+   "t1": 1797960968480
+  },
+  {
+   "name": "Q38 (a) 页面内 fetch 发起 /first?reset=1 被 403 拒绝（仅允许导航）",
+   "ok": true,
+   "detail": {
+    "status": 403
+   },
+   "ms": 4,
+   "t0": 1797960970288,
+   "t1": 1797960970292
+  },
+  {
+   "name": "Q13/Q14 性能（189 实城 / 洁净合成 1000，0 重叠）：buildingChecks 冷/热 + elev 层平移 p95",
+   "ok": true,
+   "detail": {
+    "real189": {
+     "times": [
+      1,
+      0,
+      0
+     ],
+     "cold": 1,
+     "warm": [
+      0,
+      0
+     ],
+     "bld": 189
+    },
+    "inject": {
+     "total": 1000,
+     "added": 811,
+     "overlapScan": 0
+    },
+    "syn1000": {
+     "times": [
+      4.2,
+      0,
+      0,
+      0
+     ],
+     "cold": 4.2,
+     "warm": [
+      0,
+      0,
+      0
+     ],
+     "bld": 1000,
+     "checksOverlap": 0,
+     "overlapScan": 0
+    },
+    "elev": {
+     "p50": 8.3,
+     "p95": 9.4,
+     "max": 17.600000000000364,
+     "over33": 0,
+     "n": 162
+    }
+   },
+   "ms": 0,
+   "t0": 1797960976165,
+   "t1": 1797960976165
+  },
+  {
+   "name": "Q227 建筑重叠加固：真实城 0 重叠；旋转长条楼 checks 捕获；1000 洁净克隆 0 重叠；旧 3×3 与 w/h 键已移除",
+   "ok": true,
+   "detail": {
+    "overlapHead": "46d941c1",
+    "real189": {
+     "n": 189,
+     "brute": 0,
+     "bruteEx": [],
+     "checksOverlap": 0,
+     "checksOk": true,
+     "viol": {}
+    },
+    "real01": {
+     "n": 155,
+     "brute": 0,
+     "bruteEx": [],
+     "checksOverlap": 0,
+     "checksOk": true,
+     "viol": {}
+    },
+    "rotatedBrute": true,
+    "rotatedCaught": [
+     "tB"
+    ],
+    "static": {
+     "activeByCell": 0,
+     "overlapGridUses": 7,
+     "buildingChecksUsesGrid": true,
+     "growthTickUsesGrid": true,
+     "placementUsesGrid": true,
+     "reconcileUsesGrid": true
+    },
+    "bigcityTotal": 1000,
+    "bigcityOverlap": 0,
+    "b1000Overlap": 0
+   },
+   "ms": 0,
+   "t0": 1797960976165,
+   "t1": 1797960976165
+  },
+  {
+   "name": "街区模式回归：四路围合→点街区→住宅→自动播放→街区/小区/建筑/checks/目标卡正常",
+   "ok": true,
+   "detail": {
+    "mode": "block",
+    "blocks": [
+     {
+      "label": "住宅区",
+      "cells": 49,
+      "comms": [
+       "梧桐里"
+      ],
+      "hb": 13
+     }
+    ],
+    "bld": 13,
+    "checks": true,
+    "comm": [
+     "梧桐里"
+    ],
+    "guide": "起步清单 · 聚落 → 村镇\n先做这 6 件小事\n3 / 6\n–\n✓\n修路围出第一个街区\n✓\n点街区，设成住宅区（自动成小区）\n3\n加一个小区，或设一个复合体\n",
+    "tier": "聚落",
+    "play": true
+   },
+   "ms": 1,
+   "t0": 1797960987291,
+   "t1": 1797960987292,
+   "shots": [
+    "shots/02-街区设区回归.png"
+   ]
+  },
+  {
+   "name": "Q17 死代码清理：editRect/editDrag/prepStroke/确认按钮簇已删；整地流程仍正常",
+   "ok": true,
+   "detail": {
+    "left": [],
+    "lines": 13043
+   },
+   "ms": 5,
+   "t0": 1797960987336,
+   "t1": 1797960987341
+  },
+  {
+   "name": "Q229 F-19 长局复活：v228 静止复现 → v229 10h 持续生长（198→382 栋 / 45,732→65,677 人 / 就业+财政增）；13 波；重载保留目标容量/波次并继续长；perf 0 长任务",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "head": "81473f11",
+    "bld": "198→256→382",
+    "pop": "62759→45732→65677",
+    "jobs": "15553→11301→16289",
+    "bal": "29.94→6.54→33.96",
+    "waves": 13,
+    "perf": {
+     "pan": 8.8,
+     "zoneHover": 9,
+     "elevPan": 8.8,
+     "panLt": 0,
+     "zoneLt": 0,
+     "elevLt": 0
+    },
+    "finalReload": {
+     "bld": 382,
+     "pop": 65677,
+     "jobs": 16289,
+     "wave": 13,
+     "target": 14360,
+     "checks": true,
+     "journal": true
+    },
+    "midReload": {
+     "before": {
+      "tick": 720,
+      "bld": 328,
+      "pop": 58097,
+      "target": 14360,
+      "wave": 4
+     },
+     "after": {
+      "tick": 1120,
+      "bld": 347,
+      "pop": 60278,
+      "target": 14360,
+      "wave": 6,
+      "waveAdded": 422
+     }
+    }
+   },
+   "ms": 0,
+   "t0": 1797960987341,
+   "t1": 1797960987341
+  },
+  {
+   "name": "Q16 证据：e16-pre-current（head 匹配+通过）；c14 重跑失败如实记录；e16 旧标 obsolete",
+   "ok": true,
+   "detail": {
+    "curHead": "81473f11",
+    "curOk": true,
+    "oldObsolete": true,
+    "c14Rerun": false,
+    "c14Note": "v224 重跑旧坐标断言失败：新版道路近似直线/路工具下 s1 roads=1、sLatched.latch=null、sFast.roads=1、sCross.roads=2；旧"
+   },
+   "ms": 0,
+   "t0": 1797960987341,
+   "t1": 1797960987341
+  },
+  {
+   "name": "离线 DEM 近景 z15 CORS（Q8 证据暴露的回归）：/dem 响应带 ACAO，页面跨源图可读",
+   "ok": true,
+   "detail": {
+    "ok": true,
+    "status": 200,
+    "acao": "*",
+    "ct": "image/png"
+   },
+   "ms": 2,
+   "t0": 1797960987341,
+   "t1": 1797960987343
+  },
+  {
+   "name": "Q8 旧档弯道命中/吸附：平滑点选路 + 起点吸附 + raw 未迁移",
+   "ok": true,
+   "detail": {
+    "head": "81473f11",
+    "ok": true,
+    "rawDist": 34.4,
+    "smoothHitD": 0.03,
+    "bubble": true,
+    "snapStartDist": 0.03,
+    "added": 1,
+    "origKept": true
+   },
+   "ms": 0,
+   "t0": 1797960987343,
+   "t1": 1797960987343
+  },
+  {
+   "name": "Q228 校医院独立校园 + 01 清理：01 43 路/155 栋/0 重叠/道路 0 贴行；新档校园 2×2/2+2 校园楼/撤销恢复",
+   "ok": true,
+   "detail": {
+    "oHead": "81473f11",
+    "roads": 43,
+    "bld": 155,
+    "checks": true,
+    "labels": 22,
+    "roadOverlaps": [],
+    "sim": {
+     "source": "sim",
+     "error": null,
+     "pop": 56174,
+     "jobs": 14959,
+     "traffic": {
+      "avgCongestion": 0.177,
+      "maxCongestion": 0.611,
+      "roadKm": 45.43
+     },
+     "fiscal": {
+      "revenue": 79.76,
+      "cost": 134.96,
+      "balance": -55.2
+     },
+     "svc": {
+      "school": 0.21,
+      "hospital": 0.334
+     }
+    },
+    "campusOk": true,
+    "campusOks": {
+     "schoolPlotSeparate": true,
+     "schoolCarved": true,
+     "blockLabel": true,
+     "schoolCampusGrown": true,
+     "hospitalCampusGrown": true,
+     "noOverlapEverywhere": true,
+     "undoRestores": true,
+     "noErrs": true
+    }
+   },
+   "ms": 0,
+   "t0": 1797960987343,
+   "t1": 1797960987343
+  },
+  {
+   "name": "全程 0 console error（CSP/资源/脚本；排除 Q38 故意触发的 /first 403）",
+   "ok": true,
+   "detail": {
+    "real": [],
+    "expected403": 1
+   },
+   "ms": 0,
+   "t0": 1797960987343,
+   "t1": 1797960987343
+  }
+ ],
+ "shots": [
+  "shots/02-街区设区回归.png"
+ ],
+ "fail": 0,
+ "pass": 29,
+ "errs": [],
+ "cerrs": [
+  "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+ ],
+ "finishedAt": "2026-12-22T17:36:27.343Z"
+}
