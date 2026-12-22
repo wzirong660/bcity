@@ -61,13 +61,14 @@ EVIDENCE_FILES = [
 # 历史 17 份 fixture 为 370d185c 产出、v221/v222 仅对齐版本戳（见 evidence-stamp.json）；v223 起标记
 # producedHead + stamped，不再计入“当前新鲜证据”；只有下面这一组新鲜才算门禁通过。
 CURRENT_EVIDENCE_FILES = [
-    "00_总揽/验收/F-19长局复活-v229/accept/accept-v229.json",
-    "00_总揽/验收/F-19长局复活-v229/restart/restart-v229-after.json",
-    "00_总揽/验收/F-19长局复活-v229/audit/audit-v229.json",
-    "00_总揽/验收/F-19长局复活-v229/manifest.json",
-    "00_总揽/验收/F-19长局复活-v229/campus/manifest.json",
-    "00_总揽/验收/F-19长局复活-v229/01-v2/manifest.json",
-    "00_总揽/验收/F-19长局复活-v229/q8/manifest.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/accept/accept-v230.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/restart/restart-v230-after.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/audit/audit-v230.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/manifest.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/art/manifest.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/campus/manifest.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/01-v2/manifest.json",
+    "00_总揽/验收/美术-内部道路与商业建筑-v230/q8/manifest.json",
     "E_界面与输入/art/e16-prep-current/manifest.json",
 ]
 

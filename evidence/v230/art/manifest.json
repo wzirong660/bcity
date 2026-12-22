@@ -1,0 +1,136 @@
+{
+ "head": "bcaeb437",
+ "versions": {
+  "js": "world.js?v=230",
+  "css": "world.css?v=64",
+  "head": "bcaeb437"
+ },
+ "when": "2026-12-22T18:36:24.119Z",
+ "shots": [
+  "01-住宅-林荫小路.png",
+  "02-商业区-铺装大商业体写字楼.png",
+  "03-混合街区-小路商业公园.png",
+  "04-商业近景-商场写字楼.png",
+  "05-住宅近景-小路.png",
+  "06-01-v2-不变.png"
+ ],
+ "facts": {
+  "fabric": {
+   "infill": 1852,
+   "fields": 1,
+   "lots": 4,
+   "plazas": 6,
+   "trees": 555,
+   "stops": 0,
+   "lanes": 31,
+   "zoneArea": {
+    "res": 4579200,
+    "com": 1627200
+   },
+   "ruleArea": {
+    "res": 120069.9369230293,
+    "com": 115740.6061870136
+   },
+   "fabArea": {
+    "res": 682538,
+    "com": 100062
+   },
+   "coverage": {
+    "res": 17.5,
+    "com": 13.3
+   },
+   "builtCov": {
+    "res": 17.5,
+    "com": 14.1
+   },
+   "builtCells": {
+    "res": 318,
+    "com": 106
+   }
+  },
+  "buildings": {
+   "res": {
+    "n": 276,
+    "avgW": 33,
+    "avgH": 22,
+    "maxW": 52,
+    "maxH": 34.7
+   },
+   "com/office": {
+    "n": 50,
+    "avgW": 33.7,
+    "avgH": 28.4,
+    "maxW": 43.6,
+    "maxH": 35.3
+   },
+   "com/mall": {
+    "n": 9,
+    "avgW": 92.9,
+    "avgH": 56.3,
+    "maxW": 102.5,
+    "maxH": 62.1
+   },
+   "com/retail": {
+    "n": 23,
+    "avgW": 36.1,
+    "avgH": 21.9,
+    "maxW": 44.3,
+    "maxH": 26.9
+   },
+   "com/complex": {
+    "n": 5,
+    "avgW": 100.7,
+    "avgH": 61,
+    "maxW": 110,
+    "maxH": 66.7
+   },
+   "school": {
+    "n": 2,
+    "avgW": 58.5,
+    "avgH": 30.8,
+    "maxW": 64.4,
+    "maxH": 33.9
+   },
+   "hospital": {
+    "n": 2,
+    "avgW": 61.5,
+    "avgH": 36.2,
+    "maxW": 67.3,
+    "maxH": 39.6
+   },
+   "park": {
+    "n": 1,
+    "avgW": 31.4,
+    "avgH": 20.9,
+    "maxW": 31.4,
+    "maxH": 20.9
+   }
+  },
+  "checks": {
+   "ok": true,
+   "viol": {},
+   "overlap": 0,
+   "n": 368
+  },
+  "one": {
+   "land": 414,
+   "roads": 43,
+   "bld": 155,
+   "checks": true,
+   "lanes": 0,
+   "trees": 17,
+   "locked": true
+  }
+ },
+ "errs": [],
+ "oks": {
+  "bigMall": true,
+  "officeTower": true,
+  "biggerThanRes": true,
+  "lanesBlock": true,
+  "lanes01Off": true,
+  "oneUnchanged": true,
+  "clean": true
+ },
+ "ok": true
+}

@@ -3561,23 +3561,24 @@ const GEN3_FORMS_BY_LEVEL=[
 ];
 const GEN3_PUBLIC_FORMS={school:["comb","H","quad","T","rect","L","U","courtyard"],hospital:["H","comb","quad","T","podium","rect","U","L"]};
 // ===== v220：小区 / 校园 / 商业业态（只在 buildingGen>=4 的新档生效；gen1/2/3 原样） =====
-const GEN4_FORMS=["rect","row","L","U","courtyard","quad","garden","chevron","mall","slab","podium","twin","point","triple","butterfly","T","H","comb","arc"];
+const GEN4_FORMS=["rect","row","L","U","courtyard","quad","garden","chevron","mall","slab","podium","twin","point","triple","butterfly","T","H","comb","arc","tower"];
 const COMMUNITY_NAMES=["梧桐里","云栖苑","江湾新村","青禾家园","听泉小区","望江里","银杏苑","松风里","锦绣花园","和悦家园","东篱苑","水岸人家","兰亭里","春晓园","枫林湾","明月居"];
 // 商业业态：同一片商业区里按角色给出「地/楼」差异（商场大占地低层；写字楼小占地高层；综合体大占地多塔；商铺小）
+// v230：大型商业体（商场/综合体）占地明显大于普通住宅/商铺；写字楼改紧凑塔楼（tower 方形，2D 不再像住宅板楼）
 const COM_ROLES={
-  mall:{area:3000,forms:["mall","quad","mall","podium"],cap:2.2,label:"商场"},
-  complex:{area:3200,forms:["triple","mall","podium","triple"],cap:1.7,label:"综合体"},
-  office:{area:650,forms:["T","H","butterfly","twin","slab","point","rect","T","H"],cap:1.0,label:"写字楼"},
-  retail:{area:380,forms:["row","L","rect","courtyard","U"],cap:0.45,label:"商铺"}
+  mall:{area:4600,forms:["mall","quad","mall","podium"],cap:2.2,label:"商场"},
+  complex:{area:5400,forms:["triple","mall","podium","triple"],cap:1.7,label:"综合体"},
+  office:{area:920,forms:["tower","tower","tower","rect","point"],cap:1.0,label:"写字楼"},
+  retail:{area:420,forms:["row","L","rect","courtyard","U"],cap:0.45,label:"商铺"}
 };
 function planComRoles(count,lvl,nCells,rng){
   const out=[];
   for(let i=0;i<count;i++){
     let r;
-    if(nCells>=5)r=i===0?"complex":(i===1?"mall":(rng()<.25?"retail":"office"));
-    else if(nCells>=3)r=i===0?(lvl>=3?"complex":"mall"):(rng()<.28?"retail":"office");
-    else if(nCells===2)r=i===0?(rng()<.45?"mall":"office"):(rng()<.45?"retail":"office");
-    else r=lvl>=3?(rng()<.35?"mall":"office"):(rng()<.5?"retail":"mall");
+    if(nCells>=5)r=i===0?"complex":(i===1?"mall":(i===2?"mall":(rng()<.42?"retail":"office")));
+    else if(nCells>=3)r=i===0?(lvl>=3?"complex":"mall"):(i===1?(rng()<.58?"mall":"retail"):(rng()<.35?"retail":"office"));
+    else if(nCells===2)r=i===0?(rng()<.52?"mall":"office"):(rng()<.45?"retail":"office");
+    else r=lvl>=3?(rng()<.38?"mall":"office"):(rng()<.5?"retail":"mall");
     if(lvl<=1&&(r==="mall"||r==="complex"))r="retail";
     out.push(r);
   }
@@ -3711,6 +3712,11 @@ function _buildingTemplate(type,level,targetArea,variant="new",form="rect",gen2=
   if(type==="park")return {shape:"rect",w:w*.7,h:h*.7,rects:[{dx:0,dy:0,w:w*.7,h:h*.7}]};
   if(!buildingFormAllowed(type,level,form))form="rect";
   const hw=w/2,hd=h/2,R=(dx,dy,ww,hh)=>({dx,dy,w:ww,h:hh}),RA=(dx,dy,ww,hh,deg)=>({dx,dy,w:ww,h:hh,a:deg*Math.PI/180}); // RA：带局部旋转的矩形（真实弧形/折线/蝶形翼）
+  if(form==="tower"){
+    // v230：写字楼——方形紧凑塔楼（2D 俯视是近方形塔顶，不是住宅板楼/蝶形翼）
+    const s=Math.sqrt(Math.max(240,targetArea*1.08));
+    return {shape:"tower",w:s,h:s,rects:[R(0,0,s,s)]};
+  }
   if(form==="row"){
     // 排屋：沿街面切成 3–9 个单元，只 L1（矩阵硬约束）；v217 新档单元宽/进深/错位有变化，不再一排一模一样
     const n=Math.max(3,Math.min(gen2?7:9,Math.round(w/(gen2?14:13)))),u=w/n;
@@ -4130,8 +4136,11 @@ function generateBuildings(){
         capVal=Math.max(1,Math.round(capVal*(cp.capW||1)));
       }else if(roleSpec){
         capVal=Math.max(1,Math.round(capVal*(roleSpec.cap||1)));
-        if(role==="mall"||role==="retail"){
-          const hh=role==="mall"?(15+(bHash("mall|"+placed.x+"|"+placed.y)%7)):(8+(bHash("ret|"+placed.x+"|"+placed.y)%4));
+        if(role==="mall"||role==="retail"||role==="complex"){
+          const hh=role==="mall"?(14+(bHash("mall|"+placed.x+"|"+placed.y)%6)):role==="complex"?(24+(bHash("cpx|"+placed.x+"|"+placed.y)%10)):(8+(bHash("ret|"+placed.x+"|"+placed.y)%4));
+          dims={...dims,heightM:hh,foundationM:Math.max(1,+(hh/18).toFixed(1))};
+        }else if(role==="office"){
+          const hh=Math.max(58,Math.min(128,Math.round((Number(dims.heightM)||60)*1.28)));
           dims={...dims,heightM:hh,foundationM:Math.max(1,+(hh/18).toFixed(1))};
         }
       }
@@ -5025,7 +5034,7 @@ function fabricBuild(){
   const list=getBuildings();
   const nearRoad=(x,y)=>nearestRoadSegGrid(x,y,true,600)||nearestRoadSeg(x,y,true); // 600m 内与全量最近路等价
   // 肌理只随路/区/地形变化；不随建筑数量变化（否则每次生长 tick 都全量重建，1s 级卡顿）
-  const key=[landRevision,roadRevision,terrainVer||0].join("|");
+  const key=[landRevision,roadRevision,terrainVer||0,zoneMode].join("|");
   if(fabricCache&&fabricKey===key)return fabricCache;
   // 编辑/拖动期间沿用旧肌理，停手 180ms 后再重建一次；避免每笔拖动都重建 2000 栋肌理
   if(fabricCache&&(drawing||lowQ||performance.now()<fabricDeferUntil)){
@@ -5073,49 +5082,116 @@ function fabricBuild(){
     let c=clusters.get(v.zoneId);if(!c){c={id:v.zoneId,type:t,cells:[],depth:zoneDepthOf(v)};clusters.set(v.zoneId,c);}
     const [i,j]=k.split(",").map(Number);c.cells.push({k,i,j,x:(i+.5)*LAND_CELL,y:(j+.5)*LAND_CELL,depth:zoneDepthOf(v)});
   }
-  const infill=[],lots=[],fields=[],lanes=[];
+  const infill=[],lots=[],fields=[],lanes=[],plazas=[];
   let total=0;const MAX=3000;
   const nearAng=(x,y)=>{const hit=nearRoad(x,y);return hit?Math.atan2(hit.sg.b.y-hit.sg.a.y,hit.sg.b.x-hit.sg.a.x):0;};
   for(const c of clusters.values()){
     const cells=c.cells.slice().sort((a,b)=>a.i-b.i||a.j-b.j);
     // 操场/球场：公园、学校、医院优先（每区一个，找空位）
-    if(!APPLE&&(c.type==="park"||c.type==="school")&&fields.length<10&&cam.scale>=0.2){
+    if(((!APPLE)||CONCEPT)&&(c.type==="park"||(!APPLE&&c.type==="school"))&&fields.length<10&&cam.scale>=0.2){
       for(const cell of cells){
         const ang=nearAng(cell.x,cell.y);const w=58,h=34;
         if(free(cell.x,cell.y,w+8,h+8,ang)){const kind=c.type==="park"?((bHash(c.id+"|fk")>>>2)%2?"track":"basket"):((bHash(c.id+"|fk")>>>3)%2?"track":"basket");fields.push({x:cell.x,y:cell.y,w,h,ang,type:c.type,kind});markRect(cell.x,cell.y,w+10,h+10,ang);break;}
       }
     }
-    // 停车场：商业区 1 个；住宅仅高强度 1 个；找空位（收敛占地，把空间让给楼）
-    if(!APPLE&&(c.type==="com"||(c.type==="res"&&c.depth>=3))&&cam.scale>=0.2){
-      let doneLots=0;const maxLots=1;
+    // 停车场：商业区 2 个（大车场）；住宅仅高强度 1 个；找空位（收敛占地，把空间让给楼）
+    if(((!APPLE)||CONCEPT)&&(c.type==="com"||(c.type==="res"&&c.depth>=3))&&cam.scale>=0.2){
+      let doneLots=0;const maxLots=c.type==="com"?2:1;
       for(const cell of cells){
         if(doneLots>=maxLots)break;
-        const ang=nearAng(cell.x,cell.y);const w=c.type==="com"?38:28,h=c.type==="com"?22:16;
+        const ang=nearAng(cell.x,cell.y);const w=c.type==="com"?46:28,h=c.type==="com"?26:16;
         if(free(cell.x,cell.y,w+6,h+6,ang)){lots.push({x:cell.x,y:cell.y,w,h,ang});markRect(cell.x,cell.y,w+8,h+8,ang);doneLots++;}
       }
     }
-  }
-  // M3.16 苹果风：小区/街区内部道路（只视觉；最细最暗；不进 roads/规则/存档）
-  if(APPLE){
-    const lpClear=(pts,half)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/10));for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;if(!canRoad(x,y)||(waterMask&&waterAt(x,y)))return false;for(let u=-half;u<=half;u+=Math.max(2,half/2))for(let v=-half;v<=half;v+=Math.max(2,half/2)){if(occ.has(fabricCellKey(x+u,y+v)))return false;}}}return true;};
-    const lpMark=(pts,half)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/8));for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;markRect(x,y,half*2+2,half*2+2,0);}}};
-    for(const [ck,cv] of land){
-      if(!cv||!cv.zoneId)continue;const t=cv.zoneType||cv.use;if(t!=="res"&&t!=="com")continue;
-      const [ci,cj]=ck.split(",").map(Number);const cx=(ci+.5)*LAND_CELL,cy=(cj+.5)*LAND_CELL;
-      const hit=nearRoad(cx,cy);if(!hit)continue;
-      const sga=hit.sg.a,sgb=hit.sg.b,sdx=sgb.x-sga.x,sdy=sgb.y-sga.y,sl2=sdx*sdx+sdy*sdy||1;
-      let st=((cx-sga.x)*sdx+(cy-sga.y)*sdy)/sl2;st=Math.max(0,Math.min(1,st));const rp={x:sga.x+sdx*st,y:sga.y+sdy*st};
-      let loop=null;
-      for(const inset of [12,16,20,26,32,38,44]){
-        const half=LAND_CELL/2-inset;if(half<14)continue;
-        const pts=[{x:cx-half,y:cy-half},{x:cx+half,y:cy-half},{x:cx+half,y:cy+half},{x:cx-half,y:cy+half},{x:cx-half,y:cy-half}];
-        if(!lpClear(pts,5))continue;loop=pts;break;
+    // v230：商业街区铺装广场（替代商业区内的小住宅肌理；广场+树+停车让商业区一眼区别于住宅）
+    if(APPLE&&CONCEPT&&blockModeOn()&&c.type==="com"){
+      let doneP=0;const maxP=3;
+      for(const cell of cells){
+        if(doneP>=maxP)break;
+        const ang=nearAng(cell.x,cell.y);const w=42+((bHash(c.id+"|pz"+doneP)>>>3)%14),h=24+((bHash(c.id+"|pz"+doneP)>>>7)%8);
+        if(free(cell.x,cell.y,w+8,h+8,ang)){plazas.push({x:cell.x,y:cell.y,w,h,ang});markRect(cell.x,cell.y,w+10,h+10,ang);doneP++;}
       }
-      if(!loop)continue;
-      lpMark(loop,5);lanes.push({pts:loop,kind:"loop",type:t});
-      // 入口：环路边中点 → 最近外部路
-      for(const m of [{x:cx,y:loop[0].y},{x:loop[1].x,y:cy},{x:cx,y:loop[2].y},{x:loop[0].x,y:cy}]){
-        if(lpClear([m,rp],4)){lpMark([m,rp],4);lanes.push({pts:[m,rp],kind:"entry",type:t});break;}
+    }
+  }
+  // v230：街区内部小路（纯视觉；不进 roads/规则/存档）——不再逐格画 120m 方格环：
+  // 从市政路缘“开口”伸进街区内部的有机小径/枝状小路（避让规则楼/广场/停车/操场），尽端回车头 + 支路；
+  // 住宅=暖色步道（沿路树）、商业=冷灰后勤/落客道、公园=蜿蜒小径；01/旧画区（grid）不画内部路。
+  if(APPLE&&blockModeOn()){
+    const lpClear=(pts,half,allowRoad=false)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/7));for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;if(!canRoad(x,y)||(waterMask&&waterAt(x,y)))return false;if(allowRoad){const nr=nearRoad(x,y);if(nr&&nr.d<=(ROAD_W[nr.sg.level]||ROAD_W.street)/2+6)continue;}for(let u=-half;u<=half;u+=Math.max(2,half/2))for(let v=-half;v<=half;v+=Math.max(2,half/2)){if(occ.has(fabricCellKey(x+u,y+v)))return false;}}}return true;};
+    const lpMark=(pts,half)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/6));for(let k=0;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;markRect(x,y,Math.max(4,half*2+2),Math.max(4,half*2+2),0);}}};
+    const blkClusters=[...clusters.values()].filter(c=>["res","com","park"].includes(c.type)&&c.cells.length>=1&&c.cells.length<=110);
+    for(const c of blkClusters){
+      const xs=c.cells.map(q=>q.x),ys=c.cells.map(q=>q.y);
+      const bx0=Math.min(...xs)-60,bx1=Math.max(...xs)+60,by0=Math.min(...ys)-60,by1=Math.max(...ys)+60;
+      const bw=bx1-bx0,bh=by1-by0;if(bw*bh/(c.cells.length*14400)<0.5)continue; // 非紧凑街区（旧画区）不画
+      const cx=(bx0+bx1)/2,cy=(by0+by1)/2;
+      const half=c.type==="com"?3.8:c.type==="park"?2.1:2.6;
+      const rnd=mulberry32(bHash(c.id+"|lanes|v230"));
+      const laneStart=lanes.length;
+      // v230：格栅 BFS 找“街边开口 → 街区中心”的内部小路（绕开规则楼/广场/停车/操场/道路），每块 1–3 条，
+      // 在中心自然汇成小路口/回车场；再从最近路缘接到开口。比逐格方格环更像小区路/后勤道。
+      const G=12;
+      const gx0=bx0+10,gy0=by0+10,gx1=bx1-10,gy1=by1-10;
+      const gw=Math.max(1,Math.floor((gx1-gx0)/G)),gh=Math.max(1,Math.floor((gy1-gy0)/G));
+      const cellPos=(x,y)=>({x:gx0+(x+.5)*G,y:gy0+(y+.5)*G});
+      const freeG=new Uint8Array(gw*gh);
+      for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+        const wx=gx0+(x+.5)*G,wy=gy0+(y+.5)*G;
+        if(!canRoad(wx,wy)||(waterMask&&waterAt(wx,wy)))continue;
+        const nr=nearRoad(wx,wy);if(nr&&nr.d<(ROAD_W[nr.sg.level]||ROAD_W.street)/2+9)continue;
+        let ok=true;
+        for(let u=-half-1.5;u<=half+1.5&&ok;u+=Math.max(2,half/2))for(let v=-half-1.5;v<=half+1.5;v+=Math.max(2,half/2))if(occ.has(fabricCellKey(wx+u,wy+v))){ok=false;break;}
+        if(ok)freeG[y*gw+x]=1;
+      }
+      const bfs=(sx,sy,tx,ty)=>{const q=[sy*gw+sx],prev=new Map([[sy*gw+sx,-1]]);const goal=ty*gw+tx;let qi=0,found=-1;while(qi<q.length){const cur=q[qi++];if(cur===goal){found=cur;break;}const cx2=cur%gw,cy2=(cur/gw)|0;for(const [dx2,dy2] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx2=cx2+dx2,ny2=cy2+dy2;if(nx2<0||ny2<0||nx2>=gw||ny2>=gh)continue;const ni=ny2*gw+nx2;if(prev.has(ni)||!freeG[ni])continue;prev.set(ni,cur);q.push(ni);}}if(found<0)return null;const out=[];let c=found;while(c!==-1){out.push(c);c=prev.get(c);}return out.reverse();};
+      // 中心目标：离街区几何中心最近的可走格
+      let ctr=null,bestC=1e9;
+      for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){if(!freeG[y*gw+x])continue;const p=cellPos(x,y),dd=Math.hypot(p.x-cx,p.y-cy);if(dd<bestC){bestC=dd;ctr={x,y};}}
+      // 边界开口：优先靠路、且能从路缘接入的格；每块最多 1–3 条（住宅 3、商业 2、公园 1）
+      const bd=[];
+      for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+        if(!freeG[y*gw+x])continue;if(x>1&&y>1&&x<gw-2&&y<gh-2)continue;
+        const p=cellPos(x,y),nr=nearRoad(p.x,p.y);if(!nr)continue;
+        // 入口：从最近路缘接到开口（允许路廊，画在路下）
+        const sg=nr.sg,sdx=sg.b.x-sg.a.x,sdy=sg.b.y-sg.a.y,sl2=sdx*sdx+sdy*sdy||1;let s0=((p.x-sg.a.x)*sdx+(p.y-sg.a.y)*sdy)/sl2;s0=Math.max(0,Math.min(1,s0));
+        const rp={x:sg.a.x+sdx*s0,y:sg.a.y+sdy*s0},rh=(ROAD_W[sg.level]||ROAD_W.street)/2+7;const vx=rp.x-p.x,vy=rp.y-p.y,L=Math.hypot(vx,vy)||1;
+        let ep=null,entryOk=false;
+        if(L>rh+8){const tt=(L-rh)/L;ep={x:p.x+vx*tt,y:p.y+vy*tt};entryOk=lpClear([{x:p.x,y:p.y},ep],half,true);}
+        bd.push({x,y,p,ep,entry:entryOk,d:nr.d});
+      }
+      bd.sort((a,b)=>(a.entry?0:1)-(b.entry?0:1)||a.d-b.d);
+      const maxRoutes=c.type==="res"?3:c.type==="com"?2:1;
+      let made=0;const used=[];
+      for(const st of bd){
+        if(made>=maxRoutes||!ctr)break;
+        if(used.some(o=>Math.hypot(o.x-st.p.x,o.y-st.p.y)<80))continue;
+        const path=bfs(st.x,st.y,ctr.x,ctr.y);if(!path||path.length<4)continue;
+        // 平滑：每 2 格取一点；首点用开口点，末点靠近中心
+        const wp=path.map(ci=>({x:gx0+((ci%gw)+.5)*G,y:gy0+(((ci/gw)|0)+.5)*G}));
+        const pts=wp.filter((_,i)=>i%2===0||i===wp.length-1);
+        // 入口（先标入口，再标主路，避免入口被主路挡）；入口被楼挡住时仍保留街区内主路（从边界开口起）
+        if(st.entry&&st.ep){lpMark([{x:st.p.x,y:st.p.y},st.ep],half);lanes.push({pts:[{x:st.p.x,y:st.p.y},st.ep],kind:"entry",type:c.type,w:half*2});}
+        lpMark(pts,half);lanes.push({pts,kind:"lane",type:c.type,w:half*2,bulb:true,bx:pts[pts.length-1].x,by:pts[pts.length-1].y});
+        made++;used.push(st.p);
+      }
+      // 沿小路种树（住宅/公园）
+      if(c.type==="res"||c.type==="park"){
+        for(let li=laneStart;li<lanes.length;li++){
+          const ln=lanes[li];if(ln.kind==="entry")continue;
+          for(let seg=1;seg<ln.pts.length;seg++){
+            const a=ln.pts[seg-1],b=ln.pts[seg],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<6)continue;
+            const ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,nx=-uy,ny=ux;
+            for(let d=3;d<=Math.max(3,L-2);d+=18){
+              if(trees.length>=555)break;
+              const side2=((Math.round(d/18)+seg+li)&1)?1:-1,off=half+6;
+              const tx=a.x+ux*d+nx*off*side2,ty=a.y+uy*d+ny*off*side2;
+              if(tx<bx0+8||tx>bx1-8||ty<by0+8||ty>by1-8)continue;
+              if((waterMask&&waterAt(tx,ty))||!canRoad(tx,ty))continue;
+              const nrT=nearRoad(tx,ty);if(nrT&&nrT.d<(ROAD_W[nrT.sg.level]||ROAD_W.street)/2+5)continue;
+              trees.push({x:tx,y:ty,seed:bHash(Math.round(tx*2)+"|"+Math.round(ty*2))});
+            }
+          }
+        }
       }
     }
   }
@@ -5135,59 +5211,63 @@ function fabricBuild(){
           while(d<L-10&&guard++<120&&total<MAX){
             const keyp=Math.round((a.x+ux*d)/4)+"|"+Math.round((a.y+uy*d)/4)+"|W"+ri+"|"+side+"|"+r.level;
             const hw=bHash(keyp+"|w"),hd=bHash(keyp+"|d"),hp=bHash(keyp+"|p");
-            let bw=(ri===0?26:22)+(hw%21); // 22–46m 大板楼
-            let bd=(ri===0?15:13)+(hd%6); // 13–20m 进深
-            const base=base0,centerOff=half+base+ri*24+bd/2;
+            // 先估一个落点判区（商业要用 com 尺寸），再按类型定长条尺寸与落点
+            const pz=zonedAt(a.x+ux*(d+24)+nx*(half+base0+22)*side,a.y+uy*(d+24)+ny*(half+base0+22)*side);
+            const zt=pz?pz.type:null;
+            let bw=zt==="com"?(pz.depth>=2?36:28)+(hw%22):(ri===0?26:22)+(hw%21); // 商业=沿街长条商铺(28–57m)；住宅=22–46m 板楼
+            let bd=zt==="com"?11+(hd%5):(ri===0?15:13)+(hd%6); // 商业 11–15m 进深；住宅 13–20m
+            const base=base0,centerOff=half+base+ri*(zt==="com"?22:24)+bd/2;
             const bx=a.x+ux*(d+bw/2)+nx*centerOff*side,by=a.y+uy*(d+bw/2)+ny*centerOff*side;
             const z=zonedAt(bx,by);
             if(!z){d+=12;continue;}
-            const rowsAllowed=z.depth>=3?4:z.depth===2?3:2;
+            const rowsAllowed=z.type==="com"?3:(z.depth>=3?4:z.depth===2?3:2);
             if(ri>=rowsAllowed){d+=bw/2+5;continue;}
             const prob=ri===0?.97:(ri===1?.93:(ri===2?.87:.82));
             if(((hp%1000)/1000)>prob){d+=bw+5;continue;}
             if(!free(bx,by,bw+4,bd+4,ang)){
               bw=14+((hw>>>4)%7);bd=10+((hd>>>4)%5);
-              const bx2=a.x+ux*(d+bw/2)+nx*(half+base+ri*24+bd/2)*side,by2=a.y+uy*(d+bw/2)+ny*(half+base+ri*24+bd/2)*side;
+              const bx2=a.x+ux*(d+bw/2)+nx*(half+base+ri*(z.type==="com"?22:24)+bd/2)*side,by2=a.y+uy*(d+bw/2)+ny*(half+base+ri*(z.type==="com"?22:24)+bd/2)*side;
               const z2=zonedAt(bx2,by2);
               if(!z2||!free(bx2,by2,bw+3,bd+3,ang)){d+=10;continue;}
               markRect(bx2,by2,bw+4,bd+4,ang);
-              infill.push({x:bx2,y:by2,w:bw,h:bd,ang,type:z2.type,seed:hp,kind:"house",front:-side,row:ri,level:z.depth});
+              infill.push({x:bx2,y:by2,w:bw,h:bd,ang,type:z2.type,seed:hp,kind:z2.type==="com"?"shop":"house",front:-side,row:ri,level:z.depth});
               total++;d+=bw+5;continue;
             }
             markRect(bx,by,bw+4,bd+4,ang);
-            infill.push({x:bx,y:by,w:bw,h:bd,ang,type:z.type,seed:hp,kind:bw>=20?"slab":"house",front:-side,row:ri,level:z.depth});
+            infill.push({x:bx,y:by,w:bw,h:bd,ang,type:z.type,seed:hp,kind:z.type==="com"?"shop":(bw>=20?"slab":"house"),front:-side,row:ri,level:z.depth});
             total++;d+=bw+5;
           }
         }
       }
     }
   }
-  // 街区内部：与最近道路平行的板楼条带（每格 2–4 条带，每条 1–2 栋长板楼）；留停车/院子
+  // 街区内部：住宅=与最近道路平行的板楼条带（每格 2–4 条带）；商业=每格 2 条长条商铺（商业街/带状店，不做小住宅）
   for(const [ck,cv] of land){
     if(!cv||!cv.zoneId)continue;
     const t=cv.zoneType||cv.use;if(t!=="res"&&t!=="com")continue;
+    const isCom=t==="com";
     const depth=zoneDepthOf(cv);const [ci,cj]=ck.split(",").map(Number);
     const cx=(ci+.5)*LAND_CELL,cy=(cj+.5)*LAND_CELL;
     const ang=angAt(cx,cy),ux=Math.cos(ang),uy=Math.sin(ang),nx=-uy,ny=ux;
-    const bands=depth>=3?4:depth===2?3:2;
+    const bands=isCom?2:(depth>=3?4:depth===2?3:2);
     for(let bi=0;bi<bands;bi++){
       if(total>=MAX)break;
-      const off=(bi-(bands-1)/2)*24;
-      for(const su of [-27,27]){
+      const off=isCom?(bi?15:-15):(bi-(bands-1)/2)*24;
+      for(const su of (isCom?[0]:[-27,27])){
         if(total>=MAX)break;
         const hh=bHash(ck+"|band"+bi+"|s"+su);
         const sx=cx+ux*su+nx*off+((hh%5)-2),sy=cy+uy*su+ny*off+(((hh>>>3)%5)-2);
         const z=zonedAt(sx,sy);if(!z||z.type!==t)continue;
-        const w=22+(hh%16),h=13+((hh>>>5)%6); // 22–37m × 13–18m 大板楼
+        const w=isCom?(32+(hh%22)):(22+(hh%16)),h=isCom?(11+((hh>>>5)%5)):(13+((hh>>>5)%6)); // 商业 32–53×11–15m 长条；住宅 22–37×13–18m 板楼
         if(!free(sx,sy,w+4,h+4,ang)){
-          const w2=16+((hh>>>6)%8),h2=11+((hh>>>9)%4);
+          const w2=isCom?(24+((hh>>>6)%12)):(16+((hh>>>6)%8)),h2=isCom?(9+((hh>>>9)%4)):(11+((hh>>>9)%4));
           if(!free(sx,sy,w2+3,h2+3,ang))continue;
           markRect(sx,sy,w2+4,h2+4,ang);
-          infill.push({x:sx,y:sy,w:w2,h:h2,ang,type:t,seed:hh,kind:"house",front:1,row:9,level:depth});
+          infill.push({x:sx,y:sy,w:w2,h:h2,ang,type:t,seed:hh,kind:isCom?"shop":"house",front:1,row:9,level:depth});
           total++;continue;
         }
         markRect(sx,sy,w+4,h+4,ang);
-        infill.push({x:sx,y:sy,w,h,ang,type:t,seed:hh,kind:w>=18?"slab":"house",front:1,row:9,level:depth});
+        infill.push({x:sx,y:sy,w,h,ang,type:t,seed:hh,kind:isCom?"shop":(w>=18?"slab":"house"),front:1,row:9,level:depth});
         total++;
       }
     }
@@ -5218,9 +5298,9 @@ function fabricBuild(){
   for(const b of infill)cellArea[b.type].add(Math.floor(b.x/LAND_CELL)+","+Math.floor(b.y/LAND_CELL));
   const builtCov={res:cellArea.res.size?+(((ruleArea.res+fabArea.res)/(cellArea.res.size*LAND_CELL*LAND_CELL))*100).toFixed(1):0,com:cellArea.com.size?+(((ruleArea.com+fabArea.com)/(cellArea.com.size*LAND_CELL*LAND_CELL))*100).toFixed(1):0};
   const cov={res:zoneArea.res?+(((ruleArea.res+fabArea.res)/zoneArea.res)*100).toFixed(1):0,com:zoneArea.com?+(((ruleArea.com+fabArea.com)/zoneArea.com)*100).toFixed(1):0};
-  window.__bcityFabricStats={infill:infill.length,fields:fields.length,lots:lots.length,trees:trees.length,stops:stops.length,lanes:lanes.length,zoneArea,ruleArea,fabArea,coverage:cov,builtCov,builtCells:{res:cellArea.res.size,com:cellArea.com.size}};
+  window.__bcityFabricStats={infill:infill.length,fields:fields.length,lots:lots.length,plazas:plazas.length,trees:trees.length,stops:stops.length,lanes:lanes.length,zoneArea,ruleArea,fabArea,coverage:cov,builtCov,builtCells:{res:cellArea.res.size,com:cellArea.com.size}};
   window.__bcityFabricMs=+(performance.now()-_fabT0).toFixed(1);
-  fabricCache={infill,lots,fields,trees,stops,lanes,key};fabricKey=key;
+  fabricCache={infill,lots,fields,trees,stops,lanes,plazas,key};fabricKey=key;
   return fabricCache;
 }
 function drawField(f,alpha,detail){
@@ -5257,6 +5337,16 @@ function drawParking(l,alpha,detail){
   ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=Math.max(.7,w*.012);
   const n=detail?6:4;for(let i=0;i<n;i++){const x=-w*.42+i*w*.84/(n-1);ctx.beginPath();ctx.moveTo(x,-h*.42);ctx.lineTo(x,h*.42);ctx.stroke();}
   if(detail){ctx.fillStyle="#a9c9e8";ctx.beginPath();ctx.roundRect(-w*.30,-h*.20,w*.13,h*.36,2);ctx.fill();ctx.fillStyle="#f2d27a";ctx.beginPath();ctx.roundRect(w*.12,-h*.20,w*.13,h*.36,2);ctx.fill();}
+  ctx.restore();
+}
+function drawPlaza(pz,alpha,detail){
+  const q=w2s(pz.x,pz.y),w=pz.w*cam.scale,h=pz.h*cam.scale;if(w<8||h<5)return;
+  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(pz.ang);
+  ctx.globalAlpha=alpha*.22;ctx.fillStyle="rgba(48,60,78,.28)";ctx.beginPath();ctx.roundRect(-w/2+1,-h/2+1.4,w,h,3);ctx.fill();
+  ctx.globalAlpha=alpha;ctx.fillStyle="#e9e6de";ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,3);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.64)";ctx.lineWidth=Math.max(.6,w*.010);
+  if(detail){const nx=Math.max(2,Math.round(w/9)),ny=Math.max(1,Math.round(h/9));for(let i=1;i<nx;i++){const x=-w/2+w*i/nx;ctx.beginPath();ctx.moveTo(x,-h*.42);ctx.lineTo(x,h*.42);ctx.stroke();}for(let j=1;j<ny;j++){const y=-h/2+h*j/ny;ctx.beginPath();ctx.moveTo(-w*.42,y);ctx.lineTo(w*.42,y);ctx.stroke();}}
+  ctx.fillStyle="rgba(152,182,148,.92)";const n=detail?2:1;for(let k=0;k<n;k++){const x=(k?-.26:.26)*w,y=(k?-.16:.12)*h;ctx.beginPath();ctx.roundRect(x-w*.08,y-h*.08,w*.16,h*.16,2);ctx.fill();}
   ctx.restore();
 }
 function drawFabricBuild(b,alpha,detail,km1){
@@ -5349,19 +5439,62 @@ function drawFabric(){
   const fb=fabricBuild();const alpha=Math.max(.82,Math.min(1,cam.scale/.32))*fabricBuildAlpha();
   const detail=cam.scale>=.42;const km1=cam.scale>=.70;
   if(APPLE){
-    // 苹果风：小区内部路（细、暗、同色相最暗一级）+ 统一浅色建筑；不画停车/操场/树/公交
+    // v230：商业街区硬质铺装（大商业体/写字楼/广场的“底”）：整块铺浅冷灰石板+分缝，替代空蓝地；住宅/公园不铺；仅街区模式（01/旧画区保持原样）
+    if(CONCEPT&&blockModeOn()){
+      const comBoxes=new Map();
+      for(const [k,v] of land){if(!v||(v.zoneType||v.use)!=="com")continue;const [i,j]=k.split(",").map(Number);let b=comBoxes.get(v.zoneId);if(!b){b=[i,j,i,j];comBoxes.set(v.zoneId,b);}if(i<b[0])b[0]=i;if(j<b[1])b[1]=j;if(i>b[2])b[2]=i;if(j>b[3])b[3]=j;}
+      for(const b of comBoxes.values()){
+        const x0=b[0]*LAND_CELL+5,y0=b[1]*LAND_CELL+5,x1=(b[2]+1)*LAND_CELL-5,y1=(b[3]+1)*LAND_CELL-5;
+        const p0=w2s(x0,y0),p1=w2s(x1,y1),w=p1.x-p0.x,h=p1.y-p0.y;if(w<8||h<8)continue;
+        ctx.save();ctx.globalAlpha=alpha*.84;ctx.fillStyle="#e6edf2";ctx.beginPath();ctx.roundRect(p0.x,p0.y,w,h,Math.min(6,cam.scale*6));ctx.fill();
+        ctx.globalAlpha=alpha*.9;ctx.strokeStyle="rgba(255,255,255,.68)";ctx.lineWidth=Math.max(.6,Math.min(1.1,cam.scale*.8));ctx.stroke();
+        if(cam.scale>=.42){ctx.globalAlpha=alpha*.34;ctx.strokeStyle="rgba(126,142,156,.58)";ctx.lineWidth=Math.max(.45,Math.min(.75,cam.scale*.55));const step=18*cam.scale;for(let x=p0.x+step;x<p1.x-4;x+=step){ctx.beginPath();ctx.moveTo(x,p0.y+3);ctx.lineTo(x,p1.y-3);ctx.stroke();}for(let y=p0.y+step;y<p1.y-4;y+=step){ctx.beginPath();ctx.moveTo(p0.x+3,y);ctx.lineTo(p1.x-3,y);ctx.stroke();}}
+        ctx.restore();
+      }
+    }
+    // v230：内部小路（住宅暖色步道/商业冷灰后勤道/公园蜿蜒小径；明显细于市政路、无中线）+ 广场/停车/公园场地/树 + 分类型背景肌理
+    const laneStyle={res:{fill:"#fffdf7",edge:"rgba(132,98,62,.92)",line:"rgba(255,255,255,.85)"},com:{fill:"#f7f5ef",edge:"rgba(86,98,110,.92)",line:"rgba(255,255,255,.8)"},park:{fill:"#f8edd3",edge:"rgba(136,104,60,.88)",line:"rgba(255,255,255,.6)"}};
     for(const ln of (fb.lanes||[])){
+      const st=laneStyle[ln.type]||laneStyle.res;
       const pts=ln.pts.map(q=>w2s(q.x,q.y));if(pts.length<2)continue;
-      const wpx=Math.max(1.5,Math.min(3.0,cam.scale*3.8));
-      ctx.save();ctx.globalAlpha=alpha;ctx.lineCap="round";ctx.lineJoin="round";
-      ctx.strokeStyle="rgba(206,199,186,.85)";ctx.lineWidth=wpx+1.4;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();
-      ctx.strokeStyle="#e9e5dc";ctx.lineWidth=wpx;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.stroke();
+      const baseM=Number(ln.w)||4.6;
+      const wpx=Math.max(1.25,Math.min(8.2,cam.scale*baseM));
+      const drawPath=()=>{ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++){const p1=pts[i];if(i<pts.length-1){const p2=pts[i+1];const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;ctx.quadraticCurveTo(p1.x,p1.y,mx,my);}else ctx.lineTo(p1.x,p1.y);}};
+      ctx.save();ctx.globalAlpha=alpha*(cam.scale<.3?.72:.92);ctx.lineCap="round";ctx.lineJoin="round";
+      drawPath();ctx.strokeStyle="rgba(70,78,84,.18)";ctx.lineWidth=wpx+2.6;ctx.stroke();
+      drawPath();ctx.strokeStyle=st.edge;ctx.lineWidth=wpx+1.6;ctx.stroke();
+      drawPath();ctx.strokeStyle=st.fill;ctx.lineWidth=wpx;ctx.stroke();
+      if(cam.scale>=.55){
+        drawPath();ctx.strokeStyle=st.line;ctx.lineWidth=Math.max(.6,wpx*.22);ctx.stroke();
+        if(ln.type==="com"&&ln.kind!=="entry"){ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=Math.max(.6,Math.min(1,wpx*.14));ctx.setLineDash([2,7]);drawPath();ctx.stroke();ctx.setLineDash([]);}
+      }
+      if(ln.bulb&&ln.bx!==undefined){const bp=w2s(ln.bx,ln.by);ctx.beginPath();ctx.arc(bp.x,bp.y,Math.max(2.4,wpx*.78),0,Math.PI*2);ctx.fillStyle=st.fill;ctx.fill();ctx.strokeStyle=st.edge;ctx.lineWidth=1.1;ctx.stroke();}
       ctx.restore();
     }
+    for(const pz of (fb.plazas||[]))drawPlaza(pz,alpha,detail);
+    for(const f of (fb.fields||[]))if(f.type==="park")drawField(f,alpha,detail);
+    for(const l of (fb.lots||[]))drawParking(l,alpha,detail);
+    for(const t of (fb.trees||[]))drawEmojiTree(t,alpha,detail);
     for(const b of fb.infill){
       const r={x:b.x,y:b.y,w:b.w,h:b.h,ang:b.ang,cx:b.x,cy:b.y};
+      const isCom=b.type==="com"||b.kind==="shop";
       ctx.save();ctx.globalAlpha=alpha*(CONCEPT?.11:.20);drawFootprintRounded({x:r.x+.9/cam.scale,y:r.y+1.3/cam.scale,w:r.w,h:r.h},cam.scale,1.2,"rgba(92,82,70,.55)",null,0);ctx.restore();
-      ctx.globalAlpha=alpha;drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.2:0.7,CONCEPT?"#fdfbf6":APPLE_BUILD,CONCEPT?"rgba(138,128,110,.62)":"rgba(120,108,96,.38)",cam.scale<.1?.55:.8);
+      ctx.globalAlpha=alpha;
+      if(isCom){
+        drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.1:0.7,CONCEPT?"#eef3f8":"#e9eef4",CONCEPT?"rgba(86,110,132,.62)":"rgba(84,96,114,.38)",cam.scale<.1?.55:.8);
+        if(cam.scale>=.42&&b.w*cam.scale>=7){
+          const p=w2s(b.x,b.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(b.ang);
+          const w2=b.w*cam.scale,h2=b.h*cam.scale,front=b.front||-1;
+          ctx.fillStyle="rgba(255,255,255,.74)";ctx.beginPath();ctx.roundRect(-w2*.34,-h2*.22,w2*.68,h2*.40,1);ctx.fill();
+          ctx.fillStyle="rgba(110,128,142,.40)";ctx.beginPath();ctx.roundRect(w2*.10,-h2*.16,Math.max(1.8,w2*.12),Math.max(1.2,h2*.14),.6);ctx.fill();
+          const col=["#c77f5e","#4f7f9e","#c9a35f","#7d9b7a"][b.seed%4];
+          ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-w2*.40,-front*h2*.40-h2*.06,w2*.80,Math.max(1.8,h2*.12),.8);ctx.fill();
+          ctx.fillStyle="rgba(255,255,255,.84)";for(let k=0;k<4;k++)ctx.fillRect(-w2*.34+k*w2*.17,-front*h2*.40-Math.max(.2,h2*.02),Math.max(1,w2*.07),Math.max(1,h2*.05));
+          ctx.restore();
+        }
+      }else{
+        drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.2:0.7,CONCEPT?"#fcf7ef":APPLE_BUILD,CONCEPT?"rgba(146,126,100,.58)":"rgba(120,108,96,.38)",cam.scale<.1?.55:.8);
+      }
     }
     ctx.globalAlpha=1;return;
   }
@@ -5612,6 +5745,162 @@ function drawFacilityGrounds(){
     ctx.restore();
   }
 }
+// v230：商业建筑 2D 识别——写字楼=冷蓝玻璃方塔（幕墙网格+核心筒+女儿墙）；大型商业体=大盒屋顶（天窗/中庭+主力店+卸货/入口雨棚+屋顶设备）；商铺=冷色低层+招牌带
+function _localRectPx(r,dxf,dyf,wf,hf){const cc=Math.cos(r.ang),ss=Math.sin(r.ang);return {...r,cx:r.cx+(r.w*dxf)*cc-(r.h*dyf)*ss,cy:r.cy+(r.w*dxf)*ss+(r.h*dyf)*cc,w:r.w*wf,h:r.h*hf};}
+function _conceptShadow(rs,alpha,k){
+  ctx.save();ctx.globalAlpha=alpha*(0.10+0.12*k);ctx.fillStyle="rgba(72,88,108,.55)";
+  const ox=(.8+1.4*k)/cam.scale,oy=(1.3+2.4*k)/cam.scale;
+  for(const r of rs)drawFootprintRounded({...r,x:r.cx+ox,y:r.cy+oy,w:r.w,h:r.h},cam.scale,1.4,"rgba(72,88,108,.55)",null,0);
+  ctx.restore();
+}
+function drawOfficeTowerConcept(b,alpha){
+  const rs=fpRects(b.footprint);if(!rs.length)return;
+  const lw=cam.scale<0.1?0.6:Math.max(.7,Math.min(1.2,cam.scale*1.8));
+  const hM=Number(b.heightM)||68,tall=Math.max(0,Math.min(1,(hM-26)/70));
+  _conceptShadow(rs,alpha,tall);
+  const seed=bHash(String(b.id)+"|of");
+  const glass=["#c3d9e9","#b7d1e4","#cfe1ef"][seed%3];
+  for(let ri=0;ri<rs.length;ri++){
+    const r=rs[ri],w=r.w*cam.scale,h=r.h*cam.scale;
+    drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.5:.9,ri?"#eaf2f8":"#f2f7fb","rgba(76,104,130,.74)",lw);
+    if(w<5.5||h<5)continue;
+    // 女儿墙白框 + 玻璃幕墙顶面
+    drawFootprintRounded(_localRectPx(r,0,0,.86,.86),cam.scale,cam.scale>=.7?1.0:.7,"#e6f0f8","rgba(86,112,136,.64)",Math.max(.55,Math.min(.9,cam.scale*.9)));
+    drawFootprintRounded(_localRectPx(r,0,0,.72,.72),cam.scale,cam.scale>=.7?.9:.6,glass,"rgba(76,104,130,.58)",Math.max(.5,Math.min(.8,cam.scale*.8)));
+    if(cam.scale>=.42&&w>=9&&h>=8){
+      const p=w2s(r.cx,r.cy);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.ang);
+      const gw=r.w*cam.scale*.72,gh=r.h*cam.scale*.72;
+      // 幕墙分格
+      ctx.strokeStyle="rgba(255,255,255,.74)";ctx.lineWidth=Math.max(.55,Math.min(.9,cam.scale*.7));
+      const nv=Math.max(3,Math.min(6,Math.round(gw/3.8))),nh=Math.max(3,Math.min(5,Math.round(gh/3.8)));
+      for(let k=1;k<nv;k++){const x=-gw/2+gw*k/nv;ctx.beginPath();ctx.moveTo(x,-gh/2);ctx.lineTo(x,gh/2);ctx.stroke();}
+      for(let k=1;k<nh;k++){const y=-gh/2+gh*k/nh;ctx.beginPath();ctx.moveTo(-gw/2,y);ctx.lineTo(gw/2,y);ctx.stroke();}
+      // 核心筒/屋顶机房
+      const cw=Math.max(3.2,gw*.28),ch=Math.max(2.8,gh*.24);
+      ctx.fillStyle="rgba(126,152,174,.88)";ctx.beginPath();ctx.roundRect(-cw/2,-ch/2,cw,ch,1);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.62)";ctx.lineWidth=.65;ctx.stroke();
+      ctx.fillStyle="rgba(86,112,136,.55)";ctx.beginPath();ctx.roundRect(-cw*.28,-ch*.26,cw*.56,ch*.52,.6);ctx.fill();
+      // 角部设备/天线
+      ctx.fillStyle="rgba(247,251,254,.95)";ctx.beginPath();ctx.roundRect(gw*.24,gh*.24,Math.max(2.2,gw*.12),Math.max(1.8,gh*.10),.8);ctx.fill();
+      if(b.level>=3){ctx.fillStyle="rgba(236,244,250,.96)";ctx.beginPath();ctx.arc(-gw*.31,-gh*.31,Math.max(1.3,gw*.05),0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(86,112,136,.55)";ctx.lineWidth=.6;ctx.stroke();}
+      ctx.restore();
+    }
+  }
+}
+function drawMallConcept(b,alpha){
+  const rs=fpRects(b.footprint);if(!rs.length)return;
+  const complex=b.role==="complex";
+  const lw=cam.scale<0.1?0.65:Math.max(.75,Math.min(1.35,cam.scale*2.0));
+  const seed=bHash(String(b.id)+"|mall"),k=.35; // 低层大盒：影子短
+  _conceptShadow(rs,alpha,k);
+  let nr=null;try{nr=nearestRoadSeg(b.footprint.x,b.footprint.y,true);}catch(e){}
+  for(let ri=0;ri<rs.length;ri++){
+    const r=rs[ri],w=r.w*cam.scale,h=r.h*cam.scale;
+    drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.6:.9,ri?"#eef3f6":"#f7f9fa","rgba(92,108,120,.72)",lw);
+    if(w<9||h<7)continue;
+    // 屋面浅色底板
+    drawFootprintRounded(_localRectPx(r,0,0,.90,.86),cam.scale,cam.scale>=.7?1.1:.7,"#e9eef2","rgba(104,120,134,.48)",Math.max(.55,Math.min(.9,cam.scale*.9)));
+    const cc=Math.cos(r.ang),ss=Math.sin(r.ang),p=w2s(r.cx,r.cy);
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.ang);
+    const W=r.w*cam.scale,H=r.h*cam.scale;
+    // 天窗/中庭：沿长轴的大玻璃带（综合体双带+中庭圆）
+    const longX=W>=H;
+    const gcol=["#b9d5e7","#add0e4","#c6dcea"][seed%3];
+    const bands=complex?2:1;
+    for(let bi=0;bi<bands;bi++){
+      const bw=(longX?W*.62:H*.56),bh=(longX?H*.20:H*.20);
+      const off=(bi-(bands-1)/2)*(longX?H*.26:H*.26);
+      ctx.save();ctx.translate(longX?0:off,longX?off:0);
+      ctx.fillStyle="rgba(255,255,255,.92)";ctx.beginPath();ctx.roundRect(-bw/2-1.2,-bh/2-1.2,bw+2.4,bh+2.4,Math.min(3.5,bh*.34));ctx.fill();
+      ctx.fillStyle=gcol;ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,Math.min(3,bh*.30));ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.82)";ctx.lineWidth=Math.max(.55,Math.min(.9,cam.scale*.65));
+      const n=Math.max(3,Math.min(9,Math.round((longX?bw:bh)/4.2)));
+      for(let k=1;k<n;k++){const t=-1+2*k/n;if(longX){ctx.beginPath();ctx.moveTo(bw*t/2,-bh/2);ctx.lineTo(bw*t/2,bh/2);ctx.stroke();}else{ctx.beginPath();ctx.moveTo(-bw/2,bh*t/2);ctx.lineTo(bw/2,bh*t/2);ctx.stroke();}}
+      ctx.strokeStyle="rgba(86,112,136,.40)";ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(longX?-bw/2:0,longX?0:-bh/2);ctx.lineTo(longX?bw/2:0,longX?0:bh/2);ctx.stroke();
+      ctx.restore();
+    }
+    if(complex){ // 中庭圆顶 + 后部塔楼顶
+      ctx.fillStyle="rgba(255,255,255,.94)";ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*.135,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#9fc3da";ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*.105,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=.7;ctx.beginPath();ctx.arc(0,0,Math.min(W,H)*.06,0,Math.PI*2);ctx.stroke();
+    }
+    // 主力店/锚点：一端暖色大盒
+    const anchorCol=["#e9c6a4","#e4bfa0","#edcfb0"][seed%3];
+    const aw=(longX?W*.19:H*.86),ah=(longX?H*.80:W*.18);
+    if(longX){ctx.fillStyle=anchorCol;ctx.beginPath();ctx.roundRect(-W*.43,-ah/2,aw,ah,Math.min(4,ah*.22));ctx.fill();ctx.strokeStyle="rgba(150,116,86,.58)";ctx.lineWidth=.7;ctx.stroke();ctx.fillStyle="rgba(255,255,255,.65)";ctx.fillRect(-W*.40,-ah*.30,aw*.55,Math.max(1.5,ah*.14));}
+    else{ctx.fillStyle=anchorCol;ctx.beginPath();ctx.roundRect(-aw/2,-H*.43,aw,ah,Math.min(4,aw*.22));ctx.fill();ctx.strokeStyle="rgba(150,116,86,.58)";ctx.lineWidth=.7;ctx.stroke();}
+    // 屋顶设备 + 太阳能板
+    ctx.fillStyle="rgba(146,160,172,.82)";for(let u=0;u<2;u++){const ux=(longX?W*.12:W*.30)*(u?1:-1),uy=(longX?H*.30:H*.10)*(u?1:-1);ctx.beginPath();ctx.roundRect(ux-2.2,uy-1.6,4.4,3.2,.8);ctx.fill();}
+    if(cam.scale>=.42){
+      ctx.fillStyle="rgba(96,128,158,.72)";const sw=Math.min(W*.22,14);
+      for(let s=0;s<3;s++){ctx.fillRect((longX?W*.24:H*.28)-(s*sw*0.35), (longX?-H*.38:H*.24)+s*Math.max(2,H*.045), sw, Math.max(1.2,H*.022));}
+      // 卸货区：后侧虚线带
+      ctx.strokeStyle="rgba(92,108,120,.38)";ctx.setLineDash([3,3]);ctx.lineWidth=.7;ctx.strokeRect(-W*.40,(longX?-H*.46:H*.40),W*.80,Math.max(2.2,H*.06));ctx.setLineDash([]);
+    }
+    // 入口雨棚 + 招牌（朝最近路一侧）
+    if(nr){
+      const rp=nr.sg.a;const t=Math.max(0,Math.min(1,((r.cx-rp.x)*(nr.sg.b.x-rp.x)+(r.cy-rp.y)*(nr.sg.b.y-rp.y))/(Math.hypot(nr.sg.b.x-rp.x,nr.sg.b.y-rp.y)**2||1)));
+      const nearX=nr.sg.a.x+(nr.sg.b.x-nr.sg.a.x)*t,nearY=nr.sg.a.y+(nr.sg.b.y-nr.sg.a.y)*t;
+      const vx=nearX-r.cx,vy=nearY-r.cy;
+      const lx=vx*cc+vy*ss,ly=-vx*ss+vy*cc;
+      const sx=Math.abs(lx)/Math.max(1,r.w)>=Math.abs(ly)/Math.max(1,r.h)?Math.sign(lx)||1:0;
+      const sy=sx?0:(Math.sign(ly)||1);
+      const ew=longX?W*.34:H*.30,eh=longX?H*.16:W*.30;
+      const ex=sx*(W/2-ew*.32),ey=sy*(H/2-eh*.32);
+      ctx.fillStyle="rgba(255,255,255,.94)";ctx.beginPath();ctx.roundRect(ex-ew/2,ey-eh/2,ew,eh,Math.min(3,eh*.25));ctx.fill();
+      ctx.strokeStyle="rgba(92,108,120,.55)";ctx.lineWidth=.7;ctx.stroke();
+      // 招牌色块（青绿/珊瑚轮换）+ 白色字块
+      ctx.fillStyle=(seed&1)?"#4f7f9e":"#c77f5e";const sw2=ew*.62,sh2=Math.max(2.4,eh*.34);
+      ctx.beginPath();ctx.roundRect(ex-sw2/2,ey-sh2/2,sw2,sh2,1.2);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.85)";const nbar=3;for(let k=0;k<nbar;k++)ctx.fillRect(ex-sw2*.32+k*sw2*.24,ey-sh2*.22,sw2*.15,Math.max(1,sh2*.42));
+    }
+    ctx.restore();
+    // 综合体：屋顶上露出玻璃塔楼顶（方形幕墙，和写字楼同语言）
+    if(complex&&cam.scale>=.42&&w>=14&&h>=10){
+      const ts=Math.min(11,Math.min(w,h)*.24);
+      const tx=w*.24,ty=-h*.22;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.ang);
+      ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.roundRect(tx-ts/2-1.4,ty-ts/2-1.4,ts+2.8,ts+2.8,2);ctx.fill();
+      ctx.fillStyle="#bfd6e7";ctx.beginPath();ctx.roundRect(tx-ts/2,ty-ts/2,ts,ts,1.4);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=.7;for(let k=1;k<3;k++){ctx.beginPath();ctx.moveTo(tx-ts/2+ts*k/3,ty-ts/2);ctx.lineTo(tx-ts/2+ts*k/3,ty+ts/2);ctx.stroke();ctx.beginPath();ctx.moveTo(tx-ts/2,ty-ts/2+ts*k/3);ctx.lineTo(tx+ts/2,ty-ts/2+ts*k/3);ctx.stroke();}
+      ctx.fillStyle="rgba(126,152,174,.9)";ctx.beginPath();ctx.roundRect(tx-ts*.16,ty-ts*.14,ts*.32,ts*.28,.8);ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+function drawRetailConcept(b,alpha){
+  const rs=fpRects(b.footprint);if(!rs.length)return;
+  const lw=cam.scale<0.1?0.6:Math.max(.65,Math.min(1.05,cam.scale*1.5));
+  _conceptShadow(rs,alpha,.25);
+  let nr=null;try{nr=nearestRoadSeg(b.footprint.x,b.footprint.y,true);}catch(e){}
+  const seed=bHash(String(b.id)+"|ret");
+  for(let ri=0;ri<rs.length;ri++){
+    const r=rs[ri],w=r.w*cam.scale,h=r.h*cam.scale;
+    drawFootprintRounded(r,cam.scale,cam.scale>=.7?1.1:.7,ri?"#f2f6f9":"#f7fafb","rgba(92,108,120,.66)",lw);
+    if(w<6||h<4.5)continue;
+    const cc=Math.cos(r.ang),ss=Math.sin(r.ang);
+    let sx=0,sy=0;
+    if(nr){
+      const ra=nr.sg.a,rb=nr.sg.b,t=Math.max(0,Math.min(1,((r.cx-ra.x)*(rb.x-ra.x)+(r.cy-ra.y)*(rb.y-ra.y))/((Math.hypot(rb.x-ra.x,rb.y-ra.y)**2)||1)));
+      const vx=ra.x+(rb.x-ra.x)*t-r.cx,vy=ra.y+(rb.y-ra.y)*t-r.cy,lx=vx*cc+vy*ss,ly=-vx*ss+vy*cc;
+      if(Math.abs(lx)/Math.max(1,r.w)>=Math.abs(ly)/Math.max(1,r.h))sx=Math.sign(lx)||1;else sy=Math.sign(ly)||1;
+    }
+    if(cam.scale>=.42&&w>=8&&h>=5){
+      // 招牌带（沿街一侧）+ 玻璃店面线
+      const col=["#c77f5e","#4f7f9e","#c9a35f","#7d9b7a"][seed%4];
+      if(sx){const bw=Math.max(1.6,w*.06);ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(sx>0?r.w*cam.scale/2-bw-2:-r.w*cam.scale/2+2,-r.h*cam.scale*.30,bw,r.h*cam.scale*.60,1);ctx.fill();}
+      else{const bh=Math.max(1.6,h*.08);ctx.fillStyle=col;const p=w2s(r.cx,r.cy);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.ang);ctx.beginPath();ctx.roundRect(-w*.30,sy>0?h/2-bh-2:-h/2+2,w*.60,bh,1);ctx.fill();ctx.restore();}
+      if(cam.scale>=.7){
+        const p=w2s(r.cx,r.cy);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(r.ang);
+        // 平屋顶设备 + 天窗
+        ctx.fillStyle="rgba(232,238,242,.9)";ctx.beginPath();ctx.roundRect(-w*.22,-h*.24,w*.44,h*.40,1.2);ctx.fill();
+        ctx.strokeStyle="rgba(120,136,148,.45)";ctx.lineWidth=.6;ctx.stroke();
+        ctx.fillStyle="rgba(144,158,170,.7)";ctx.beginPath();ctx.roundRect(w*.14,-h*.20,Math.max(2,w*.12),Math.max(1.6,h*.16),.7);ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+}
 function drawBuildings(){
   if(!BUILDINGS||!buildingVisible||cam.scale<0.03)return;
   const list=getBuildings();if(!list.length)return;
@@ -5637,6 +5926,10 @@ function drawBuildings(){
     for(const b of list){
       if(cam.scale<0.07&&b.type!=="school"&&b.type!=="hospital")continue;
       if(b.type==="park")continue;
+      // v230：商业建筑按业态专门绘制（2D 可辨）：写字楼=玻璃方塔；商场/综合体=大盒屋顶；商铺=低层+招牌带
+      if(CONCEPT&&b.type==="com"&&b.role==="office"){drawOfficeTowerConcept(b,alpha);continue;}
+      if(CONCEPT&&b.type==="com"&&(b.role==="mall"||b.role==="complex")){drawMallConcept(b,alpha);continue;}
+      if(CONCEPT&&b.type==="com"&&b.role==="retail"){drawRetailConcept(b,alpha);continue;}
       const rs=fpRects(b.footprint);
       const hM=b.heightM||(b.level>=3?60:b.level===2?24:10);
       const tall=conceptTower?Math.max(0,Math.min(1,(hM-26)/54)):0;

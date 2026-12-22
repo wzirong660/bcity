@@ -1,0 +1,89 @@
+{
+ "when": "2026-12-23",
+ "codeHead": "bcaeb437",
+ "docsHead": "b70f6baa",
+ "policy": "v230：当前证据 9 件（accept/restart/audit/F-19 10h/art/campus/01-v2/q8/e16）绑定当前 HEAD；v230 美术改动后 F-19 仍通过（198→248→368 栋，44,952→64,944 人；13 波；重载/性能过）；01 仍为 v2（414/43/155/22/rawNorm f305f103cf512785 不变、内部路 0）；历史 17 份 fixture stamped-stale；v227 overlap/bigcity 作为 Q227 历史证据保留。",
+ "currentEvidence": {
+  "accept/accept-v230.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v230-after.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": null
+  },
+  "audit/audit-v230.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": null
+  },
+  "manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  },
+  "art/manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  },
+  "campus/manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  },
+  "01-v2/manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  },
+  "q8/manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  },
+  "E_界面与输入/art/e16-prep-current/manifest.json": {
+   "head": "bcaeb437",
+   "versions": {
+    "js": "world.js?v=230",
+    "css": "world.css?v=64",
+    "head": "bcaeb437"
+   },
+   "ok": true
+  }
+ }
+}

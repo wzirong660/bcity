@@ -3,7 +3,7 @@
 > **在真实地形上，用路围出街区、设住宅 / 商业 / 公园 / 复合体，看城市自己长出来。**
 > 纯静态 Canvas 2D + 原生 JS ｜ 无需构建 ｜ 无框架、无打包器、无运行时第三方 JS
 
-**版本：v229**（2026-12-23）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v229](https://github.com/wzirong660/bcity/releases/tag/v229) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
+**版本：v230**（2026-12-23）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v230](https://github.com/wzirong660/bcity/releases/tag/v230) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
 
 ![Bcity v222：住宅街区 + 复合体 + 城市目标卡](evidence/v222/after/05-住宅+复合体-成长与目标卡.png)
 
@@ -23,6 +23,17 @@ Bcity 是一个 **2D 城市设计沙盒**，不是经营闯关，也不是自动
 当前开放的起点是**江汇（宜昌）5km 起步区**（200 × 200 km 世界中的一块）；01 是预置的只读展示城市「江湾云台」，新档从自然地形开始。
 
 ---
+
+## v230：内部道路重做（街区林荫小路）+ 商业建筑 2D 识别（回应用户「小方格内部路太敷衍；大商业体要更大；写字楼像住宅」）
+
+详见 [`docs/V230_ART_LANES_COM.md`](docs/V230_ART_LANES_COM.md)、[`evidence/v230/`](evidence/v230/)：
+
+- **内部道路不再是逐格 120m 方格环**：改街区级 BFS 小路（12m 栅格；街边开口→街区中心；绕开规则楼/广场/停车/操场；住宅≤3/商业 2/公园 1；尽端回车头+支路）；住宅=暖色步道+双排树（10h 城 555 棵）、商业=冷灰后勤道（虚线泊位）、公园=沙色蜿蜒小径；无中线、约 4.2–7.6m、明显细于市政路；仅街区模式（01 内部路 0）。10h 城 31 条内部路/6 广场/4 停车场。
+- **商业 2D 识别**：写字楼→**冷蓝玻璃方塔**（`tower` 方形塔、幕墙网格+核心筒+女儿墙；avg 33.7×28.4m；高 58–128m）；商场 **92.9×56.3m**、综合体 **100.7×61.0m**（最大 110×66.7m；vs 住宅 33×22m、商铺 36×22m）；商场=天窗带+主力店+入口雨棚招牌；综合体+中庭+屋顶玻璃塔；商铺=招牌带；商业背景=**硬质铺装广场 + 长条店 + 3 广场 + 2 停车场**（不再小住宅盒）；业态 5 综合体/9 商场/50 写字楼/23 商铺（旧 5/4/77/15）。
+- **01 展示档不变**：414 地/43 路/155 栋/22 标签/rawNorm `f305f103cf512785`/sim 56,174/14,959；内部路 0。
+- **F-19 仍过**：v230 10h 198→248→368 栋、44,952→64,944 人、16,106 岗、财政 +32.95；13 波；重载/中途重载过；perf 9.8/10.0/10.2ms、0 长任务；0 错（栋数/人口与 v229 差异来自大商业体占地与业态占比）。
+- **验证**：`accept 37/37`、`restart 9/9`、`audit 30/30`（+Q230）、`art` 7 项、`f19` ok、`campus/01-v2/q8/e16` 重生成、`ci 16/16`；门禁 **9/9** 新鲜 @`bcaeb437`；0 console error（除故意 403）。证据：[`evidence/v230/`](evidence/v230/)（含 `art/before-v229/` ↔ `art/after-v230/` 对照）。
+- **下一项：ESLint → Q1**（v230 实测 184 errors/229 warnings）；F-19b、F-24+c14、F-25、F-27、Q… 仍 open；内部路仍纯视觉。
 
 ## v229：F-19 长局复活——候选补种/加密波次 + 新街区城目标容量（回应用户「10h 长局 tick180 后城市停止生长」）
 
@@ -189,9 +200,10 @@ evidence/v226/        v226 验收：Q8 manifest+3 截图、离线 DEM CORS、e16
 evidence/v227/        v227 验收：overlap/（旋转对+84 存档扫描）、洁净 bigcity perf+截图、accept/restart/audit 27、CI
 evidence/v228/        v228 验收：campus 独立校园 + 01-v2（43 路/155 栋/0 贴行/raw/截图）+ accept/restart/audit 28/CI
 evidence/v229/        v229 验收：F-19 10h before(v228 静止)/after(198→382 栋、45,732→65,677 人；13 波)/重载/截图 + accept/restart/audit 29/CI
+evidence/v230/        v230 验收：art before-v229/after-v230（内部路/商业 2D）、F-19 10h、accept/restart/audit 30/CI
 ```
 
-关键入口：`visual-prototype/world.js`（13,042 行；街区设区约 L8977–L9310，目标/引导约 L10817–L11070，存档/载入约 L11422–L11620）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md)、[`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)、[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)。
+关键入口：`visual-prototype/world.js`（13,336 行；街区设区约 L8977–L9310，目标/引导约 L10817–L11070，存档/载入约 L11422–L11620）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md)、[`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)、[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)。
 
 ---
 
@@ -230,7 +242,8 @@ python3 tools/check.py
 - 学校/医院仍走设施或旧学校区/医院区笔刷；街区气泡不含；等级按设施计。
 - 10h 大城未重跑；F-19（候选耗尽/停长）、F-24（路工具极端落空）、F-25（财政口径）、F-22（离线 DEM）等仍开放；详见 [`review/01_当前问题与目标.md`](review/01_当前问题与目标.md)。
 - **F-19 已修（v229）**：v228 复现 tick180 后 9h 静止；v229 候选补种/加密波次 + 新街区城目标容量 → 10h tick180 256 栋/45,732 人 → tick2160 382 栋/65,677 人/16,289 岗/财政 +33.96；13 波；重载保留并续长（`docs/V229_F19_LONGRUN.md`）。**F-19b**（builtRatio=1 后密度升级/用地扩容）仍开放。
-- **下一项：ESLint → Q1**：v229 基线 182 errors/226 warnings（`no-empty` 138、`no-unreachable` 25、`no-unsanitized/property` 17、`no-dupe-keys` 2；`no-unused-vars` 226），清到 `BCITY_LINT_STRICT=1` 可过。
+- **下一项：ESLint → Q1**：v230 基线 184 errors/229 warnings（`no-empty` 138、`no-unreachable` 25、`no-unsanitized/property` 17、`no-dupe-keys` 2；`no-unused-vars` 229），清到 `BCITY_LINT_STRICT=1` 可过。
+- **美术（v230）**：内部道路重做 + 商业 2D 识别（见 v230 段与 `docs/V230_ART_LANES_COM.md`）；内部路仍纯视觉。
 - **建筑重叠**：v227 已补全检查/生长门禁（`fpBounds` 网格）并清掉 1000 栋重叠克隆；84 份存档 0 实际重叠。
 - **校医院/01**：v228 起学校/医院占独立 240m 校园地块；01 v2 校医院独立、道路 47→43 去重 0 贴行；江湾小学/江汇一中仍在公园（非 res/com）。
 - **Q8 已完成（v226）**：旧档弯道命中/吸附/重叠/拆除走平滑线，raw 不迁移；只剩 **c14 旧断言**（F-24 路工具手势）待重写。
@@ -243,5 +256,5 @@ python3 tools/check.py
 
 **Bcity** is an open-source 2D city-design sandbox built with vanilla Canvas 2D + JavaScript: draw roads to enclose blocks, designate them as residential / commercial / park / mixed-use (“compound”: two communities + street-front shops + a small park), add schools/metro, and watch the city grow on real DEM terrain. No win/lose, no scoring, no auto-building, no copied real cities. v222 added block zoning, compounds, deep-block growth, a 5-step tutorial, 2x auto-play, and a tier-goal card; v223 was a review-fix release; **v224 adds a 10h growth baseline (finding F-19: a fully planned city saturates at tick 180 and stays static for the remaining 9 design hours), performance work (cached/spatial `buildingChecks`, reused terrain ImageData/elevation grid, HUD caches), and Electron/CSP hardening**. Existing saves and the official 01 showcase stay on the classic grid zoning; 01 is code-locked read-only by default (`?unlock=1` for maintainers). Run `python3 -m http.server 8812`, open `/visual-prototype/`, create a new city in slot 02, and draw four roads around the start point.
 
-- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v229 evidence: [`evidence/v229/`](evidence/v229/) · v229 report: [`docs/V229_F19_LONGRUN.md`](docs/V229_F19_LONGRUN.md) · v228 report: [`docs/V228_CAMPUS_01V2.md`](docs/V228_CAMPUS_01V2.md) · v225 report: [`docs/V225_DEADCODE_EVIDENCE.md`](docs/V225_DEADCODE_EVIDENCE.md)
+- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v230 evidence: [`evidence/v230/`](evidence/v230/) · v230 report: [`docs/V230_ART_LANES_COM.md`](docs/V230_ART_LANES_COM.md) · v229 report: [`docs/V229_F19_LONGRUN.md`](docs/V229_F19_LONGRUN.md) · v225 report: [`docs/V225_DEADCODE_EVIDENCE.md`](docs/V225_DEADCODE_EVIDENCE.md)
 - Third-party data/attribution: [`ATTRIBUTION.md`](ATTRIBUTION.md) — raw satellite/OSM reference imagery and offline DEM tiles are **not** redistributed here.
