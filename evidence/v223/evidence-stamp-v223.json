@@ -1,0 +1,212 @@
+{
+ "when": "2026-12-22",
+ "head": "f0e250ec",
+ "docsHead": "49a704b8",
+ "policy": "v223 起不再对历史 fixture 重盖版本戳；17 份标 producedHead+stamped，计入历史（不计入新鲜）；当前版本由 accept/restart/audit 主证据绑定 HEAD；strict 模式会因 stamped-stale 失败。",
+ "currentEvidence": {
+  "accept/accept-v223.json": {
+   "head": "f0e250ec",
+   "versions": {
+    "js": "world.js?v=223",
+    "css": "world.css?v=57",
+    "head": "f0e250ec"
+   },
+   "summary": "37/37 PASS, 0 FAIL"
+  },
+  "restart/restart-v223-after.json": {
+   "head": "f0e250ec",
+   "versions": {
+    "js": "world.js?v=223",
+    "css": "world.css?v=57",
+    "head": "f0e250ec"
+   },
+   "summary": "None/9 PASS"
+  },
+  "audit/audit-v223.json": {
+   "head": "f0e250ec",
+   "versions": {
+    "js": "world.js?v=223",
+    "css": "world.css?v=57",
+    "head": "f0e250ec"
+   },
+   "summary": "18/18 PASS"
+  }
+ },
+ "historicalCount": 17,
+ "historical": [
+  {
+   "file": "E_界面与输入/art/art-e15/manifest.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/e16-prep/manifest.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/e21-zone-boundary/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/f1s-save/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/assert-c15.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "build": "v25",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/latency.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "buildings": 266,
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/perf.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "build": "v25",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-buildings/scene.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "build": "v25",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-growth/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-player-path/assert-realpath.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/m2-player-path/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w1-weights/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w2-forms/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w3-landmarks/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "E_界面与输入/art/w4-scale/assert.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  },
+  {
+   "file": "C_建造与规则/art/c14/assert-junction-latch.json",
+   "producedHead": "370d185c",
+   "stampedHead": "e252dbb4",
+   "stampedVersions": {
+    "js": "world.js?v=222",
+    "css": "world.css?v=56",
+    "head": "e252dbb4"
+   }
+  }
+ ]
+}

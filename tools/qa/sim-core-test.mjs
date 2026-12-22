@@ -1332,3 +1332,18 @@ test("v198 setBuilt 性能：tick0 与 tick>0 p95 < 2ms（riverside 1764 格）"
   assert.ok(p95inc <= 2, `tick>0 setBuilt p95 ${p95inc.toFixed(3)}ms > 2ms`);
   console.log(`[sim-core built perf] riverside(1764) setBuilt p95: tick0=${p95t0.toFixed(2)}ms, tick>0=${p95inc.toFixed(2)}ms`);
 });
+
+// v223（独立审查 Q11）：零建成格不再抛错 → 新档开局（整地/修路/画区阶段）保持 sim 单一权威，不再降级 estimate。
+test("empty settlement: no built cells -> valid empty snapshot (Q11)", () => {
+  const f = cloneFixture(makeTinyTown());
+  f.land = []; f.roads = []; f.buildings = []; f.built = []; f.facilities = []; f.metro = [];
+  const sim = createSim(f);
+  const snap = sim.snapshot();
+  const s1 = snap.settlements.find((x) => x.id === "s1");
+  assert.ok(s1, "settlement s1 present");
+  assert.equal(s1.stats.population, 0);
+  assert.equal(s1.stats.jobs, 0);
+  assert.equal(snap.worldStats.population, 0);
+  sim.tick(1);
+  assert.ok(sim.snapshot().tick >= 1, "empty city can tick");
+});

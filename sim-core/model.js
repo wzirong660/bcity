@@ -845,9 +845,21 @@ export class SimCore {
         return { ...c, ...caps, terrainValue: terr.terrainValue, hazard: terr.hazard };
       })
       .sort((a, b) => (a.i - b.i) || (a.j - b.j));
-    if (!cells.length) throw new Error(`sim-core: settlement ${focus} has no built cells`);
-
     const roads = connectedRoadsFor(focus, this.roads);
+    // v223（审查 Q11）：零建成格不再抛错（否则新档整地/修路/画区阶段整个开局降级 estimate、第一栋楼出现后数字跳变）；
+    // 空城市走同一套 builder 的空数组分支 → 合法空快照（pop/jobs=0，道路/财政等只读统计照常）。
+    if (!cells.length) {
+      return {
+        focus, cells: [], roads,
+        centers: computeCenters([], settlement.seed, this.params),
+        roadDist: roadDistances([], roads),
+        serviceIndex: buildServiceIndex([], this.facilities, focus, this.params),
+        metroIndex: buildMetroIndex([], this.metro, this.params),
+        trafficIndex: buildTrafficIndex([], roads, this.params),
+        fiscal: buildFiscalBase(roads, this.facilities, focus, this.params),
+      };
+    }
+
     const centers = computeCenters(cells, settlement.seed, this.params);
     const roadDist = roadDistances(cells, roads);
     const serviceIndex = buildServiceIndex(cells, this.facilities, focus, this.params);

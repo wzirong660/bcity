@@ -191,7 +191,11 @@ function startServer() {
         if (u.pathname === '/health') { res.writeHead(200, {'Content-Type':'application/json'}); res.end(JSON.stringify({ok:true, dem:DEM_DIR})); return; }
         if (u.pathname === '/first') {
           // 显式重置入口：?reset=1 才覆盖；?slot=3 可把示例城写进槽 03（菜单默认路径）。
-          // 脚本/测试仍可直接调用 /first?reset=1（保持旧行为）；菜单在调用前已做确认 + 备份。
+          // v223（审查 Q38）：reset 仅允许导航请求（菜单 loadURL / 脚本 page.goto）；页面内 fetch/XHR 发起的跨站 GET 一律 403。
+          if (/[?&]reset=1/.test(u.search) && req.headers['sec-fetch-mode'] && req.headers['sec-fetch-mode'] !== 'navigate') {
+            res.writeHead(403, {'Content-Type':'text/plain; charset=utf-8'}); res.end('reset requires navigation'); return;
+          }
+          // 脚本/测试仍可通过导航调用 /first?reset=1；菜单在调用前已做确认 + 备份。
           const slotRaw = u.searchParams.get('slot');
           const slot = /^[123]$/.test(slotRaw || '') ? slotRaw : '1';
           const key = `bcity-world-jianghui-${slot}`;
@@ -225,7 +229,7 @@ location.replace('/visual-prototype/world.html?preset=jianghui&slot=${slot}&scal
         }
         if (!file || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
         const ext = path.extname(file).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin', 'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache' });
+        res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache' });
         fs.createReadStream(file).pipe(res);
       } catch (e) { res.writeHead(500); res.end(String(e && e.message || e)); }
     });
@@ -237,7 +241,8 @@ location.replace('/visual-prototype/world.html?preset=jianghui&slot=${slot}&scal
       server.once('error', onErr); server.once('listening', onOk);
       server.listen(p, '127.0.0.1');
     });
-    tryListen(PREF).catch(() => tryListen(0)).then(resolve).catch(reject);
+    // v223（审查 Q38）：固定端口是 localStorage 同源/存档可读的前提；端口被占用时报错退出，绝不静默换 origin。
+    tryListen(PREF).then(resolve).catch(reject);
   });
 }
 
@@ -351,7 +356,7 @@ function buildMenu(win) {
     { label: 'Bcity', submenu: [ { role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' } ] },
     fileMenu(win),
     { label: '编辑', submenu: [ { role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' } ] },
-    { label: '视图', submenu: [ { label: '临摹底图', accelerator: 'CmdOrCtrl+T', click: () => win.webContents.executeJavaScript('window.__bcityTrace?.toggle()', true).catch(()=>{}) }, { type: 'separator' }, { role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' } ] },
+    { label: '视图', submenu: [ { role: 'reload' }, { role: 'forceReload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' } ] },
     { label: '帮助', submenu: [ { label: '项目说明', click: () => win.loadURL(`http://127.0.0.1:${port}/visual-prototype/README.md`) } ] }
   ]);
 }
@@ -427,7 +432,16 @@ async function createWindow() {
 app.whenReady().then(async () => {
   app.setName('Bcity');
   try { await startServer(); installDemCache(session.defaultSession); await createWindow(); }
-  catch (e) { console.error('BCITY_APP_ERR', e); app.quit(); }
+  catch (e) {
+    console.error('BCITY_APP_ERR', e);
+    try {
+      const busy = e && (e.code === 'EADDRINUSE' || /EADDRINUSE|address already in use/i.test(String(e.message || e)));
+      dialog.showErrorBox('Bcity 启动失败', busy
+        ? '本地端口 47801 已被占用。\n\n为保持存档同源（localStorage 与端口绑定），Bcity 不会改用随机端口，否则会表现为“重启后丢档”。\n\n请先关闭占用 47801 的程序（或另一个 Bcity 进程），再重新打开。'
+        : 'Bcity 启动失败：' + String(e && e.message || e));
+    } catch (_) {}
+    app.quit();
+  }
 });
 // macOS：关窗不退出，本地服务必须保持；否则从 Dock/桌面重开时窗口会连不上端口
 app.on('window-all-closed', () => {

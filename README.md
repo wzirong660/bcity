@@ -3,7 +3,7 @@
 > **在真实地形上，用路围出街区、设住宅 / 商业 / 公园 / 复合体，看城市自己长出来。**
 > 纯静态 Canvas 2D + 原生 JS ｜ 无需构建 ｜ 无框架、无打包器、无运行时第三方 JS
 
-**版本：v222**（2026-12-22）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v222](https://github.com/wzirong660/bcity/releases/tag/v222) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
+**版本：v223**（2026-12-22）｜ 许可证：[MIT](LICENSE) ｜ 开源仓库：<https://github.com/wzirong660/bcity> ｜ [Release v223](https://github.com/wzirong660/bcity/releases/tag/v223) ｜ [审查/讨论 Issue #1](https://github.com/wzirong660/bcity/issues/1)
 
 ![Bcity v222：住宅街区 + 复合体 + 城市目标卡](evidence/v222/after/05-住宅+复合体-成长与目标卡.png)
 
@@ -24,7 +24,22 @@ Bcity 是一个 **2D 城市设计沙盒**，不是经营闯关，也不是自动
 
 ---
 
-## v222 新内容：街区设区 + 城市目标 + 快节奏
+## v223：独立审查修复（只修不加）
+
+独立审查（v221 审查包，Q0–Q41）查出 3 条 P0 + 一批 P1；v222 已发（街区设区），**v223 只修不加**、保持 v222 功能不回退：
+
+- **规则采样归位（Q0）**：整地/可建/桥判定改读固定 **z11/120m 规则地形**，不再随相机缩放的视觉 DEM 变化。1764 点差异图：旧版 2 个缩放档有 4 点结论不同 → 新版 0 点；旧→新仅 3 点 false→true；01 raw 不变。
+- **存档安全（Q1/Q3/Q4/Q5）**：坏档先校验、不覆盖原档、禁用自动保存并提示走存档页恢复/导出；写盘配额失败如实报错；legacy 回退键仅 01 槽；`buildingGen` 时序修正。
+- **01 只读锁（Q12）**：01 展示档默认代码级只读（`#save` 禁用、`saveWorld` 拒绝、提示复制到 02/03）；维护/验收用 `?unlock=1` 显式解锁。
+- **输入/道路（Q6/Q7/Q9/Q10/Q18）**：幽灵路回滚；旧路平滑缓存失效；整地 Esc 留在工具并正确取消；所有左键操作指针捕获 + 拖出画布不粘滞；T/L/数字键快捷键守卫。
+- **空城 sim（Q11）**：零建成格返回合法空快照（新档 `source="sim"`、`pop=0`），不再先“估算”再跳 sim。
+- **红线/安全（Q35/Q36/Q39）**：删除正式包「临摹底图」菜单；`__bcityTrace` 与写型调试钩子仅 `?debug=1`（或 `?trace=1`）；存档 `road.level` 转义 + 白名单。
+- **证据链（Q2/Q15/Q40/Q32）**：17 份历史 fixture 如实标 `producedHead:370d185c` + `stamped:true`，**不再充当新鲜证据**；当前版本要求 accept/restart/audit 主证据绑定 HEAD；`BCITY_STRICT_STAMP=1` 可强制红灯；删死变量。
+- **文档对齐（Q41/Q29）**：120m / 50% / 学校 9000 / 医院 30000 / hillshade 允许。
+- **验证**：`accept 37/37`、`restart 9/9`、`audit 18/18`、`ci 16/16`；0 pageerror。证据：[`evidence/v223/`](evidence/v223/)；逐条回应（含未修项）：[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)；复审提示：[`review/00_给Qwen的提示词.md`](review/00_给Qwen的提示词.md)。
+- **未修/保留**：Q8 旧档路形迁移、Q13/Q14/Q20–Q28 性能/长局/journal、Q16 历史 fixture 重跑、Q17 死代码、Q19 定时器清理、Q37 Electron 加固（devTools/sandbox/CSP）、Q30 10h/大城基线、Q39 剩余验收辅助写钩子；下一版建议先跑 10h+大城、再做性能三件。
+
+## v222：街区设区 + 城市目标 + 快节奏
 
 > 用户反馈：“区域/区划不对”——想用道路围成一个地方再设住宅/商业/公园，里面加小区或复合体；“进度太慢、无聊、卡手、不自由、指示不明确、没有明确目标”，并提醒“级别系统别忘了”“先用旧做对照，做原型自评，达标再装进游戏”。
 
@@ -59,7 +74,9 @@ cd bcity
 python3 -m http.server 8812
 ```
 
-打开 <http://127.0.0.1:8812/visual-prototype/> → 江汇 → **存档 02「新建」**（v222 街区模式）。
+打开 <http://127.0.0.1:8812/visual-prototype/> → 江汇 → **存档 02「新建」**（街区模式）。
+
+> 01 展示档「江湾云台」默认**只读**（可自由浏览/看报告/看目标；保存与自动保存被锁，避免误改）；想编辑请到「存档」页复制到 02/03。`?unlock=1` 只给维护/迁移用。
 
 **90 秒试玩路线**
 
@@ -100,11 +117,12 @@ sim-core/             纯 JS 模拟核（人口/就业/交通/地铁/需求/财�
 tools/                tools/qa（单测/生长/日志/验收）、run-tests.sh、check.py、build_water.py
 desktop/              Electron 壳源码（macOS；页面与离线 DEM 不入库，可自行构建）
 docs/                 设计/实施/保留项/工作流（当前生效：BLOCK_ZONING_V222.md、KEEP.md、ORDINARY_FIRST.md 等）
-review/               给 Qwen/审查者的导览、问题与目标、架构、红线、清单、证据摘要
+review/               给 Qwen/审查者的导览、问题与目标、架构、红线、清单、证据摘要、独立审查回应
 evidence/v222/        v222 验收：10 张截图、旧/新对照、audit/eval/demo/test JSON、accept/restart/CI、脚本
+evidence/v223/        v223 验收：review-fix audit 18/18、accept 37/37、restart 9/9、Q0 差异图、证据门禁自测、CI
 ```
 
-关键入口：`visual-prototype/world.js`（12,946 行；街区设区约 L8974–L9310，目标/引导约 L10788–L11070）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md) 与 [`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)。
+关键入口：`visual-prototype/world.js`（13,024 行；街区设区约 L8977–L9310，目标/引导约 L10817–L11070，存档/载入约 L11422–L11620）；说明见 [`review/02_架构与数据模型.md`](review/02_架构与数据模型.md)、[`docs/BLOCK_ZONING_V222.md`](docs/BLOCK_ZONING_V222.md)、[`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)。
 
 ---
 
@@ -119,7 +137,8 @@ bash tools/qa/run-tests.sh
 python3 tools/check.py
 ```
 
-- **验收证据**：v222 跑过 `accept 37/37`、`restart 9/9`、`ci 16/16`（见 [`evidence/v222/`](evidence/v222/)）；`accept/restart` 依赖本地 01 演示档、固定端口与安装好的 App，公开仓保留结果与脚本，不提供一键重跑。
+- **验收证据**：v223 跑过 `accept 37/37`、`restart 9/9`、`audit 18/18`、`ci 16/16`（见 [`evidence/v223/`](evidence/v223/)；v222 见 [`evidence/v222/`](evidence/v222/)）；`accept/restart/audit` 依赖本地 01 演示档、固定端口与安装好的 App，公开仓保留结果与脚本，不提供一键重跑。
+- **证据门禁**：公开仓 `python3 tools/check.py` 会跳过本地证据台；维护者工作区/CI 默认要求当前版本主证据（accept/restart/audit）由当前 HEAD 产生，17 份历史 fixture 标 `stamped` 只作历史、不计新鲜；`BCITY_STRICT_STAMP=1` 会因历史 stamped-stale 直接 FAIL（证明“改 head 戳”不再能绕过门禁）。
 - **贡献**：先读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`review/03_红线与兼容约束.md`](review/03_红线与兼容约束.md)；01 只读、旧档兼容、规则/存档不能悄悄改。
 - **文档**：当前版看 `docs/BLOCK_ZONING_V222.md`、`docs/KEEP.md`、`docs/ORDINARY_FIRST.md`、`docs/DEV_REQUIREMENTS.md`（顶部有 v222 增量）；`docs/` 也保留历史设计记录（Unity/旧 5km 等已作废），以标注“v222/当前”的文档为准。
 
@@ -141,14 +160,14 @@ python3 tools/check.py
 - 复合体先做**街区级混合**（A）；**单体混合楼**（B）留给 gen5；街区内手画子区未做；配比为启发式。
 - 学校/医院仍走设施或旧学校区/医院区笔刷；街区气泡不含；等级按设施计。
 - 10h 大城未重跑；F-19（候选耗尽/停长）、F-24（路工具极端落空）、F-25（财政口径）、F-22（离线 DEM）等仍开放；详见 [`review/01_当前问题与目标.md`](review/01_当前问题与目标.md)。
-- 旧档/01 不显示新目标卡；`world.js` 体量、文档漂移、无 GitHub Actions/Release 是已知工程债。
-- 计划：先堵漏（F-24/F-19/10h）+ 一键起步环路/复合体深化（B 或手画子区）+ 工程健康（拆分试点、公开测试/CI、文档分层）。
+- 旧档/01 不显示新目标卡；`world.js` 体量、文档漂移、无 GitHub Actions 是已知工程债；v223 审查未修项见 [`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md) §3（Q8/Q13/Q14/Q16/Q17/Q19/Q30/Q37/Q38 等）。
+- 计划：v224 先跑 10h+1000 栋大城基线 → 性能三件（`buildingChecks` 缓存 / terrain ImageData 复用 / HUD 缓存）→ 旧档/证据（Q8/Q16/Q17）→ Electron 加固；再按审查建议讨论街区深化（B 单体混合楼/手画子区/一键环路）。
 
 ---
 
 ## English
 
-**Bcity** is an open-source 2D city-design sandbox built with vanilla Canvas 2D + JavaScript: draw roads to enclose blocks, designate them as residential / commercial / park / mixed-use (“compound”: two communities + street-front shops + a small park), add schools/metro, and watch the city grow on real DEM terrain. No win/lose, no scoring, no auto-building, no copied real cities. v222 adds block zoning, compounds, deep-block growth, a 5-step tutorial, 2x auto-play, and a tier-goal card (hamlet → town → small city → city → metropolis). Existing saves and the official 01 showcase stay on the classic grid zoning. Run `python3 -m http.server 8812`, open `/visual-prototype/`, create a new city in slot 02, and draw four roads around the start point.
+**Bcity** is an open-source 2D city-design sandbox built with vanilla Canvas 2D + JavaScript: draw roads to enclose blocks, designate them as residential / commercial / park / mixed-use (“compound”: two communities + street-front shops + a small park), add schools/metro, and watch the city grow on real DEM terrain. No win/lose, no scoring, no auto-building, no copied real cities. v222 added block zoning, compounds, deep-block growth, a 5-step tutorial, 2x auto-play, and a tier-goal card; **v223 is a review-fix release** (rule DEM sampling on z11, corrupt-save protection, 01 read-only lock, ghost-road/input fixes, empty-city sim, debug-hook gating, evidence-gate rework) with no new gameplay. Existing saves and the official 01 showcase stay on the classic grid zoning; 01 is code-locked read-only by default (`?unlock=1` for maintainers). Run `python3 -m http.server 8812`, open `/visual-prototype/`, create a new city in slot 02, and draw four roads around the start point.
 
-- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v222 evidence: [`evidence/v222/`](evidence/v222/)
+- License: [MIT](LICENSE) · Review guide: [`review/README.md`](review/README.md) · v223 evidence: [`evidence/v223/`](evidence/v223/) · review response: [`docs/REVIEW_RESPONSE_V223.md`](docs/REVIEW_RESPONSE_V223.md)
 - Third-party data/attribution: [`ATTRIBUTION.md`](ATTRIBUTION.md) — raw satellite/OSM reference imagery and offline DEM tiles are **not** redistributed here.

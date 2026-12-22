@@ -1,3 +1,19 @@
+## v223 · 2026-12-22（独立审查修复版；不加新玩法）
+
+> 触发：独立审查交付（v221 审查包，Q0–Q41）发现 3 条 P0：规则判定读视觉 DEM（Q0）、坏档覆盖好档（Q1）、证据戳绕过门禁（Q2），以及幽灵路/输入状态机/01 无代码级保护/临幕菜单/写钩子/证据绑定等 P1。v222 已发（街区设区），本版只修不加。逐条回应见 `docs/REVIEW_RESPONSE_V223.md`。
+
+- **Q0 规则采样归位**：`canPrep/prepWhy/canBuild/roadSegmentOk` 改读规则 `terrainAt`（固定 z11/120m + 矢量水面；坡度步长 120m）；`demAt` 只留视觉。1764 点差异图：旧版 cam.scale 0.18/0.6 有 4 点不同 → 新版 0；旧→新仅 3 点 false→true；01 raw 不变。
+- **Q1/Q3/Q4/Q5 存档安全**：`loadWorld` 事务化校验（坏档不清 live、不写盘、禁用自动保存、提示恢复/导出）；`saveWorld` 捕获配额/序列化失败并如实报错；legacy 回退键仅 01 槽；`buildingGen` 仅在 parse 后赋值；`__bcitySave` 只读诊断/原始导出。
+- **Q6/Q7/Q9/Q10/Q18 输入/道路**：`commitRoadPath` 拒绝时回滚到入列前（幽灵路）；`invalidateRoads` 清 `roadSmoothCache`；Esc 不再提前清 `prepBox`；`pointercancel/blur` 统一清理 UGB/绘制状态；所有左键操作 `setPointerCapture` + 无按键自动取消；T/L 修饰键守卫、按钮聚焦早退、点工具后 blur、数字键仅道路工具。
+- **Q11 空城 sim**：`sim-core/model.js` 零建成格返回合法空快照（pop/jobs=0），新档从 0 秒起 `source="sim"`；新增空城单测（sim-core 24 pass）；01 58,409/15,192 不变。
+- **Q12 01 只读锁**：`OFFICIAL_LOCK`（slot=1 且无 `?unlock=1`）→ `saveWorld` 拒绝、`#save` 禁用、toast+原因卡；验收迁移显式 `?unlock=1`。
+- **Q35/Q36/Q39 红线/安全**：删除桌面菜单「临摹底图」；`__bcityTrace` 仅 `?debug=1`/`?trace=1`；`road.level` 转义 + 载入白名单；写型调试钩子（R1.place/Journal.reset/Naming.setNamesOn/growth 写/BakeWorld）仅 `?debug=1`；正式页面 `__bcityTrace` 等 undefined。
+- **Q38 桌面壳**：端口占用不再静默换随机端口（报错退出保持同源）；移除 `ACAO:*`；`/first?reset=1` 仅导航请求（页面 fetch 403）。
+- **Q2/Q15/Q40/Q32 证据链**：17 份历史 fixture 标 `producedHead:370d185c`+`stamped:true`、不再充当新鲜证据；`check.py` 要求 `CURRENT_EVIDENCE_FILES`（accept/restart/audit）当前 HEAD 产生；`BCITY_STRICT_STAMP=1` 直接 FAIL；accept/restart/audit 带 `head/versions/时间/截图列表`；删除死变量。
+- **Q41/Q29 文档**：按代码事实回写 120m / 50% / 学校 9000 / 医院 30000 / hillshade 允许；`DEV_REQUIREMENTS`/`KEEP`/`CITY_RULES` 顶部加 v223 对齐。
+- **验证**：`accept-v223` **37/37**、`restart-v223` **9/9**、`audit-v223` **18/18**、`ci` **16/16**；01 rawNorm `64c73dc7799ccd3f` 不变；街区模式回归通过；证据 `00_总揽/验收/独立审查修复-v223/`。
+- **未修/保留**：Q8 旧档路形迁移、Q13/Q14/Q20–Q28 性能/长局/journal、Q16 重跑历史 fixture、Q17 死代码、Q19 定时器清理、Q37 Electron 加固（devTools/sandbox/CSP）、Q30 10h/大城基线、Q39 剩余验收辅助写钩子；详见 `REVIEW_RESPONSE_V223.md` §3。
+
 ## v222 · 2026-12-22
 
 ### 街区设区 + 成长目标 + 快节奏（新档默认；01/旧档保持旧画区）

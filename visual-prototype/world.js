@@ -232,12 +232,14 @@ function demAt(wx,wy){
     const d2=demIdxAt(z,wx,wy),data2=demCache.get(z+","+d2.tx+","+d2.ty);
     if(data2)return demRead(d2,data2);
   }
-  // 视觉 DEM 慢时用 120m 地形因子兜底；只影响视觉底图，地形规则仍走 terrainAt。
+  // 视觉 DEM 慢时用 120m 地形因子兜底；demAt 只服务视觉底图/临摹/导出，规则判定请用 terrainAt（固定 z11/120m）。
   const tdem=terrainDemAt(wx,wy);
   if(tdem!==null)return tdem;
   return null;
 }
 const qs=new URLSearchParams(location.search);
+const DBG_API=qs.get("debug")==="1"; // v223（审查 Q35/Q39）：写型调试钩子/临摹底图仅 ?debug=1（或 ?trace=1）启用
+const TRACE_ALLOWED=DBG_API||qs.has("trace");
 const HI_DEM=qs.has("hi"); // App 本地缓存更全：高倍切 z15；Web 默认仍 z14，避免外部 DEM 抖动
 const BASE_ON=!qs.has("nobase"); // 预烘焙底图优先；?nobase=1 回退动态 tile（A/B 用）
 const LABELS_ON=!qs.has("labels")||qs.get("labels")!=="0"; // E13：路名/区名/POI 标签；?labels=0 关闭
@@ -281,6 +283,7 @@ function demZFor(viewKm){
 const BOOT_ON=qs.has("boot")?qs.get("boot")!=="0":(!qs.has("notutorial")&&!navigator.webdriver); // 自动截图默认跳过；A6/人工验收用 ?boot=1 强制
 let preset=PRESETS[qs.get("preset")]?qs.get("preset"):"jianghui";center=PRESET_CENTER[preset]||PRESET_CENTER.jianghui;
 let slot=qs.get("slot")||"1";
+const OFFICIAL_LOCK=(preset==="jianghui"&&String(slot)==="1"&&qs.get("unlock")!=="1"); // v223（审查 Q12）：01 展示档默认代码级只读；?unlock=1 供迁移/验收显式解锁
 if(!/^[123]$/.test(slot))slot="1";
 const NODEM=qs.has("nodem"); // 调试：?nodem=1 强制走兜底地形，便于人工验收（默认行为不变）
 const ZONES=!qs.has("legacy")&&qs.get("zones")!=="0"; // E12/M1：默认 zone-first（区界+淡填，真实地形做底）；?legacy=1 回旧用地大色块
@@ -653,7 +656,7 @@ function roadLodAlpha(lvl){
   return Math.max(0,Math.min(1,(cam.scale-th)/(th*0.7)));
 }
 const roadSegCache=new Map();
-const roadSmoothCache=new WeakMap();
+let roadSmoothCache=new WeakMap(); // v223（审查 Q7）：invalidateRoads 时整体失效，改点/吸附/撤销立即反映到旧路渲染
 const ROAD_CTRL_STEP=GRID*2; // 道路控制点间距：吸附到网格，但不必每 60m 一个
 // C13b/C13d：控制点 → 曲线；等级越高越直（先简化，再低张力）
 function simplifyCtrl(pts,tol){
@@ -767,7 +770,7 @@ function convexHull(pts){
 let roadRevision=0,landRevision=0;
 let roadIndexCache=null;
 let growthLocked=false; // F1S：读档恢复 growth 后锁定 active，避免 DEM/派生 key 变化把它重置；用户编辑时解锁
-function invalidateRoads(){roadRevision++;roadIndexCache=null;blockCache=null;fabricDeferUntil=performance.now()+180;juncCache=null;roadSegCache.clear();roadBBCache.clear();roadGraph=null;zoneCache=null;zoneStatsCache=null;zoneOutlineCache=null;try{scheduleGrowthStaleRefresh();}catch(e){}}
+function invalidateRoads(){roadRevision++;roadIndexCache=null;blockCache=null;fabricDeferUntil=performance.now()+180;juncCache=null;roadSegCache.clear();roadSmoothCache=new WeakMap();roadBBCache.clear();roadGraph=null;zoneCache=null;zoneStatsCache=null;zoneOutlineCache=null;try{scheduleGrowthStaleRefresh();}catch(e){}}
 function roadJunctions(){
   if(juncCache)return juncCache;
   const m=new Map();
@@ -1978,47 +1981,45 @@ function clampCamera(){
 }
 function inPreset(x,y){return false;}
 function canPrep(x,y){
+  // v223（审查 Q0）：整地规则只读固定 z11/120m 的规则地形 terrainAt；不再读随相机缩放变化的视觉 DEM（demAt）。
   if(!canBuild(x,y))return false;
   const tt=terrainAt(x,y);
-  if(tt.elev!==null&&!tt.buildable)return false; // 水/海拔>700m/坡度>50%
-  const e=demAt(x,y);
-  if(e===null)return NODEM; // DEM 未加载不可臆测；?nodem 调试除外
-  if(e<1)return false;
-  const d=100;
+  if(tt.elev===null)return NODEM; // 规则 DEM 未加载不可臆测；?nodem 调试除外
+  if(!tt.buildable)return false; // 水/海拔>700m/坡度>50%
+  const d=TERRAIN_CELL;
   for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]]){
-    const q=demAt(x+dx,y+dy);
-    if(q===null||q<1)return false;
-    if(Math.abs(q-e)/d>TERRAIN_SLOPE_MAX)return false;
+    if(waterAt(x+dx,y+dy))return false;
+    const q=terrainAt(x+dx,y+dy);
+    if(q.elev===null)return NODEM;
+    if(q.elev<1)return false;
+    if(Math.abs(q.elev-tt.elev)/d>TERRAIN_SLOPE_MAX)return false;
   }
   return true;
 }
 function prepWhy(x,y){
+  // v223（审查 Q0）：与 canPrep 同源，只用规则地形 terrainAt（固定 z11/120m）+ 矢量水面；不再读视觉 demAt。
   if(waterAt(x,y))return "水域";
-  if(!canBuild(x,y))return "水域/不可建";
   const tt=terrainAt(x,y);
   if(tt.elev===null)return "DEM 未加载";
+  if(tt.elev<1)return "水域";
   if(tt.elev>TERRAIN_ELEV_MAX)return "山体（海拔 >700m）";
   if(tt.slope!==null&&tt.slope>TERRAIN_SLOPE_MAX)return "山体（坡度 >50%）";
-  const e=demAt(x,y);
-  if(e===null)return "DEM 未加载";
-  if(e<1)return "水域";
-  const d=100;
-  for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]]){
-    const q=demAt(x+dx,y+dy);
-    if(q===null)return "DEM 未加载";
-    if(q<1)return "水域（附近水面）";
-    if(Math.abs(q-e)/d>TERRAIN_SLOPE_MAX)return "山体（坡度 >50%）";
-  }
   if(!tt.buildable)return "山体/水域不可建";
+  const d=TERRAIN_CELL;
+  for(const [dx,dy] of [[d,0],[-d,0],[0,d],[0,-d]]){
+    if(waterAt(x+dx,y+dy))return "水域（附近水面）";
+    const q=terrainAt(x+dx,y+dy);
+    if(q.elev===null)return "DEM 未加载";
+    if(q.elev<1)return "水域（附近水面）";
+    if(Math.abs(q.elev-tt.elev)/d>TERRAIN_SLOPE_MAX)return "山体（坡度 >50%）";
+  }
   return "";
 }
 function canBuild(x,y){
+  // v223（审查 Q0）：可建性只读规则地形 terrainAt（z11/120m）；规则 DEM 未就绪时才回退程序地形 sample。
   if(waterAt(x,y))return false;
-  if(inPreset(x,y)){
-    const px=Math.max(0,Math.min(511,Math.round(x/5000*511))),py=Math.max(0,Math.min(511,Math.round(y/5000*511)));
-    return presetMask.allowed[py*512+px]>0;
-  }
-  const e=demAt(x,y);if(e!==null)return e>=1;
+  const tt=terrainAt(x,y);
+  if(tt.elev!==null)return tt.buildable;
   const s=sample(x,y);return !s.water&&!s.mountain;
 }
 function canRoad(x,y){
@@ -2273,7 +2274,7 @@ function openRoadBubble(road,raw,cx,cy){
   const higher=Object.keys(ROAD_RANK).filter(k=>ROAD_RANK[k]>cur).sort((a,b)=>ROAD_RANK[a]-ROAD_RANK[b]);
   const lower=advToolsOn?Object.keys(ROAD_RANK).filter(k=>ROAD_RANK[k]<cur).sort((a,b)=>ROAD_RANK[b]-ROAD_RANK[a]):[];
   const ramp=!!(road.ramp||road.elev);
-  const curName=ROAD_NAME[road.level]||road.level;
+  const curName=ROAD_NAME[road.level]||facEsc(String(road.level)); // v223（审查 Q36）：存档字符串不得直接进 innerHTML
   const btns=higher.map(k=>{
     const blocked=ramp||(!info.conn&&(k==="avenue"||k==="express"));
     return `<button class="cb-btn${blocked?" disabled":""}" data-up="${k}"${blocked?" disabled":""}>升级为${ROAD_NAME[k]||k}</button>`;
@@ -2438,8 +2439,9 @@ function roadSegmentOk(a,b){
   for(let i=0;i<=steps;i++){
     const t=i/steps,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
     if(waterAt(x,y))br=true;
-    const e=demAt(x,y);
-    if(e!==null&&e<1)br=true;
+    // v223（审查 Q0）：桥判定同样只读规则地形（z11/120m），不随相机缩放变化。
+    const t2=terrainAt(x,y);
+    if(t2.elev!==null&&t2.elev<1)br=true;
   }
   return{ok:true,br};
 }
@@ -2584,6 +2586,7 @@ function commitRoadPath(pathPts,level,extraInserts){
   const br=[];
   for(let i=1;i<curve.length;i++)br.push(!!roadSegmentOk(curve[i-1],curve[i]).br);
   const rd={pts:curve,level,br,curve:true};
+  const lenBefore=roads.length; // v223（审查 Q6）：拒绝时回滚到本路入列前，避免 autoConnect 的 spur 被 pop 后留下幽灵路
   roads.push(rd);invalidateRoads();
   const idx=roads.length-1;
   let g=getRoadGraph();
@@ -2595,7 +2598,7 @@ function commitRoadPath(pathPts,level,extraInserts){
   if(roads.length>1&&(level==="express"||level==="avenue")&&(!conn||(d0<1&&d1<1))){ok=false;why="这条路还没接上：先接一段路";}
   if(bridgeFloating(rd,d0,d1)){ok=false;why="桥必须两端接路，不能悬空（先画两岸接驳路）";}
   if(!ok){
-    roads.pop();
+    roads.length=lenBefore; // 同时移除 rd 与 autoConnect 追加的 spur（原 roads.pop() 只弹掉最后一条 spur）
     for(const u of snapperArr){u.road.pts=u.pts;if(u.br)u.road.br=u.br;}
     invalidateRoads();toast(why);showReason("道路",why);return null;
   }
@@ -3249,7 +3252,7 @@ function placeR1Interchange(x,y,opt={}){
   buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();
   return {ok:true,x,y,rot,template,roads:roads.length,added:added.length};
 }
-window.__bcityR1={place:placeR1Interchange,geometry:r1Geometry,validate:r1Validate};
+window.__bcityR1={...(DBG_API?{place:placeR1Interchange}:{}),geometry:r1Geometry,validate:r1Validate}; // v223（Q39）：写入口仅 ?debug=1
 if(qs.has("r1"))setTimeout(()=>{try{placeR1Interchange(+qs.get("r1x")||2500,+qs.get("r1y")||1500,{rot:+qs.get("r1rot")||0,template:qs.get("r1t")||"2"});}catch(e){}},0);
 
 // P1-1：范围开关——临路 150m 可建带（已连通道路两侧各 150m）+ UGB 边界（drawUGB）/已整地（prep 层）
@@ -5801,7 +5804,7 @@ function buildingProbeAtCell(k){
   return {ok:false,reason,type,level};
 }
 window.__bcityCommunities={list:()=>resCommunityList(),labels:()=>window.__bcityCommunityLabels||{drawn:0,bodies:[]}};
-window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{zoneBuildCache.clear();return true;},rebuild:()=>{buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim"}:null,grow:(tick)=>growthTick(tick),diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
+window.__bcityBuildings={all:()=>getBuildings(),stats:buildingStats,gen:()=>buildingGen,probeCell:buildingProbeAtCell,cacheStats:()=>({zones:zoneBuildCache.size,buildings:[...zoneBuildCache.values()].reduce((a,e)=>a+e.list.length,0)}),clearZoneCache:()=>{if(!DBG_API)return false;zoneBuildCache.clear();return true;},rebuild:()=>{if(!DBG_API)return null;buildingCacheKey="";growthState=null;growthLocked=false;buildingStatsCache=null;requestRender();return buildingStats();},checks:buildingChecks,fabricAlpha:()=>fabricBuildAlpha(),bench:(n=3)=>{getBuildings();const t0=performance.now();for(let i=0;i<n;i++)render();return +((performance.now()-t0)/n).toFixed(2);},growth:{enabled:()=>GROWTH,mode:()=>GROWTH_MODE,picker:()=>(growthPickerIsLocal()?"local":"sim"),state:()=>growthState?{key:growthState.key,seed:growthState.seed,mode:growthState.mode,tick:growthState.tick,active:growthState.active.length,candidates:growthState.candidates.length,lastPicked:growthState.lastPicked.slice(),activeIds:[...growthState.activeIds],blocked:growthState.blockedIds?growthState.blockedIds.size:0,reconcile:growthState.reconcile||null,restored:!!growthState.restored,locked:growthLocked,pickedTotal:growthPickedTotal,picker:growthPickerIsLocal()?"local":"sim"}:null,grow:(tick)=>DBG_API?growthTick(tick):null,diag:()=>{if(!growthState)return null;const all=growthState.candidates||[];const by={};for(const z of new Set(all.map(b=>b.zoneId||'?'))){const l=all.filter(b=>b.zoneId===z);by[z]={type:l[0]&&l[0].type,cand:l.length,active:growthState.active.filter(b=>b.zoneId===z).length,valid:l.filter(b=>growthCandidateValidCached(b)).length,inView:l.filter(growthInView).length};}const ac={};for(const b of growthState.active)ac[b.cell]=(ac[b.cell]||0)+1;return {tick:growthState.tick,active:growthState.active.length,candidates:all.length,valid:all.filter(b=>growthCandidateValidCached(b)).length,inView:all.filter(growthInView).length,placeable:(growthPlacementInfo()||{}).placeable||0,blocked:growthState.blockedIds?growthState.blockedIds.size:0,byZone:by,activeCells:ac};},reset:()=>{if(!DBG_API)return null;growthState=null;growthLocked=false;growthPickedTotal=0;buildingCacheKey="";buildingStatsCache=null;updateGrowthTag();requestRender();return buildingStats();}}};
 // A5-M2：建筑层独立开关（只影响绘制，不影响 building 数据/生长）
 {
   const bar=document.getElementById("bldgBar"),btn=document.getElementById("bldgToggle");
@@ -6169,7 +6172,7 @@ window.__bcityBlocks={
   at:(x,y)=>{const b=blockAtPoint(x,y);if(!b)return null;const c=blockComposition(b);return{id:b.id,label:c.label,areaM2:b.areaM2,connected:b.connected,cells:b.cells.length,buildable:c.buildable,designated:c.designated,mix:c.mix,res:c.res,com:c.com,park:c.park,comms:c.comms,hasBuildings:c.hasBuildings};},
   invalidate:()=>{invalidateBlocks();requestRender();},
 };
-window.__bcityTrace={enabled:()=>traceOn,set(v){traceOn=!!v;if(traceOn)initTrace();requestRender();return traceOn;},toggle(){return this.set(!traceOn);}};
+if(TRACE_ALLOWED)window.__bcityTrace={enabled:()=>traceOn,set(v){traceOn=!!v;if(traceOn)initTrace();requestRender();return traceOn;},toggle(){return this.set(!traceOn);}}; // v223（Q35）：正式版默认不注册；仅 ?debug=1 / ?trace=1
 function drawTraceUnderlay(){
   if(!traceOn)return;
   if(!traceImg){initTrace();return;}
@@ -9807,6 +9810,8 @@ function down(e){
     e.preventDefault();return;
   }
   if(e.button!==0)return;
+  // v223（审查 Q10）：所有左键绘制/拖拽都捕获指针，移出画布在工具栏上松手也能收到 pointerup，不再粘滞绘制。
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
   if(tool==="cursor"){
     // 光标平移不让画布抢走键盘焦点：清掉工具按钮焦点，Space 等快捷键仍可用
     if(document.activeElement&&document.activeElement.tagName==="BUTTON")document.activeElement.blur();
@@ -9898,6 +9903,8 @@ function down(e){
 }
 function move(e){
   mx=e.clientX;my=e.clientY;
+  // v223（审查 Q10）：鼠标已无按键却仍在绘制（例如 pointerup 丢失）→ 立即取消，避免粘滞绘制。
+  if(drawing&&e.pointerType==="mouse"&&(e.buttons&1)===0){cancelActivePointer();return;}
   if(tool==="prepare"&&!drawing)requestPreview();
   if(panning){try{advProbeHide();}catch(err){}cam.x=(panStart.x-e.clientX)/cam.scale;cam.y=(panStart.y-e.clientY)/cam.scale;requestRender();return;}
   if(tool==="metro"){metroMove(e);return;}
@@ -10393,8 +10400,20 @@ function updateToolCursor(e){
 cv.addEventListener("pointerleave",()=>{hidePrepBrush();clearBuildHover();try{advProbeHide();}catch(e){}if(tool==="amenity"){amenityHover=null;requestPreview();}if(tool==="interchange"){r1Hover=null;requestPreview();}if(tool==="metro"){metroHover=null;metroSnap=null;if(metroMode==="draw"||metroMode==="extend")path=[];requestPreview();}});
 cv.addEventListener("pointerenter",e=>updateToolCursor(e));
 cv.addEventListener("pointermove",e=>updateToolCursor(e));
-cv.addEventListener("pointercancel",()=>{blockPress=null;if(tool==="metro"){metroDrag=null;drawing=false;metroSnap=null;path=[];requestPreview();return;}drawing=false;path=[];zoneRectDrag=null;endPan();commitEdit(toolLabel());});
-addEventListener("blur",()=>{blockPress=null;if(tool==="metro"){metroDrag=null;drawing=false;metroSnap=null;path=[];}drawing=false;zoneRectDrag=null;endPan();commitEdit(toolLabel());});
+// v223（审查 Q9/Q10）：pointercancel / blur 统一清理绘制状态并收口 UGB 快照；不留下 drawing/prepBox/roadRaw/latch。
+function cancelActivePointer(){
+  blockPress=null;
+  drawing=false;path=[];zoneRectDrag=null;
+  roadRaw=[];roadDown=null;roadClick=null;roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];
+  prepBox=null;prepBoxLast=null;
+  metroDrag=null;metroSnap=null;
+  endPan();
+  try{ugbEndOp();}catch(e){}
+  try{commitEdit(toolLabel());}catch(e){}
+  requestPreview();requestRender();
+}
+cv.addEventListener("pointercancel",cancelActivePointer);
+addEventListener("blur",cancelActivePointer);
 // v203：滚轮/⤢ 缩放先用上一帧快照做“缩放预览”，停手 ~140ms 再全量重绘——
 // 避免 5km→200km 连续滚轮时每一档都重新生成几十~上千张地形瓦片导致卡顿。
 let zoomSnap=null,zoomSnapCam=null,zoomSnapTimer=0;
@@ -10468,6 +10487,15 @@ function syncToolUI(){
   try{syncMetroUI();}catch(e){}
   requestRender();
 }
+// v223（审查 Q18）：点选工具/区栏/图层等按钮后归还焦点给地图，避免按钮焦点吞掉 T/L/数字等地图快捷键；
+// 键盘 Tab 聚焦按钮时仍由 keydown 早退保护（不会误触地图快捷键）。
+addEventListener("click",e=>{
+  const b=e.target&&e.target.closest&&e.target.closest("button");
+  if(!b)return;
+  if(b.matches(".tool,[data-zone],[data-level],[data-prep],[data-layer],.use,#bldgToggle,#undoBtn,#redoBtn")){
+    setTimeout(()=>{try{if(document.activeElement===b)b.blur();}catch(_){}} ,0);
+  }
+},true);
 document.querySelectorAll(".tool").forEach(b=>b.onclick=()=>{
   const nt=b.dataset.tool;
   if(nt==="naming"){
@@ -10586,8 +10614,8 @@ if(roadSnapBtn){
 addEventListener("keydown",e=>{
   const kt=e.target;
   const typing=kt&&(kt.tagName==="INPUT"||kt.tagName==="TEXTAREA"||kt.tagName==="SELECT"||kt.tagName==="BUTTON"||kt.isContentEditable);
-  if(kt&&(kt.tagName==="INPUT"||kt.tagName==="TEXTAREA"||kt.tagName==="SELECT"||kt.isContentEditable)){
-    // 在输入框里打字不触发地图快捷键（t/T/1-4/空格/撤销等）；命名面板内的 Esc 由面板自身处理
+  if(typing){
+    // v223（审查 Q18）：输入框/按钮聚焦时不触发地图快捷键（t/T/1-4/空格/撤销等）；命名面板内的 Esc 由面板自身处理
     return;
   }
   if(namingPick&&e.key==="Escape"){e.preventDefault();namingCancelPick();return;}
@@ -10603,7 +10631,7 @@ addEventListener("keydown",e=>{
     if(k==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
     if(k==="y"){e.preventDefault();redo();return;}
   }
-  if(e.key==="t"||e.key==="T"){e.preventDefault();cycleTerrainLayer();return;}
+  if((e.key==="t"||e.key==="T")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();cycleTerrainLayer();return;}
   if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
     const f=e.target,fld=f&&(f.tagName==="INPUT"||f.tagName==="TEXTAREA"||f.tagName==="SELECT"||f.isContentEditable);
     if(!fld){
@@ -10629,7 +10657,7 @@ addEventListener("keydown",e=>{
     if(tool==="metro"&&metroEsc())return;
     if(roadBubble||prepBubble||amenityBubble||blockBubble){closeCtxBubbles();requestPreview();requestRender();return;}
     if(tool==="road"&&roadClick){roadClick=null;roadRaw=[];roadDown=null;roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];drawing=false;path=[];requestPreview();requestRender();toast("已取消修路");showReason("道路","已取消待定起点");refreshToolCursor();return;}
-    roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];roadRaw=[];roadDown=null;roadClick=null;drawing=false;path=[];zoneRectDrag=null;prepBox=null;
+    roadLatch=null;roadOverlapLatch=false;pendingRoadInserts=[];roadRaw=[];roadDown=null;roadClick=null;drawing=false;path=[];zoneRectDrag=null;
     if(editRect){editRect=null;editDrag=null;hidePrepBrush();requestRender();toast("已取消整地矩形 · 留在整地工具");return;}
     if(tool==="prepare"&&prepBox){prepBox=null;drawing=false;ugbEndOp();requestRender();toast("已取消整地 · 留在整地工具");return;}
     if(tool==="cursor"&&report&&!report.classList.contains("collapsed")){reportSetOpen(false);return;}
@@ -10648,7 +10676,7 @@ addEventListener("keydown",e=>{
     toast("整地角度："+Math.round((editRect?editRect.ang:prepAngle)*180/Math.PI)+"°");
     requestRender();return;
   }
-  if(e.key==="l"||e.key==="L"){
+  if((e.key==="l"||e.key==="L")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
     e.preventDefault();
     setDataLayer(dataLayer===""?"landvalue":dataLayer==="landvalue"?"population":dataLayer==="population"?"traffic":"");
     toast("图层："+(dataLayer==="landvalue"?"地价":dataLayer==="population"?"人口":dataLayer==="traffic"?"交通拥堵":"关"));
@@ -10667,6 +10695,7 @@ addEventListener("keydown",e=>{
     toast(prepSize===3?"整地：拖一个框（或点一下="+PREP_CLICK_SIZE+"m 标准块）→ 自动对齐/修边/成块":"整地笔刷："+["小","中","大","框选"][prepSize]+" · "+Math.round(prepRadiusWorld())+"m");
     requestRender();return;
   }
+  if(tool!=="road")return; // v223（审查 Q18）：数字键只在道路工具下改路型，整地/设施/拆除时不再误弹「道路」toast
   const m={"1":"express","2":"avenue","3":"street","4":"lane"};
   if(!m[e.key])return;
   roadLevel=m[e.key];
@@ -11242,7 +11271,9 @@ function initGuide(){
   const el=document.getElementById("guideCard");
   if(el&&!el.dataset.bound){el.dataset.bound="1";el.addEventListener("click",guideClick);}
   renderGuide(true);
-  setInterval(()=>{try{renderGuide();}catch(e){}},600);
+  // v223（审查 Q19）：页面不可见时暂停引导轮询（目标卡/胶囊仍会在可见时刷新）；定时器 id 暴露只读诊断。
+  const guideTimer=setInterval(()=>{if(document.hidden)return;try{renderGuide();}catch(e){}},600);
+  window.__bcityGuideTimer=guideTimer;
 }
 function guideDebug(){
   const s=guideStats(),gs=guideGoals(s);
@@ -11385,10 +11416,19 @@ function journalInfo(){
   let cur=null,hash=null;try{cur=journalStateNow();hash=cur&&J&&J.hashState?J.hashState(cur):null;}catch(e){}
   return {available:!!J&&typeof J.pickState==="function",ready:journalReady,base:!!journalBase,entries:journalEntries.length,seq:journalSeq,kinds:journalEntries.map(e=>e.kind),stateHash:hash,reset:journalResetReason};
 }
-window.__bcityJournal={info:journalInfo,verify:journalVerify,verifySaved:journalVerifySaved,replay:journalReplay,state:journalStateNow,diff:(a,b)=>journalDiffOps(a,b),reset:()=>{try{const c=journalStateNow();if(c)journalCompact(c);return journalInfo();}catch(e){return journalInfo();}}};
+window.__bcityJournal={info:journalInfo,verify:journalVerify,verifySaved:journalVerifySaved,replay:journalReplay,state:journalStateNow,diff:(a,b)=>journalDiffOps(a,b),...(DBG_API?{reset:()=>{try{const c=journalStateNow();if(c)journalCompact(c);return journalInfo();}catch(e){return journalInfo();}}}:{})}; // v223（Q39）：reset 仅 ?debug=1
 
+let corruptSave=false,lastSaveOk=null; // v223（审查 Q1/Q3）：坏档打开后禁止写盘；最近一次写盘是否成功
 function saveWorld(){
-  if(SAMPLE||DEMO)return;
+  if(SAMPLE||DEMO)return true;
+  if(corruptSave){try{toast("存档损坏保护中：不会覆盖原档；请到存档页恢复备份");}catch(e){}return false;}
+  if(OFFICIAL_LOCK){
+    // v223（审查 Q12）：01 只读从约定变成不变量；改动不写盘，提示复制到 02/03。
+    const now=performance.now();
+    if(!saveWorld._lockAt||now-saveWorld._lockAt>3500){saveWorld._lockAt=now;try{toast("01 展示档只读：改动不会保存；想编辑请到存档页复制到 02/03");showReason("01 展示档","01 江湾云台是只读展示档：可浏览/看报告；改动不会写入存档。想编辑请「返回规划」→ 存档页复制到 02/03。");}catch(e){}}
+    return false;
+  }
+  let _saveOk=false;
   try{
     // FIX-LIFE：写盘前统一检测年表事件（比较上次快照；只在真实变化时记；旧档不补造历史）
     try{chronicleTick();}catch(e){}
@@ -11410,7 +11450,7 @@ function saveWorld(){
       }
     }catch(e){}
     const journalPayload={v:1,seq:journalSeq,base:(journalEntries.length&&journalBase)?journalBase:null,entries:journalEntries};
-    localStorage.setItem(saveKey(),JSON.stringify({
+    const payload=JSON.stringify({
       version:SAVE_VERSION,
       schema:2,
       settlementId:"s1", // F1S：单聚落占位；F1 多聚落再扩
@@ -11431,10 +11471,13 @@ function saveWorld(){
       // FIX-LIFE：城市年表（save 顶层；与 sim/stateHash 同级；不进 journal 13 字段、不改 stateHash；无事件不写 key）
       ...(chronicle.length?{chronicle:chronicle.slice(-60)}:{}),
       savedAt:Date.now(),
-    }));
-  }catch(e){}
+    });
+    try{localStorage.setItem(saveKey(),payload);_saveOk=true;lastSaveOk=true;}
+    catch(e){_saveOk=false;lastSaveOk=false;try{toast("保存失败：本地存储空间不足或被禁用（本次改动未写入）；请导出/清理旧备份");}catch(_){}}
+  }catch(e){_saveOk=false;lastSaveOk=false;try{toast("保存失败：数据序列化出错（本次改动未写入）");}catch(_){}}
   try{renderLifecycle();}catch(e){}
   if(window.__bcitySimAdapter&&window.__bcitySimAdapter.scheduleRefresh)window.__bcitySimAdapter.scheduleRefresh();
+  return _saveOk;
 }
 function applyRuntimeSave(s){
   if(!s||typeof s!=="object")return;
@@ -11457,32 +11500,63 @@ function applyRuntimeSave(s){
 }
 function loadWorld(){
   clearUndo();
-  let s=null;buildingGen=4; // 新档默认 v4（小区/校园/商业业态）；读到旧档（无 buildingGen）→ 1，保留原楼栋/候选
-  // v222：街区模式只在新档/带 zoneMode:"block" 的存档启用；01 与旧档永远 grid；?block=0/1 仅对非 01 槽调试用
+  let s=null, corrupt=false;
+  // v223（审查 Q1/Q4/Q5）：先解析+校验到临时对象；结构不合法→不动 live 状态、置 corruptSave、禁止写盘。
+  // legacy 回退键仅限 01 槽，避免空槽 2/3 复制 01 的旧档。
   try{
-    s=JSON.parse(localStorage.getItem(saveKey())||localStorage.getItem("rivercity-world-"+preset)||"null");
-    if(s&&typeof s==="object"){
-      buildingGen=Number(s.buildingGen)===4?4:Number(s.buildingGen)===3?3:Number(s.buildingGen)===2?2:1;
-      window.__bcityPOIs=Array.isArray(s.pois)?s.pois:[];
-      // v197：建筑生成种子随存档；跨槽导入/换槽读取时保持同一批候选与楼栋（否则会按槽位默认种子重排候选→reconcile 叠楼）
-      if(!qs.get("seed")){buildingSeedOverride=Number.isFinite(Number(s.buildingSeed))?(Number(s.buildingSeed)>>>0):0;}
-      // P2：命名数据钩子——存档有则恢复到 window.__bcityRoadNames / __bcityMetroStations（无则清空，避免串档）
-      if(s.roadNames!==undefined)window.__bcityRoadNames=s.roadNames;else delete window.__bcityRoadNames;
-      if(s.metroStations!==undefined)window.__bcityMetroStations=s.metroStations;else delete window.__bcityMetroStations;
-      prep.splice(0,prep.length,...(s.prep||[]));prepCells.clear();for(const c of prep)if(c.cell)prepCells.add(c.x+","+c.y);land.clear();for(const [k,v] of s.land||[])land.set(k,v);
-      for(const [k,v] of land){
-        if(v.level===undefined){
-          const [i,j]=k.split(",").map(Number);
-          Object.assign(v,landFields((i+.5)*LAND_CELL,(j+.5)*LAND_CELL,v.type||v.use||"res"));
-        }
-      }
-      roads.splice(0,roads.length,...(s.roads||[]));invalidateRoads();metro.splice(0,metro.length,...(s.metro||[]));amenities.splice(0,amenities.length,...(s.amenities||[]));if(s.cam)cam=s.cam;ugbRestore(s.ugb||null);if(!s.ugb)ugbInferFromWorld();explicitCenters=(s.centers||[]).filter(c=>c&&CENTER_ROLES[c.role]).map(c=>({...normalizeCenter(c),explicit:true}));centerRev++;centerCacheKey="";
+    let raw=localStorage.getItem(saveKey());
+    if(raw===null && String(slot)==="1") raw=localStorage.getItem("rivercity-world-"+preset);
+    if(raw!==null && raw!==""){
+      s=JSON.parse(raw);
+      if(!s||typeof s!=="object"||Array.isArray(s)) throw new Error("save root not object");
+      if(s.land!==undefined && !Array.isArray(s.land)) throw new Error("land not array");
+      if(s.roads!==undefined && !Array.isArray(s.roads)) throw new Error("roads not array");
+      if(s.prep!==undefined && !Array.isArray(s.prep)) throw new Error("prep not array");
+      for(const it of s.land||[]){ if(!Array.isArray(it)||typeof it[0]!=="string"||!it[1]||typeof it[1]!=="object") throw new Error("bad land entry"); }
+      for(const r of s.roads||[]){ if(!r||!Array.isArray(r.pts)) throw new Error("bad road entry"); }
     }
-  }catch(e){s=null;}
+  }catch(e){ s=null; corrupt=true; }
+  if(corrupt){
+    corruptSave=true;window.__bcityCorruptSave=true;
+    buildingGen=4;
+    try{toast("存档可能损坏：已停止自动保存，原档不会被覆盖；请到存档页用备份/导出恢复");}catch(e){}
+    try{showReason("存档","存档可能损坏：本页已停止保存，原档不会被覆盖；请到「存档」页从备份恢复或导出原始数据。");}catch(e){}
+  }else{
+    corruptSave=false;window.__bcityCorruptSave=false;
+    try{
+      if(s&&typeof s==="object"){
+        buildingGen=Number(s.buildingGen)===4?4:Number(s.buildingGen)===3?3:Number(s.buildingGen)===2?2:1;
+        window.__bcityPOIs=Array.isArray(s.pois)?s.pois:[];
+        // v197：建筑生成种子随存档；跨槽导入/换槽读取时保持同一批候选与楼栋（否则会按槽位默认种子重排候选→reconcile 叠楼）
+        if(!qs.get("seed")){buildingSeedOverride=Number.isFinite(Number(s.buildingSeed))?(Number(s.buildingSeed)>>>0):0;}
+        // P2：命名数据钩子——存档有则恢复到 window.__bcityRoadNames / __bcityMetroStations（无则清空，避免串档）
+        if(s.roadNames!==undefined)window.__bcityRoadNames=s.roadNames;else delete window.__bcityRoadNames;
+        if(s.metroStations!==undefined)window.__bcityMetroStations=s.metroStations;else delete window.__bcityMetroStations;
+        prep.splice(0,prep.length,...(s.prep||[]));prepCells.clear();for(const c of prep)if(c.cell)prepCells.add(c.x+","+c.y);land.clear();for(const [k,v] of s.land||[])land.set(k,v);
+        for(const [k,v] of land){
+          if(v.level===undefined){
+            const [i,j]=k.split(",").map(Number);
+            Object.assign(v,landFields((i+.5)*LAND_CELL,(j+.5)*LAND_CELL,v.type||v.use||"res"));
+          }
+        }
+        // v223（审查 Q36）：存档道路等级白名单，非法值降级为 street（同时避免注入/未知等级破坏按钮逻辑）
+        for(const r of s.roads||[])if(!ROAD_RANK[r.level])r.level="street";
+        roads.splice(0,roads.length,...(s.roads||[]));invalidateRoads();metro.splice(0,metro.length,...(s.metro||[]));amenities.splice(0,amenities.length,...(s.amenities||[]));if(s.cam)cam=s.cam;ugbRestore(s.ugb||null);if(!s.ugb)ugbInferFromWorld();explicitCenters=(s.centers||[]).filter(c=>c&&CENTER_ROLES[c.role]).map(c=>({...normalizeCenter(c),explicit:true}));centerRev++;centerCacheKey="";
+      }else{
+        buildingGen=4;
+      }
+    }catch(e){
+      // 校验通过但 apply 阶段仍异常：停止写盘（不覆盖原档），不继续应用半截存档
+      s=null;corruptSave=true;window.__bcityCorruptSave=true;
+      try{toast("存档可能损坏：已停止自动保存，原档不会被覆盖；请到存档页用备份/导出恢复");}catch(_){}
+      try{showReason("存档","存档可能损坏：本页已停止保存，原档不会被覆盖；请到「存档」页从备份恢复或导出原始数据。");}catch(_){}
+    }
+  }
   {
     const force=qs.has("block")?(qs.get("block")!=="0"):null;
     const is01=(preset==="jianghui"&&String(slot)==="1");
-    if(is01)zoneMode="grid";
+    if(corrupt||corruptSave)zoneMode="grid";
+    else if(is01)zoneMode="grid";
     else if(force!==null)zoneMode=force?"block":"grid";
     else if(s&&s.zoneMode==="block")zoneMode="block";
     else if(s)zoneMode="grid";
@@ -11496,6 +11570,7 @@ function loadWorld(){
   ensureAllFacilities();recomputeService();
   applyRuntimeSave(s);
   if(explicitCenters.length){try{clampBuildingsToCenters(getBuildings());}catch(e){}}
+  try{const sb=document.getElementById("save");if(sb){sb.disabled=!!OFFICIAL_LOCK;sb.title=OFFICIAL_LOCK?"01 展示档只读：不改存档；想编辑请到存档页复制到 02/03":"保存（Ctrl+S 由桌面菜单接管）";}}catch(e){}
   journalInitFromSave(s);
   // FIX-LIFE：读档重置趋势（不编造历史）+ 读回顶层 chronicle（旧档无→空、不补造）；重载不重复弹模拟期提示
   try{lifecycleTrendReset();simEraToasted=false;}catch(e){}
@@ -11506,8 +11581,10 @@ function loadPreset(){
   for(const [k,v] of Object.entries(PRESETS)){const o=document.createElement("option");o.value=k;o.textContent=v;o.selected=k===preset;sel.appendChild(o);}
   sel.onchange=()=>{saveWorld();location.href="saves.html?preset="+sel.value;};
 }
-document.getElementById("save").onclick=()=>{saveWorld();toast("已保存");};
-addEventListener("beforeunload",saveWorld);
+document.getElementById("save").onclick=()=>{if(saveWorld())toast("已保存");};
+addEventListener("beforeunload",()=>{if(!corruptSave)saveWorld();});
+// v223（审查 Q1/Q3）：只读诊断 + 原始 JSON 出口（损坏时供存档页/用户导出恢复）
+window.__bcitySave={state:()=>({corrupt:corruptSave,lastOk:lastSaveOk}),officialLocked:()=>!!OFFICIAL_LOCK,raw:()=>{try{return localStorage.getItem(saveKey());}catch(e){return null;}}};
 const report=document.getElementById("report"),reportToggle=document.getElementById("reportToggle");
 try{if(localStorage.getItem("bcity-report")!=="open"){if(report)report.classList.add("collapsed");}}catch(e){if(report)report.classList.add("collapsed");}
 function syncReport(){if(!report)return;const c=report.classList.contains("collapsed");if(reportToggle){reportToggle.textContent=c?"城市报告 ›":"‹";reportToggle.title=c?"展开城市报告":"收起城市报告";}document.body.classList.toggle("report-open",!c);}
@@ -12015,7 +12092,7 @@ function namingInit(){
     open:namingOpenPanel,close:()=>namingClosePanel(),toggle:()=>namingOpen?namingClosePanel():namingOpenPanel(),
     isOpen:()=>namingOpen,
     namesOn:()=>!!namesOn,
-    setNamesOn(v){namesOn=!!v;try{localStorage.setItem("bcity-names-on",namesOn?"1":"0");}catch(e){}const cb=document.getElementById("npNamesOn");if(cb)cb.checked=namesOn;requestRender();return namesOn;},
+    setNamesOn(v){if(!DBG_API)return namesOn;namesOn=!!v;try{localStorage.setItem("bcity-names-on",namesOn?"1":"0");}catch(e){}const cb=document.getElementById("npNamesOn");if(cb)cb.checked=namesOn;requestRender();return namesOn;},
     rows:()=>namingRoadRows().map(r=>({key:r.key,kind:r.kind,road:r.road,level:r.level,len:Math.round(r.len),title:r.title,rec:r.rec,current:namingEntryNameForRow(r)})),
     stations:()=>namingStations().map(s=>({name:s.name,x:s.x,y:s.y,index:s.index})),
     snap:(x,y,line)=>nearestMetroPoint(x,y,line===undefined?null:line),
@@ -12931,6 +13008,7 @@ window.__bcityCacheStats=()=>{
 };
 // 离线预烘焙接口：App 本地 DEM 下调用，返回世界 5km 瓦片的 2048 PNG（z15 细节，含地形+水色）
 window.__bcityBakeWorld=async(tx,ty,res=2048)=>{
+  if(!DBG_API)return {error:"debug only: add ?debug=1"}; // v223（Q39）：强制改 demZ/烘焙只留给调试
   const oldZ=demZ,oldScale=cam.scale;demZ=15;cam.scale=.32;BAKE_LAND=true;
   const d=demIdxAt(15,tx*TILE+TILE/2,ty*TILE+TILE/2);
   const keys=[];for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){loadDem(15,d.tx+dx,d.ty+dy);keys.push("15,"+(d.tx+dx)+","+(d.ty+dy));}

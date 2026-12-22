@@ -12,7 +12,7 @@
 
 汇总每项 PASS/FAIL；有 FAIL 时退出码为 1。
 
-用法（在仓库根或父级工作区运行均可，脚本用自身路径定位仓库根）：
+用法（仓库根和 Desktop/Bcity 下都可以，脚本用自身路径定位仓库根）：
 
     python3 tools/check.py
     python3 项目文件夹/tools/check.py
@@ -55,6 +55,15 @@ EVIDENCE_FILES = [
     "E_界面与输入/art/e16-prep/manifest.json",
     "E_界面与输入/art/f1s-save/assert.json",
     "C_建造与规则/art/c14/assert-junction-latch.json",
+]
+
+# v223（独立审查 Q2/Q15/Q40）：当前版本的主证据（必须由当前 HEAD 产生；与上方的历史夹具分开计）。
+# 历史 17 份 fixture 为 370d185c 产出、v221/v222 仅对齐版本戳（见 evidence-stamp.json）；v223 起标记
+# producedHead + stamped，不再计入“当前新鲜证据”；只有下面这一组新鲜才算门禁通过。
+CURRENT_EVIDENCE_FILES = [
+    "00_总揽/验收/独立审查修复-v223/accept/accept-v223.json",
+    "00_总揽/验收/独立审查修复-v223/restart/restart-v223-after.json",
+    "00_总揽/验收/独立审查修复-v223/audit/audit-v223.json",
 ]
 
 # 常见 macOS 系统 jsc（不在 PATH 里）
@@ -288,8 +297,8 @@ def check_versions():
 def find_evidence_root():
     """定位 Bcity 工作区根（含 E_界面与输入/art）。
 
-    正常仓库布局是 ROOT.parent；也可用 BCITY_EVIDENCE_ROOT 显式指定
-    证据/工作区根（反向测试用）。
+    正常仓库布局是 ROOT.parent；也可用 BCITY_EVIDENCE_ROOT 显式指定证据/工作区根
+    （反向测试用）。公开仓不含本地证据工作区，未找到时本项会明确跳过。
     """
     env = os.environ.get("BCITY_EVIDENCE_ROOT")
     if env:
@@ -301,12 +310,30 @@ def find_evidence_root():
     return None
 
 
+def _visual_diff(rev):
+    """rev..HEAD 在 visual-prototype/ 下的改动文件列表（空=代码相同）。"""
+    df = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", rev + "..HEAD", "--", "visual-prototype/"],
+                        capture_output=True, text=True, timeout=10)
+    return [x.strip() for x in df.stdout.splitlines() if x.strip()]
+
+
+def _is_ancestor(rev):
+    anc = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", rev, "HEAD"],
+                         capture_output=True, text=True)
+    return anc.returncode == 0
+
+
 def check_evidence():
-    """关键证据的 head/versions 必须与当前 HEAD/页面版本一致，且不比源码旧。"""
+    """证据门禁（v223，审查 Q2/Q15/Q40 重做）：
+    - 当前版本主证据（CURRENT_EVIDENCE_FILES）：必须存在、带 head+versions、由当前 HEAD（或其后无源码改动的祖先）产生；
+    - 历史夹具（EVIDENCE_FILES）：带 stamped:true + producedHead，仅作历史；stamped 且 producedHead..HEAD 有源码改动 →
+      不计入新鲜证据（默认在详情里如实报告；BCITY_STRICT_STAMP=1 时直接 FAIL）；
+    - 不再用“改 head 戳”绕过：stamped 夹具永远不能充当当前版本的绿灯。
+    """
     base = find_evidence_root()
     if base is None:
-        # 公开仓不含本地验收工作区；证据门禁在本地/CI 工作区用 BCITY_EVIDENCE_ROOT 启用。
-        return (True, "跳过：未找到证据工作区（公开仓不含本地证据台；设 BCITY_EVIDENCE_ROOT 可启用证据新鲜度检查）")
+        # 公开仓不含本地验收工作区/当前版本主证据；证据门禁在维护者工作区用 BCITY_EVIDENCE_ROOT 启用。
+        return (True, "跳过：未找到证据工作区（公开仓不含本地证据台；设 BCITY_EVIDENCE_ROOT 可启用当前证据/历史夹具检查）")
     try:
         head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"],
                               capture_output=True, text=True, timeout=10).stdout.strip()
@@ -323,55 +350,81 @@ def check_evidence():
     if not mjs or not mcss:
         return (False, "world.html 缺少 world.js/world.css ?v= 引用")
     want = {"js": mjs.group(0), "css": mcss.group(0)}
-    srcs = [VISUAL / "world.js", VISUAL / "world.html", VISUAL / "world.css"]
-    try:
-        newest_src = max(p.stat().st_mtime for p in srcs if p.is_file())
-    except OSError as exc:
-        return (False, "源码 mtime 读取失败：%s" % exc)
+    strict = os.environ.get("BCITY_STRICT_STAMP") == "1"
 
-    fails, okn = [], 0
-    for relpath in EVIDENCE_FILES:
+    # ---- 1) 当前版本主证据 ----
+    cur_fails, cur_ok = [], 0
+    for relpath in CURRENT_EVIDENCE_FILES:
         path = base / relpath
         if not path.is_file():
-            fails.append("%s 缺失" % relpath)
+            cur_fails.append("%s 缺失" % relpath)
             continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            fails.append("%s JSON 读取失败：%s" % (relpath, exc))
+            cur_fails.append("%s JSON 读取失败：%s" % (relpath, exc))
             continue
         vers = data.get("versions") if isinstance(data.get("versions"), dict) else None
         got_head = data.get("head") or (vers or {}).get("head")
         if not got_head:
-            fails.append("%s 缺 head" % relpath)
-            continue
-        # head 允许是当前 HEAD 或它的祖先：证据通常在 commit 前生成，
-        # commit 后 HEAD 前进一位，但源码/版本没变；用 ancestor 判定避免每次 commit 必红。
-        if got_head != head:
-            anc = subprocess.run(["git", "-C", str(ROOT), "merge-base", "--is-ancestor", got_head, "HEAD"],
-                                 capture_output=True, text=True)
-            if anc.returncode != 0:
-                fails.append("%s head=%s 不是 HEAD 祖先/不存在" % (relpath, got_head))
-                continue
+            cur_fails.append("%s 缺 head" % relpath); continue
+        if got_head != head and not _is_ancestor(got_head):
+            cur_fails.append("%s head=%s 不是 HEAD 祖先/不存在" % (relpath, got_head)); continue
         if not vers:
-            fails.append("%s 缺 versions" % relpath)
-            continue
+            cur_fails.append("%s 缺 versions" % relpath); continue
         if vers.get("js") != want["js"] or vers.get("css") != want["css"]:
-            fails.append("%s versions=%s/%s≠%s/%s" % (relpath, vers.get("js"), vers.get("css"), want["js"], want["css"]))
-            continue
-        # 审查#1/#7：证据 head 落后且源码有改动 → 必须重跑（mtime 在 checkout 后会空转，改为 diff 判定）
+            cur_fails.append("%s versions=%s/%s≠%s/%s" % (relpath, vers.get("js"), vers.get("css"), want["js"], want["css"])); continue
         if got_head != head:
-            df = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", got_head + "..HEAD", "--", "visual-prototype/"],
-                                capture_output=True, text=True, timeout=10)
-            changed = [x.strip() for x in df.stdout.splitlines() if x.strip()]
+            changed = _visual_diff(got_head)
             if changed:
-                fails.append("%s head=%s 落后且有源码改动（%s），需重跑" % (relpath, got_head, ",".join(changed[:3])))
-                continue
-        okn += 1
+                cur_fails.append("%s head=%s 落后且有源码改动（%s），需重跑" % (relpath, got_head, ",".join(changed[:3]))); continue
+        cur_ok += 1
+
+    # ---- 2) 历史夹具：stamped 不充当新鲜证据 ----
+    legacy_fail, stamped_stale, legacy_fresh = [], [], 0
+    for relpath in EVIDENCE_FILES:
+        path = base / relpath
+        if not path.is_file():
+            legacy_fail.append("%s 缺失" % relpath); continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            legacy_fail.append("%s JSON 读取失败：%s" % (relpath, exc)); continue
+        vers = data.get("versions") if isinstance(data.get("versions"), dict) else None
+        got_head = data.get("head") or (vers or {}).get("head")
+        produced = data.get("producedHead") or got_head
+        stamped = bool(data.get("stamped"))
+        if not got_head or not produced:
+            legacy_fail.append("%s 缺 head/producedHead" % relpath); continue
+        if produced != head and not _is_ancestor(produced):
+            legacy_fail.append("%s producedHead=%s 不存在" % (relpath, produced)); continue
+        changed = _visual_diff(produced) if produced != head else []
+        if stamped:
+            if changed:
+                stamped_stale.append(relpath)   # 历史夹具：仅报告，不计入新鲜；strict 模式会 FAIL
+            else:
+                legacy_fresh += 1
+            continue
+        # 未标记 stamped 的旧夹具仍按老规则（必须新鲜）
+        if produced != head:
+            if changed:
+                legacy_fail.append("%s 未标记 stamped 且 producedHead=%s 落后有源码改动" % (relpath, produced)); continue
+            if not vers or vers.get("js") != want["js"] or vers.get("css") != want["css"]:
+                legacy_fail.append("%s 未标记 stamped 且 versions 不匹配" % relpath); continue
+        legacy_fresh += 1
+
+    fails = cur_fails + legacy_fail
+    if strict and stamped_stale:
+        fails.append("strict：%d 份 stamped 历史夹具在 producedHead 之后有源码改动，需重跑" % len(stamped_stale))
+    if cur_ok < len(CURRENT_EVIDENCE_FILES):
+        shown = "；".join(fails[:6]) + ("…等 %d 项" % len(fails) if len(fails) > 6 else "")
+        return (False, "当前证据 %d/%d 新鲜；%s" % (cur_ok, len(CURRENT_EVIDENCE_FILES), shown))
     if fails:
         shown = "；".join(fails[:6]) + ("…等 %d 项" % len(fails) if len(fails) > 6 else "")
-        return (False, "%d/%d 新鲜；%s" % (okn, len(EVIDENCE_FILES), shown))
-    return (True, "%d 份关键证据 head∈ancestors(%s) / %s / %s" % (okn, head, want["js"], want["css"]))
+        return (False, "%s" % shown)
+    note = ("历史夹具 %d 份 stamped-stale（producedHead 370d185c；未计入新鲜；strict %s）" %
+            (len(stamped_stale), "ON" if strict else "OFF")) if stamped_stale else ("历史夹具 %d 份新鲜" % legacy_fresh)
+    return (True, "当前证据 %d/%d 新鲜 @%s / %s / %s；%s" % (cur_ok, len(CURRENT_EVIDENCE_FILES), head, want["js"], want["css"], note))
 
 
 # ------------------------------------------------------------------- 汇总
